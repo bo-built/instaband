@@ -1,33 +1,41 @@
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import permissions, status
+from rest_framework.exceptions import PermissionDenied
 
+from instaband.permissions import InstabandContextMixin
 from instaband import serializers, services
 
-
-class AuthenticatedApiView(APIView):
-    def get_permissions(self):
-        return [IsAuthenticated()]
+from instaband.models import InstabandMember
 
 
-class InstabandApi(AuthenticatedApiView):
+class InstabandApi(APIView):
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        if kwargs.get('slug'):
+            instaband_member_set = InstabandMember.objects.filter(user=request.user).all()
+            self.instaband_member = get_object_or_404(
+                instaband_member_set,
+                instaband__slug=kwargs['slug']
+            )
+            self.instaband = self.instaband_member.instaband
+
     def get(self, request, slug=None):
         if not slug:
             instaband_member_instances = request.user.instabandmember_set.all()
             instabands = [imi.instaband for imi in instaband_member_instances]
-            serializer = serializers.Instaband(instabands, many=True)
+            serializer = serializers.InstabandSerializer(instabands, many=True)
         else:
-            instaband_member_instance = get_object_or_404(
-                request.user.instabandmember_set,
-                instaband__slug=slug
-            )
-            instaband = instaband_member_instance.instaband
-            serializer = serializers.Instaband(instaband)
+            serializer = serializers.InstabandSerializer(self.instaband)
         return Response(serializer.data)
 
     def post(self, request):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied(message="must be admin to be here")
         serializer = serializers.Instaband(data=request.data, partial=True)
 
         if serializer.is_valid():
@@ -35,7 +43,7 @@ class InstabandApi(AuthenticatedApiView):
                 instaband_name=request.data['name'],
                 user=request.user,
             )
-            serializer = serializers.Instaband(instaband)
+            serializer = serializers.InstabandSerializer(instaband)
             return Response(serializer.data)
         else:
             return Response(
@@ -45,3 +53,178 @@ class InstabandApi(AuthenticatedApiView):
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+    def patch(self, request, slug):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied(message="must be admin to be here")
+        serializer = serializers.InstabandSerializer(
+            self.instaband, data=request.data, partial=True)
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+class ShowApi(InstabandContextMixin, APIView):
+    def get(self, request, slug, show_pk=None):
+        if self.show:
+            serializer = serializers.ShowSerializer(self.show)
+        else:
+            shows = self.instaband.shows.all()
+            serializer = serializers.ShowSerializer(shows, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, slug):
+        serializer = serializers.ShowSerializer(data=request.data, partial=True)
+
+        if serializer.is_valid():
+            show = services.create_instaband_show(
+                instaband=self.instaband,
+                show_name=request.data['name'],
+            )
+            serializer = serializers.ShowSerializer(show)
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def patch(self, request, slug, show_pk):
+        serializer = serializers.ShowSerializer(
+            self.show,
+            data=request.data,
+            partial=True,
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, slug, show_pk):
+        self.part.delete()
+        return Response({'status': 'ok', 'message': 'show part deleted'})
+
+
+class SongApi(InstabandContextMixin, APIView):
+
+    def get(self, request, slug, show_pk=None, song_pk=None):
+        if self.song:
+            serializer = serializers.SongSerializer(self.song)
+        else:
+            serializer = serializers.SongSerializer(
+                self.show.songs.all(),
+                many=True
+            )
+        return Response(serializer.data)
+
+    def post(self, request, slug, show_pk):
+        # {"artist": "Adele", "title": "Rolling in the Deep"}
+        # if not self.
+        serializer = serializers.SongSerializer(data=request.data)
+        if serializer.is_valid():
+            song = services.add_song_to_show(
+                show=self.show,
+                artist=serializer.data['artist'],
+                title=serializer.data['title'],
+            )
+            serializer = serializers.SongSerializer(song)
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def patch(self, request, slug, song_pk):
+        serializer = serializers.SongSerializer(
+            self.song,
+            data=request.data,
+            partial=True,
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, slug, show_pk, song_pk):
+        self.song.delete()
+        return Response({'status': 'ok', 'message': 'song deleted'})
+
+
+class SongPartApi(InstabandContextMixin, APIView):
+    def get(self, request, slug, show_pk, song_pk, part_pk=None):
+        serializer = serializers.SongPartSerializer(
+            self.song.parts.all(),
+            many=True
+        )
+        return Response(serializer.data)
+
+    def post(self, request, slug, show_pk, song_pk, part_pk=None):
+        # {"name": "Cello"}
+        serializer = serializers.SongPartSerializer(data=request.data, partial=True)
+        if serializer.is_valid():
+            part = services.add_part_to_song(
+                song=self.song,
+                part_name=serializer.validated_data['name']
+            )
+            serializer = serializers.SongPartSerializer(part)
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def patch(self, request, slug, show_pk, song_pk, part_pk):
+        serializer = serializers.SongPartSerializer(
+            self.part,
+            data=request.data,
+            partial=True,
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, slug, show_pk, song_pk, part_pk):
+        self.part.delete()
+        return Response({'status': 'ok', 'message': 'song part deleted'})

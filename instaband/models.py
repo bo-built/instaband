@@ -1,7 +1,7 @@
 import secrets
-import uuid
 from django.db import models
 from django.contrib.auth.models import User
+from django.urls import reverse
 from django.utils.text import slugify
 
 
@@ -18,6 +18,14 @@ class Instaband(models.Model):
             self.slug = slug
         super().save(*args, **kwargs)
 
+    @property
+    def api_url(self):
+        return reverse('insataband_detail_api', kwargs={'slug': self.slug})
+
+    @property
+    def shows_api_url(self):
+        return reverse('show_api', kwargs={'slug': self.slug})
+
 
 class InstabandInvitationKey(models.Model):
     instaband = models.ForeignKey(
@@ -26,7 +34,6 @@ class InstabandInvitationKey(models.Model):
         related_name='invitations'
     )
     user_email = models.EmailField()
-    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateField(null=True)
 
@@ -48,7 +55,6 @@ class Show(models.Model):
         on_delete=models.CASCADE,
         related_name='shows',
     )
-    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     signup_expiration = models.DateField(blank=True, null=True)
     signup_status = models.CharField(
         max_length=6,
@@ -62,6 +68,20 @@ class Show(models.Model):
     class meta:
         unique_together = ('name', 'instaband')
 
+    @property
+    def api_url(self):
+        return reverse(
+            'show_detail_api',
+            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
+        )
+
+    @property
+    def songs_api_url(self):
+        return reverse(
+            'song_api',
+            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
+        )
+
 
 class Song(models.Model):
     show = models.ForeignKey(
@@ -71,8 +91,29 @@ class Song(models.Model):
     )
     artist = models.CharField(max_length=150)
     title = models.CharField(max_length=150)
-    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     reference_link = models.URLField(blank=True, null=True)
+
+    @property
+    def api_url(self):
+        return reverse(
+            'song_detail_api',
+            kwargs={
+                'slug': self.show.instaband.slug,
+                'show_pk': self.show.pk,
+                'song_pk': self.pk
+            }
+        )
+
+    @property
+    def song_parts_api_url(self):
+        return reverse(
+            'song_part_api',
+            kwargs={
+                'slug': self.show.instaband.slug,
+                'show_pk': self.show.pk,
+                'song_pk': self.pk
+            }
+        )
 
 
 class SongPart(models.Model):
@@ -88,6 +129,18 @@ class SongPart(models.Model):
 
     class Meta:
         unique_together = ('song', 'name')
+
+    @property
+    def api_url(self):
+        return reverse(
+            'song_part_detail_api',
+            kwargs={
+                'slug': self.song.show.instaband.slug,
+                'show_pk': self.song.show.pk,
+                'song_pk': self.song.pk,
+                'part_pk': self.pk
+            }
+        )
 
     @classmethod
     def top_three_request(self):
