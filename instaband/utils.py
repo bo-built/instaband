@@ -20,7 +20,3 @@ def validate_future_date(target_date: datetime.date) -> None:
 
     if target_date <= timezone.localdate():
         raise ValidationError("Date must be in the future.")
-
-
-class LimitExceeded(Exception):
-    pass

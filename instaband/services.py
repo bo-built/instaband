@@ -1,3 +1,4 @@
+import random
 from django.db.models import Q
 from datetime import timedelta
 from django.utils import timezone
@@ -14,6 +15,7 @@ from instaband.models import (
 )
 
 from instaband import utils
+from instaband import exceptions
 
 
 @transaction.atomic
@@ -154,7 +156,7 @@ def set_request_to_top_three(*, request) -> PartRequest:
         return request
 
     if current_top_three.count() == 3:
-        raise utils.LimitExceeded(
+        raise exceptions.LimitExceeded(
             '"Top Three" is already set - remove a song from top three to add another'
         )
     else:
@@ -163,11 +165,62 @@ def set_request_to_top_three(*, request) -> PartRequest:
     return request
 
 
-def draft_assignments(*, show):
-    pass
-
-
 def remove_item_from_top_three(*, request) -> PartRequest:
     request.is_top_three = False
     request.save()
     return request
+
+
+@transaction.atomic
+def draft_assignments(*, show):
+    """
+    RULES:
+    1) Attempt to give each user who signed up should get at least 1 role
+    2) Attempt to give each user who set top three 1 of those roles
+    3) Otherwise fill roles randomly and evenly
+    """
+    draft_assignments = []
+    assigned_members = []
+    for song in show.songs.all():
+        print(f"assigning parts for '{song.title}'")
+        for part in song.parts.all():
+            request = None
+            print(f"assigning '{part.name}'")
+            # 1. Check for people who do not have a part yet and put this role
+            # in their top three
+            unassigned_top_three_requests = part.requests.filter(
+                is_top_three=True
+            ).exclude(member__in=assigned_members).all()
+
+            if unassigned_top_three_requests:
+                request = random.choice(unassigned_top_three_requests)
+                print(f"found an unassinged top 3:  '{request.member.user.first_name}'")
+            else:
+                # 2. Check for people who put this in their top three in general
+                general_top_three_requests = part.requests.filter(
+                    is_top_three=True
+                )
+                if general_top_three_requests:
+                    request = random.choice(general_top_three_requests)
+                    print(f"found a general top 3:  '{request.member.user.first_name}'")
+                else:
+                    # 3. Check for people who signed up below top three and are not assigned yet
+                    unassigned_requests = part.requests.exclude(member__in=assigned_members).all()
+                    if unassigned_requests:
+                        request = random.choice(unassigned_requests)
+                        print(f"found an unassigned request:  '{request.member.user.first_name}'")
+                    else:
+                        # 4. Check for people who signed up and are already assigned
+                        requests = part.requests.all()
+                        if requests:
+                            request = random.choice(requests)
+                            print(f"found an request:  '{request.member.user.first_name}'")
+
+            if request:
+                assignee = request.member
+                assigned_members.append(assignee)
+                part.member = assignee
+                part.save()
+                draft_assignments.append(part)
+
+    return draft_assignments

@@ -78,14 +78,32 @@ class Song(models.Model):
 class SongPart(models.Model):
     song = models.ForeignKey(Song, on_delete=models.CASCADE, related_name='parts')
     name = models.CharField(max_length=150)
+    member = models.ForeignKey(
+        InstabandMember,
+        on_delete=models.CASCADE,
+        related_name='parts',
+        blank=True,
+        null=True
+    )
 
     class Meta:
         unique_together = ('song', 'name')
 
+    @classmethod
+    def top_three_request(self):
+        if self.member:
+            request = PartRequest.objects.filter(
+                song=self.song,
+                member=self.member
+            ).first()
+            if request:
+                return request.is_top_three
+        return False
+
 
 class PartRequest(models.Model):
     song = models.ForeignKey(Song, on_delete=models.CASCADE, related_name='requests')
-    part = models.ForeignKey(SongPart, on_delete=models.CASCADE)
+    part = models.ForeignKey(SongPart, on_delete=models.CASCADE, related_name='requests')
     member = models.ForeignKey(InstabandMember, on_delete=models.CASCADE, related_name='requests')
     is_top_three = models.BooleanField(default=False)
 

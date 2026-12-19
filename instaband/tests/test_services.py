@@ -8,7 +8,7 @@ from . import helpers
 
 from instaband.models import InstabandMember, InstabandInvitationKey
 from instaband import services
-from instaband.utils import LimitExceeded
+from instaband import exceptions
 
 
 class TestCreateInstabandServices(helpers.InstabandMemberTestCase):
@@ -226,5 +226,24 @@ class TestSongRequestServices(helpers.ShowPreseededTestCase):
         for i in range(3):
             services.set_request_to_top_three(request=requests[i])
 
-        with self.assertRaises(LimitExceeded):
+        with self.assertRaises(exceptions.LimitExceeded):
             services.set_request_to_top_three(request=requests[3])
+
+
+class TestDraftAssignmentServices(helpers.DraftPreseededTestCase):
+    def test_draft_assignments(self):
+        """ TODO: Force logical assigments via setup data.
+            for now, just make sure it runs without breaking
+        """
+        draft_assignments = services.draft_assignments(show=self.show)
+        self.assertGreater(len(draft_assignments), 0)
+        for song in self.show.songs.all():
+            print(f"{song.title}:")
+            for part in song.parts.all():
+                if part.member:
+                    if part.top_three_request:
+                        print(f"{part.name} assigned to {part.member.user.first_name} {part.member.user.last_name}*")  # noqa
+                    else:
+                        print(f"{part.name} assigned to {part.member.user.first_name} {part.member.user.last_name}")  # noqa
+                else:
+                    print(f"{part.name}: unassigned")
