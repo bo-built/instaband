@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.forms',
     'rest_framework',
     'usermanager',
+    'instaband',
 ]
 
 MIDDLEWARE = [
@@ -139,7 +140,7 @@ MAILERS = {
 }
 
 
-BOOTSTRAP_THEME = 'brite'
+BOOTSTRAP_THEME = 'sketchy'
 
 APP_USER_SETTINGS = {
     # set to true to allow users to sign up with and use a username
