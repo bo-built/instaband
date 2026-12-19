@@ -1,26 +1,32 @@
 from datetime import timedelta
 from django.utils import timezone
+from django.core.exceptions import ValidationError
+from django.db.utils import IntegrityError
+import random
 
 from . import helpers
 
-from instaband.models import InstabandUser, InstabandInvitationKey
+from instaband.models import InstabandMember, InstabandInvitationKey
 from instaband import services
+from instaband.utils import LimitExceeded
 
 
-class TestCreateInstaband(helpers.InstabandUserTestCase):
+class TestCreateInstabandServices(helpers.InstabandMemberTestCase):
     def test_create_instaband(self):
         instaband = services.create_instaband(
             user=self.main_user,
             instaband_name='Barracuda Summer Jam 2027'
         )
 
-        instaband_user = InstabandUser.objects.get(
+        instaband_member = InstabandMember.objects.get(
             instaband=instaband,
             user=self.main_user
         )
 
-        self.assertTrue(instaband_user.is_admin)
+        self.assertTrue(instaband_member.is_admin)
 
+
+class TestInstbandInvitationServices(helpers.InstabandMemberTestCase):
     def test_create_perpectual_invitation_key(self):
         invitation = services.create_instaband_invitation_key(
             invited_user_email=self.other_user.email,
@@ -36,8 +42,8 @@ class TestCreateInstaband(helpers.InstabandUserTestCase):
             instaband=self.instaband,
             expires_at_days=7
         )
-        expected_expires_at = timezone.now() + timedelta(days=7)
-        self.assertEqual(invitation.expires_at.date(), expected_expires_at.date())
+        expected_expires_at = timezone.localdate() + timedelta(days=7)
+        self.assertEqual(invitation.expires_at, expected_expires_at)
 
     def test_accept_valid_invitation(self):
         invitation = services.create_instaband_invitation_key(
@@ -46,7 +52,7 @@ class TestCreateInstaband(helpers.InstabandUserTestCase):
             expires_at_days=7
         )
 
-        instaband_user = services.accept_instaband_invitation(
+        instaband_member = services.accept_instaband_invitation(
             user=self.other_user,
             token=str(invitation.token),
         )
@@ -57,8 +63,8 @@ class TestCreateInstaband(helpers.InstabandUserTestCase):
         ).first()
 
         self.assertIsNone(stale_invite)
-        self.assertEqual(instaband_user.user, self.other_user)
-        self.assertEqual(instaband_user.instaband, self.instaband)
+        self.assertEqual(instaband_member.user, self.other_user)
+        self.assertEqual(instaband_member.instaband, self.instaband)
 
     def test_accept_expired_invitation(self):
         invitation = services.create_instaband_invitation_key(
@@ -83,3 +89,142 @@ class TestCreateInstaband(helpers.InstabandUserTestCase):
                 user=self.other_user,
                 token='sneakattack',
             )
+
+
+class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase):
+    def _create_show_and_add_songs(self):
+        self.show = services.create_instaband_show(
+            instaband=self.instaband,
+            show_name='Power Ballads 101'
+        )
+
+        self.added_songs = []
+        for song in helpers.SONGS:
+            self.added_songs.append(
+                services.add_song_to_show(
+                    title=song[1],
+                    artist=song[0],
+                    show=self.show
+                )
+            )
+
+    def test_create_show_without_expiration(self):
+        show = services.create_instaband_show(
+            instaband=self.instaband,
+            show_name='Wrapped Tour Summer 2027'
+        )
+        self.assertEqual(show.instaband, self.instaband)
+        self.assertEqual(show.name, 'Wrapped Tour Summer 2027')
+        self.assertIsNone(show.signup_expiration)
+
+    def test_create_show_with_expiration(self):
+        expected_expires_at = timezone.localdate() + timedelta(days=14)
+        show = services.create_instaband_show(
+            instaband=self.instaband,
+            show_name='Wrapped Tour Summer 2027',
+            signup_expiration=expected_expires_at,
+        )
+        self.assertEqual(show.instaband, self.instaband)
+        self.assertEqual(show.name, 'Wrapped Tour Summer 2027')
+        self.assertEqual(show.signup_expiration, expected_expires_at)
+
+    def test_create_show_with_past_expiration(self):
+        expected_expires_at = timezone.localdate() + timedelta(days=-14)
+        with self.assertRaises(ValidationError):
+            services.create_instaband_show(
+                instaband=self.instaband,
+                show_name='Wrapped Tour Summer 2027',
+                signup_expiration=expected_expires_at,
+            )
+
+    def test_add_songs_to_show(self):
+        self._create_show_and_add_songs()
+        self.assertEqual(len(self.added_songs), self.show.songs.count())
+        self.show.refresh_from_db()
+        for song in helpers.SONGS:
+            self.assertTrue(self.show.songs.filter(artist=song[0], title=song[1]).count() == 1)
+
+    def test_remove_song_from_show(self):
+        self._create_show_and_add_songs()
+        remaining_songs = services.remove_song_from_show(
+            show=self.show,
+            song=self.added_songs[3]
+        )
+        self.assertEqual(remaining_songs.count(), len(self.added_songs) - 1)
+
+    def test_add_bulk_parts_to_song(self):
+        self._create_show_and_add_songs()
+        song = self.show.songs.all()[3]
+        parts_to_add = random.sample(helpers.SONG_PARTS, 5)
+        song_parts = services.add_parts_to_song(song=song, parts=parts_to_add)
+        self.assertEqual(len(song_parts), 5)
+
+
+class TestSongRequestServices(helpers.ShowPreseededTestCase):
+
+    def _generate_requests_for_member(self):
+        request_songs = random.sample(self.songs, 6)
+        self.requested_parts = []
+        for song in request_songs:
+            part = random.choice(song.parts.all())
+            self.requested_parts.append(services.add_member_request_to_song(
+                song=song,
+                song_part=part,
+                member=self.normal_member
+            ))
+
+    def test_add_request_to_song(self):
+        song = random.choice(self.songs)
+        part = random.choice(song.parts.all())
+        request = services.add_member_request_to_song(
+            song=song,
+            song_part=part,
+            member=self.normal_member
+        )
+        self.assertEqual(request.member, self.normal_member)
+        self.assertEqual(request.part, part)
+        self.assertEqual(request.song, song)
+
+    def test_add_request_to_song_limit(self):
+        song = random.choice(self.songs)
+        part_1 = song.parts.all()[3]
+        part_2 = song.parts.all()[5]
+        services.add_member_request_to_song(
+            song=song,
+            song_part=part_1,
+            member=self.normal_member
+        )
+
+        with self.assertRaises(IntegrityError):
+            services.add_member_request_to_song(
+                song=song,
+                song_part=part_2,
+                member=self.normal_member
+            )
+
+    def test_set_top_three(self):
+        self._generate_requests_for_member()
+        requests = random.sample(self.requested_parts, 3)
+        for request in requests:
+            services.set_request_to_top_three(request=request)
+
+        member_top_three = services.get_top_three_for_member(
+            show=self.show,
+            member=self.normal_member
+        )
+        for request in requests:
+            self.assertIn(request, member_top_three)
+
+    def test_unset_top_three(self):
+        self._generate_requests_for_member()
+        request = random.choice(self.requested_parts)
+        services.set_request_to_top_three(request=request)
+
+    def test_set_top_three_capped_at_three(self):
+        self._generate_requests_for_member()
+        requests = random.sample(self.requested_parts, 4)
+        for i in range(3):
+            services.set_request_to_top_three(request=requests[i])
+
+        with self.assertRaises(LimitExceeded):
+            services.set_request_to_top_three(request=requests[3])

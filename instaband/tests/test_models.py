@@ -2,7 +2,7 @@ from . import helpers
 from instaband.models import Instaband
 
 
-class TestCreateInstaband(helpers.InstabandUserTestCase):
+class TestCreateInstaband(helpers.InstabandMemberTestCase):
 
     def test_unique_slug_generation(self):
         name = 'my first instaband'
