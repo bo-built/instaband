@@ -1,4 +1,7 @@
 import secrets
+import uuid
+from datetime import datetime
+from django.utils import timezone
 from django.db import models
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -26,6 +29,10 @@ class Instaband(models.Model):
     def shows_api_url(self):
         return reverse('show_api', kwargs={'slug': self.slug})
 
+    @property
+    def homepage_url(self):
+        return reverse('instaband_detail', kwargs={'slug': self.slug})
+
 
 class InstabandInvitationKey(models.Model):
     instaband = models.ForeignKey(
@@ -34,6 +41,11 @@ class InstabandInvitationKey(models.Model):
         related_name='invitations'
     )
     user_email = models.EmailField()
+    token = models.UUIDField(
+        default=uuid.uuid4,
+        editable=False,
+        unique=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateField(null=True)
 
@@ -55,18 +67,27 @@ class Show(models.Model):
         on_delete=models.CASCADE,
         related_name='shows',
     )
-    signup_expiration = models.DateField(blank=True, null=True)
-    signup_status = models.CharField(
-        max_length=6,
-        choices=[
-            ('open', 'open'),
-            ('closed', 'closed'),
-        ],
-        default='open'
-    )
+    signup_deadline = models.DateTimeField()
+    show_time = models.DateTimeField()
 
     class meta:
         unique_together = ('name', 'instaband')
+
+    @property
+    def show_status(self):
+        now = timezone.now()
+        today = timezone.localdate()
+        deadline = self.signup_deadline
+        if isinstance(deadline, datetime):
+            deadline = timezone.localdate(deadline) if timezone.is_aware(deadline) else deadline.date()  # noqa
+
+        if deadline >= today:
+            return 'open'
+
+        if self.show_time >= now:
+            return 'buffering'
+
+        return 'closed'
 
     @property
     def api_url(self):

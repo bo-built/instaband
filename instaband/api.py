@@ -1,3 +1,4 @@
+from datetime import datetime
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
@@ -34,9 +35,7 @@ class InstabandApi(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-        if not self.instaband_member.is_admin:
-            raise PermissionDenied(message="must be admin to be here")
-        serializer = serializers.Instaband(data=request.data, partial=True)
+        serializer = serializers.InstabandSerializer(data=request.data, partial=True)
 
         if serializer.is_valid():
             instaband = services.create_instaband(
@@ -89,6 +88,8 @@ class ShowApi(InstabandContextMixin, APIView):
             show = services.create_instaband_show(
                 instaband=self.instaband,
                 show_name=request.data['name'],
+                signup_deadline=datetime.fromisoformat(request.data['signup_deadline']),
+                show_time=datetime.fromisoformat(request.data['show_time']),
             )
             serializer = serializers.ShowSerializer(show)
             return Response(serializer.data)
@@ -120,8 +121,8 @@ class ShowApi(InstabandContextMixin, APIView):
             )
 
     def delete(self, request, slug, show_pk):
-        self.part.delete()
-        return Response({'status': 'ok', 'message': 'show part deleted'})
+        self.show.delete()
+        return Response({'status': 'ok', 'message': 'show deleted'})
 
 
 class SongApi(InstabandContextMixin, APIView):

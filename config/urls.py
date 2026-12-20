@@ -1,11 +1,22 @@
 from django.contrib import admin
 from django.urls import path, include
 from instaband import api
+from instaband import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('usermanager.urls')),
     path('', include('usermanager.api_urls')),
+    path(
+        '',
+        views.Home.as_view(),
+        name='home',
+    ),
+    path(
+        'instaband/<str:slug>/',
+        views.InstabandDetail.as_view(),
+        name='instaband_detail',
+    ),
     path(
         'api/instaband/',
         api.InstabandApi.as_view(),

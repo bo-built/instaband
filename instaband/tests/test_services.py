@@ -15,7 +15,7 @@ class TestCreateInstabandServices(helpers.InstabandMemberTestCase):
     def test_create_instaband(self):
         instaband = services.create_instaband(
             user=self.main_user,
-            instaband_name='Barracuda Summer Jam 2027'
+            instaband_name='Barracuda Summer Jam 2027',
         )
 
         instaband_member = InstabandMember.objects.get(
@@ -27,7 +27,7 @@ class TestCreateInstabandServices(helpers.InstabandMemberTestCase):
 
 
 class TestInstbandInvitationServices(helpers.InstabandMemberTestCase):
-    def test_create_perpectual_invitation_key(self):
+    def test_create_perpetual_invitation_key(self):
         invitation = services.create_instaband_invitation_key(
             invited_user_email=self.other_user.email,
             instaband=self.instaband,
@@ -93,9 +93,15 @@ class TestInstbandInvitationServices(helpers.InstabandMemberTestCase):
 
 class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase):
     def _create_show_and_add_songs(self):
+
+        now = timezone.localtime()
+        show_time = now + timedelta(days=30)
+        signup_deadline = now + timedelta(days=15)
         self.show = services.create_instaband_show(
             instaband=self.instaband,
-            show_name='Power Ballads 101'
+            show_name='Power Ballads 101',
+            show_time=show_time,
+            signup_deadline=signup_deadline,
         )
 
         self.added_songs = []
@@ -108,33 +114,29 @@ class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase
                 )
             )
 
-    def test_create_show_without_expiration(self):
-        show = services.create_instaband_show(
-            instaband=self.instaband,
-            show_name='Wrapped Tour Summer 2027'
-        )
-        self.assertEqual(show.instaband, self.instaband)
-        self.assertEqual(show.name, 'Wrapped Tour Summer 2027')
-        self.assertIsNone(show.signup_expiration)
+    def test_create_show_without_signup_after_showtime(self):
+        now = timezone.localtime()
+        show_time = now + timedelta(days=15)
+        signup_deadline = now + timedelta(days=30)
 
-    def test_create_show_with_expiration(self):
-        expected_expires_at = timezone.localdate() + timedelta(days=14)
-        show = services.create_instaband_show(
-            instaband=self.instaband,
-            show_name='Wrapped Tour Summer 2027',
-            signup_expiration=expected_expires_at,
-        )
-        self.assertEqual(show.instaband, self.instaband)
-        self.assertEqual(show.name, 'Wrapped Tour Summer 2027')
-        self.assertEqual(show.signup_expiration, expected_expires_at)
+        with self.assertRaises(ValidationError):
+            services.create_instaband_show(
+                instaband=self.instaband,
+                show_name='Power Ballads 101',
+                show_time=show_time,
+                signup_deadline=signup_deadline,
+            )
 
     def test_create_show_with_past_expiration(self):
+        now = timezone.localtime()
+        show_time = now + timedelta(days=30)
         expected_expires_at = timezone.localdate() + timedelta(days=-14)
         with self.assertRaises(ValidationError):
             services.create_instaband_show(
                 instaband=self.instaband,
                 show_name='Wrapped Tour Summer 2027',
-                signup_expiration=expected_expires_at,
+                signup_deadline=expected_expires_at,
+                show_time=show_time,
             )
 
     def test_add_songs_to_show(self):

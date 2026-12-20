@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}Home{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/instaband/instaband_detail.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+<div x-data="pageApp" x-init="initPage('{% url 'insataband_detail_api' slug=instaband.slug %}')">
+    <div class="row">
+        <div class="col">
+            <h1 x-text="instaband.name"></h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <h2>Upcoming Shows</h2>
+        </div>
+    </div>
+    <div class="row space-bottom">
+        <div class="col-12 col-md-4 space-bottom">
+            <template x-for="show in instaband.shows" :key="show.pk">
+                <div class="card">
+                    <div class="card-header h2" x-text="instaband.name"></div>
+                    <div class="card-body">
+                        <div>
+                            <h4 x-text="show.name"></h4>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="card text-white bg-dark">
+                <div class="card-header h2">Start a New Show</div>
+                <div class="card-body">
+                    <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
+                    <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
+                    <form @submit.prevent="createShow()">
+                        {% csrf_token %}
+                        {{new_show_form.as_p}}
+                        <button role="submit" class="btn btn-info btn-full">Submit</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

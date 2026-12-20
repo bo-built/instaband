@@ -22,8 +22,8 @@ class ShowNestedSerializer(serializers.HyperlinkedModelSerializer):
         fields = [
             'pk',
             'name',
-            'signup_expiration',
-            'signup_status',
+            'signup_deadline',
+            'show_status',
             'api_url',
         ]
 
@@ -39,6 +39,7 @@ class InstabandSerializer(serializers.HyperlinkedModelSerializer):
             'slug',
             'api_url',
             'shows_api_url',
+            'homepage_url',
             'shows',
         ]
 
@@ -95,8 +96,9 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'pk',
             'name',
             'instaband',
-            'signup_expiration',
-            'signup_status',
+            'signup_deadline',
+            'show_time',
+            'show_status',
             'api_url',
             'songs_api_url',
             'songs',

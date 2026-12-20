@@ -6,11 +6,6 @@ app_name = 'user'
 
 urlpatterns = [
     path(
-        '',
-        views.Home.as_view(),
-        name='home',
-    ),
-    path(
         'profile/',
         views.UserProfile.as_view(),
         name='profile',

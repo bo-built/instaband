@@ -1,4 +1,6 @@
 import random
+from datetime import timedelta
+from django.utils import timezone
 from django.test import TestCase
 from django.contrib.auth.models import User
 
@@ -79,7 +81,7 @@ class InstabandMemberTestCase(TestCase):
 
         cls.instaband = services.create_instaband(
             user=cls.main_user,
-            instaband_name='Private Audition'
+            instaband_name='Private Audition',
         )
 
 
@@ -102,9 +104,15 @@ class ShowPreseededTestCase(InstabandPreSeededTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
+
+        now = timezone.localtime()
+        show_time = now + timedelta(days=30)
+        signup_deadline = now + timedelta(days=15)
         cls.show = services.create_instaband_show(
             instaband=cls.instaband,
-            show_name='Power Ballads 101'
+            show_name='Power Ballads 101',
+            show_time=show_time,
+            signup_deadline=signup_deadline,
         )
         cls.songs = []
         for song in SONGS:

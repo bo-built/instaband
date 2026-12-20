@@ -89,14 +89,22 @@ def accept_instaband_invitation(*, user, token) -> InstabandMember:
     return instaband_member
 
 
-def create_instaband_show(*, instaband, show_name, signup_expiration=None) -> Show:
-    if signup_expiration:
-        utils.validate_future_date(signup_expiration)
+def create_instaband_show(
+        *,
+        instaband,
+        show_name,
+        signup_deadline,
+        show_time,
+) -> Show:
+    utils.validate_future_date(signup_deadline)
+    utils.validate_future_date(show_time)
+    utils.validate_show_time_after_signup_deadline(show_time, signup_deadline)
 
     new_show = Show.objects.create(
         name=show_name,
         instaband=instaband,
-        signup_expiration=signup_expiration
+        signup_deadline=signup_deadline,
+        show_time=show_time,
     )
     return new_show
 

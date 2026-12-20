@@ -1,5 +1,6 @@
 .body {
-    padding-top: 50px;
+    padding-top: 30px;
+    padding-bottom: 50px;
 }
 
 .field {
@@ -24,6 +25,12 @@
     }
 }
 
-.right-margin {
-    margin-right: 20px;
+.space {
+    &-bottom {
+        margin-bottom: 20px;
+    }
+}
+
+.helptext {
+    font-size: large;
 }

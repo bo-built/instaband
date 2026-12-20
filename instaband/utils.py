@@ -20,3 +20,8 @@ def validate_future_date(target_date: datetime.date) -> None:
 
     if target_date <= timezone.localdate():
         raise ValidationError("Date must be in the future.")
+
+
+def validate_show_time_after_signup_deadline(show_time, signup_deadline):
+    if show_time.date() <= signup_deadline.date():
+        raise ValidationError("Second date must be before first date.")
