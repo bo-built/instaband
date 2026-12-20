@@ -90,6 +90,13 @@ class Show(models.Model):
         return 'closed'
 
     @property
+    def homepage_url(self):
+        return reverse(
+            'instaband_show',
+            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
+        )
+
+    @property
     def api_url(self):
         return reverse(
             'show_detail_api',
@@ -113,6 +120,10 @@ class Song(models.Model):
     artist = models.CharField(max_length=150)
     title = models.CharField(max_length=150)
     reference_link = models.URLField(blank=True, null=True)
+
+    @property
+    def new_part(self):
+        return {}
 
     @property
     def api_url(self):

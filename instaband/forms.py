@@ -62,3 +62,35 @@ class ShowForm(XModelForm):
             format='%Y-%m-%dT%H:%M',
         ),
     )
+
+
+class SongForm(XModelForm):
+    artist = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Who is the song by?',
+        })
+    )
+    title = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'What is the title of the song?',
+        })
+    )
+    reference_link = forms.URLField(
+        help_text='Link to a specific version of the song people should reference',
+        required=False,
+        widget=forms.URLInput(attrs={
+            'placeholder': 'https://....',
+        })
+    )
+
+
+class SongPartForm(XModelForm):
+    name = forms.CharField(
+        required=True,
+        label='Add Part',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Enter a name for your Instaband!',
+        })
+    )

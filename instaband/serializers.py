@@ -24,6 +24,7 @@ class ShowNestedSerializer(serializers.HyperlinkedModelSerializer):
             'name',
             'signup_deadline',
             'show_status',
+            'homepage_url',
             'api_url',
         ]
 
@@ -77,12 +78,14 @@ class SongSerializer(serializers.HyperlinkedModelSerializer):
         model = models.Song
 
         fields = [
+            'pk',
             'artist',
             'title',
             'reference_link',
             'api_url',
             'song_parts_api_url',
             'parts',
+            'new_part',
         ]
 
 
@@ -99,6 +102,7 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'signup_deadline',
             'show_time',
             'show_status',
+            'homepage_url',
             'api_url',
             'songs_api_url',
             'songs',

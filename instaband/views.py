@@ -22,6 +22,18 @@ class InstabandProtectedView(ProtectedView):
                 instaband=self.instaband
             )
 
+            if kwargs.get('show_pk'):
+                self.show = get_object_or_404(
+                    self.instaband.shows,
+                    pk=kwargs['show_pk']
+                )
+
+                if kwargs.get('song_pk'):
+                    self.song = get_object_or_404(
+                        self.show.songs,
+                        pk=kwargs['song_pk']
+                    )
+
 
 class Home(View):
     def get(self, request):
@@ -45,5 +57,17 @@ class InstabandDetail(InstabandProtectedView):
         context = {
             'instaband': self.instaband,
             'new_show_form': forms.ShowForm(x_model="new_show"),
+        }
+        return HttpResponse(template.render(context, request))
+
+
+class ShowManager(InstabandProtectedView):
+    def get(self, request, slug, show_pk):
+        template = loader.get_template('instaband_manage_show.html')
+        context = {
+            'instaband': self.instaband,
+            'show': self.show,
+            'new_song_form': forms.SongForm(x_model="new_song"),
+            'new_part_form': forms.SongPartForm(x_model="song.new_part"),
         }
         return HttpResponse(template.render(context, request))

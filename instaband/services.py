@@ -109,13 +109,30 @@ def create_instaband_show(
     return new_show
 
 
+@transaction.atomic
 def add_song_to_show(*, show, artist, title, reference_link=None) -> Song:
-    return Song.objects.create(
+    DEFAULT_PARTS = [
+        'Vocals - lead',
+        'Vocals - backup',
+        'Drums',
+        'Bass',
+        'Keys',
+        'Electric Guitar - lead',
+        'Acoustic Guitar - rhythm',
+    ]
+    song = Song.objects.create(
         show=show,
         artist=artist,
         title=title,
         reference_link=reference_link
     )
+
+    for part in DEFAULT_PARTS:
+        add_part_to_song(
+            song=song,
+            part_name=part
+        )
+    return song
 
 
 def remove_song_from_show(*, show, song) -> list:

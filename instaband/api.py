@@ -146,6 +146,7 @@ class SongApi(InstabandContextMixin, APIView):
                 show=self.show,
                 artist=serializer.data['artist'],
                 title=serializer.data['title'],
+                reference_link=serializer.data.get('reference_link'),
             )
             serializer = serializers.SongSerializer(song)
             return Response(serializer.data)

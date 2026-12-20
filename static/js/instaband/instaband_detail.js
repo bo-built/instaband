@@ -35,6 +35,7 @@ document.addEventListener('alpine:init', () => {
             } else {
                 this.success_message = 'You did it! You better start adding some songs now!'
                 this.instaband.shows.push(data);
+                this.new_show = {};
             }
         },
 

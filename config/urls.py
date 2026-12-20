@@ -18,6 +18,11 @@ urlpatterns = [
         name='instaband_detail',
     ),
     path(
+        'instaband/<str:slug>/shows/<int:show_pk>/manage/',
+        views.ShowManager.as_view(),
+        name='instaband_show',
+    ),
+    path(
         'api/instaband/',
         api.InstabandApi.as_view(),
         name='insataband_api'
