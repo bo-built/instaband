@@ -68,7 +68,7 @@ def fetch_instaband_invitation(*, user, token) -> InstabandInvitationKey:
     now = timezone.localdate()
     invitation_qs = InstabandInvitationKey.objects.filter(
         Q(expires_at__gte=now) | Q(expires_at__isnull=True),
-        user_email_iexact=user.email,
+        user_email__iexact=user.email,
         token=token,
     )
 
@@ -224,10 +224,10 @@ def draft_assignments(*, show):
     draft_assignments = []
     assigned_members = []
     for song in show.songs.all():
-        print(f"assigning parts for '{song.title}'")
+        # print(f"assigning parts for '{song.title}'")
         for part in song.parts.all():
             request = None
-            print(f"assigning '{part.name}'")
+            # print(f"assigning '{part.name}'")
             # 1. Check for people who do not have a part yet and put this role
             # in their top three
             unassigned_top_three_requests = part.requests.filter(
@@ -236,7 +236,7 @@ def draft_assignments(*, show):
 
             if unassigned_top_three_requests:
                 request = random.choice(unassigned_top_three_requests)
-                print(f"found an unassinged top 3:  '{request.member.user.first_name}'")
+                # print(f"found an unassinged top 3:  '{request.member.user.first_name}'")
             else:
                 # 2. Check for people who put this in their top three in general
                 general_top_three_requests = part.requests.filter(
@@ -244,19 +244,19 @@ def draft_assignments(*, show):
                 )
                 if general_top_three_requests:
                     request = random.choice(general_top_three_requests)
-                    print(f"found a general top 3:  '{request.member.user.first_name}'")
+                    # print(f"found a general top 3:  '{request.member.user.first_name}'")
                 else:
                     # 3. Check for people who signed up below top three and are not assigned yet
                     unassigned_requests = part.requests.exclude(member__in=assigned_members).all()
                     if unassigned_requests:
                         request = random.choice(unassigned_requests)
-                        print(f"found an unassigned request:  '{request.member.user.first_name}'")
+                        # print(f"found an unassigned request:  '{request.member.user.first_name}'")
                     else:
                         # 4. Check for people who signed up and are already assigned
                         requests = part.requests.all()
                         if requests:
                             request = random.choice(requests)
-                            print(f"found an request:  '{request.member.user.first_name}'")
+                            # print(f"found an request:  '{request.member.user.first_name}'")
 
             if request:
                 assignee = request.member

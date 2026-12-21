@@ -1,7 +1,6 @@
 from datetime import timedelta
 from django.utils import timezone
 from django.core.exceptions import ValidationError
-from django.db.utils import IntegrityError
 import random
 
 from . import helpers
@@ -187,7 +186,7 @@ class TestSongRequestServices(helpers.ShowPreseededTestCase):
         self.assertEqual(request.part, part)
         self.assertEqual(request.song, song)
 
-    def test_add_request_to_song_limit(self):
+    def test_add_request_to_same_song(self):
         song = random.choice(self.songs)
         part_1 = song.parts.all()[3]
         part_2 = song.parts.all()[5]
@@ -197,12 +196,20 @@ class TestSongRequestServices(helpers.ShowPreseededTestCase):
             member=self.normal_member
         )
 
-        with self.assertRaises(IntegrityError):
-            services.add_member_request_to_song(
-                song=song,
-                song_part=part_2,
-                member=self.normal_member
-            )
+        services.add_member_request_to_song(
+            song=song,
+            song_part=part_2,
+            member=self.normal_member
+        )
+
+        song_requests = self.normal_member.requests.filter(
+            song=song
+        )
+
+        self.assertEqual(song_requests.count(), 1)
+
+        song_request = song_requests.first()
+        self.assertEqual(song_request.part, part_2)
 
     def test_set_top_three(self):
         self._generate_requests_for_member()
@@ -239,6 +246,8 @@ class TestDraftAssignmentServices(helpers.DraftPreseededTestCase):
         """
         draft_assignments = services.draft_assignments(show=self.show)
         self.assertGreater(len(draft_assignments), 0)
+
+        """
         for song in self.show.songs.all():
             print(f"{song.title}:")
             for part in song.parts.all():
@@ -249,3 +258,4 @@ class TestDraftAssignmentServices(helpers.DraftPreseededTestCase):
                         print(f"{part.name} assigned to {part.member.user.first_name} {part.member.user.last_name}")  # noqa
                 else:
                     print(f"{part.name}: unassigned")
+        """
