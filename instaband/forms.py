@@ -36,6 +36,19 @@ class ShowForm(XModelForm):
             'placeholder': 'Enter a name for your Show!',
         })
     )
+    signup_deadline = forms.DateField(
+        help_text='(The last day folks can submit their song role requests)',
+        initial=default_show_time,
+        widget=forms.DateTimeInput(
+            attrs={
+                'type': 'datetime-local',
+                'step': '900',
+                'min': '2026-12-21T00:00',
+                'x-init': 'new_show.signup_deadline = $el.value',
+            },
+            format='%Y-%m-%dT%H:%M',
+        ),
+    )
     show_time = forms.DateTimeField(
         initial=default_show_time,
         widget=forms.DateTimeInput(
@@ -48,19 +61,6 @@ class ShowForm(XModelForm):
             format='%Y-%m-%dT%H:%M',
         ),
         input_formats=['%Y-%m-%dT%H:%M'],
-    )
-    signup_deadline = forms.DateField(
-        help_text='(The last day folks can submit their song role requests)',
-        initial=default_show_time,
-        widget=forms.DateTimeInput(
-            attrs={
-                'type': 'datetime-local',
-                'step': '900',
-                'min': '2020-01-01T00:00',
-                'x-init': 'new_show.signup_deadline = $el.value',
-            },
-            format='%Y-%m-%dT%H:%M',
-        ),
     )
 
 

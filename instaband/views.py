@@ -66,7 +66,7 @@ class Home(View):
             }
             return HttpResponse(template.render(context, request))
         else:
-            template = loader.get_template('home_authenticated.html')
+            template = loader.get_template('instaband/home.html')
             invitations = models.InstabandInvitationKey.objects.filter(
                 user_email__iexact=request.user.email
             )
@@ -135,6 +135,8 @@ class InstabandAdmin(InstabandProtectedView):
 
 class Show(InstabandProtectedView):
     def get(self, request, slug, show_pk):
+        if not self.show.published and not self.instaband_member.is_admin:
+            raise PermissionDenied("This show isn't available yet")
 
         template = loader.get_template('instaband/show.html')
         breadcrumbs = [
@@ -197,6 +199,8 @@ class ShowAdminView(InstabandProtectedView):
                 })
             }
         ]
+
+        edit_form = forms.ShowForm(x_model='show')
         context = {
             'instaband': self.instaband,
             'instaband_member': self.instaband_member,
@@ -204,5 +208,6 @@ class ShowAdminView(InstabandProtectedView):
             'new_song_form': forms.SongForm(x_model="new_song"),
             'new_part_form': forms.SongPartForm(x_model="song.new_part"),
             'breadcrumbs': breadcrumbs,
+            'show_detail_form': edit_form
         }
         return HttpResponse(template.render(context, request))

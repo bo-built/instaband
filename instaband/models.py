@@ -82,6 +82,7 @@ class Show(models.Model):
     )
     signup_deadline = models.DateTimeField()
     show_time = models.DateTimeField()
+    published = models.BooleanField(default=False)
 
     class meta:
         unique_together = ('name', 'instaband')

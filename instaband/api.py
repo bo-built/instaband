@@ -142,9 +142,16 @@ class InstabandApi(APIView):
         if not slug:
             instaband_member_instances = request.user.instabandmember_set.all()
             instabands = [imi.instaband for imi in instaband_member_instances]
-            serializer = serializers.InstabandSerializer(instabands, many=True)
+            serializer = serializers.InstabandMicroSerializer(
+                instabands,
+                context={'user': request.user},
+                many=True
+            )
         else:
-            serializer = serializers.InstabandSerializer(self.instaband)
+            serializer = serializers.InstabandSerializer(
+                self.instaband,
+                context={'membership': self.instaband_member}
+            )
         return Response(serializer.data)
 
     def post(self, request):
@@ -190,7 +197,10 @@ class ShowApi(InstabandAdminContextMixin, APIView):
         if self.show:
             serializer = serializers.ShowSerializer(self.show)
         else:
-            shows = self.instaband.shows.all()
+            if self.instaband_member.is_admin:
+                shows = self.instaband.shows.all()
+            else:
+                shows = self.instaband.shows.filter(published=True).all()
             serializer = serializers.ShowSerializer(shows, many=True)
         return Response(serializer.data)
 
@@ -216,7 +226,7 @@ class ShowApi(InstabandAdminContextMixin, APIView):
             )
 
     def patch(self, request, slug, show_pk):
-        serializer = serializers.ShowSerializer(
+        serializer = serializers.ShowMicroSerializer(
             self.show,
             data=request.data,
             partial=True,

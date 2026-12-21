@@ -47,8 +47,17 @@
                             </div>
                         </template>
                     </div>
-                    <div class="card-footer text-end">
-                        <a class="btn btn-info" :href="instaband.homepage_url"> -> </a>
+                    <div class="card-footer">
+                        <div class="row">
+                            <div class="col-6">
+                                <a class="btn btn-warning" :href="`${instaband.homepage_url}admin/`"
+                                    x-show="instaband.membership.is_admin">{% include 'includes/gear-icon.html' %}</a>
+                            </div>
+                            <div class="col-6 text-end">
+                                <a class="btn btn-info" :href="instaband.homepage_url">{% include 'includes/right-arrow-icon.html' %}</a>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>

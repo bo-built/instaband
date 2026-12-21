@@ -4,11 +4,47 @@ document.addEventListener('alpine:init', () => {
         new_song: {},
         show_api_url: null,
         song_error_message: null,
-        song_success_message: null,
+        show_error_message: null,
+        new_show: {}, //  TODO this just avoids a form conflict
+        edit_details: false,
+
+        async toggleShowPublishStatus(){
+            const csrftoken = getCookie('csrftoken');
+            await fetch(this.show.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({'published': !this.show.published})
+            });
+
+            this.show.published = !this.show.published;
+        },
+
+        async updateShowMetaData() {
+            this.show_error_message = null;
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(this.show.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(this.show)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.show_error_message = 'So sorry - an unknown error occurred! Try again?';
+            } else {
+                this.edit_details = false;
+                this.show_error_message = null;
+            }
+        },
 
         async createSong() {
             this.song_error_message = null;
-            this.song_success_message = null;
             const csrftoken = getCookie('csrftoken');
             const response = await fetch(this.show.songs_api_url, {
                 method: 'POST',
@@ -33,7 +69,6 @@ document.addEventListener('alpine:init', () => {
                 }
                 return;
             } else {
-                this.song_success_message = 'You did it! You better start adding some parts now!'
                 this.show.songs.push(data);
                 this.new_song = {};
             }
@@ -121,6 +156,17 @@ document.addEventListener('alpine:init', () => {
 
         },
 
+        toLocalDateTime(value) {
+            if (!value) return '';
+
+            const date = new Date(value);
+            const offset = date.getTimezoneOffset() * 60000;
+
+            return new Date(date.getTime() - offset)
+                .toISOString()
+                .slice(0, 16);
+        },
+
         async initPage(show_api_url) {
             this.show_api_url = show_api_url;
             const response = await fetch(this.show_api_url, {
@@ -131,6 +177,9 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.show = data;
+            this.show.show_time = this.toLocalDateTime(data.show_time);
+            this.show.signup_deadline = this.toLocalDateTime(data.signup_deadline);
+
         },
     }));
 });

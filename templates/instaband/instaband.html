@@ -30,10 +30,12 @@
                         <div class="row">
                             <div class="col-9">
                                 <h4 x-text="show.name"></h4>
+                                <div>Signup Deadline: <span x-text="displayDateTime(show.signup_deadline)"></span></div>
+                                <div>Show Time: <span x-text="displayDateTime(show.show_time)"></span></div>
                             </div>
                             <div class="col-3 text-end">
                                 <div>
-                                    <a class="btn btn-info" :href="show.homepage_url"> -> </a>
+                                    <a class="btn btn-info" :href="show.homepage_url">{% include 'includes/right-arrow-icon.html' %}</a>
                                 </div>
 
                                 {% if instaband_member.is_admin %}

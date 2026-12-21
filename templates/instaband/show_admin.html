@@ -7,13 +7,34 @@
 {% endblock %}
 {% block page_content %}
 <div x-data="pageApp" x-init="initPage('{% url 'show_detail_api' slug=instaband.slug show_pk=show.pk %}')">
-    <div class="row">
-        <div class="col">
-            <h1 x-text="show.name"></h1>
+    <div class="row space-bottom" x-show="!edit_details">
+        <div class="col-8">
+            <div>
+                <div>
+                <button class="btn btn-info" @click="edit_details=!edit_details; show_error_message=null;">{% include 'includes/edit-icon.html' %}</button>
+                <h1 style="display: inline-block;" x-text="show.name"></h1>
+                </div>
+                <div>Signup Deadline: <span x-text="displayDateTime(show.signup_deadline)"></span></div>
+                <div>Showtime: <span x-text="displayDateTime(show.show_time)"></span></div>
+            </div>
+        </div>
+        <div class="col-4 text-end">
+            <span x-show="show.published"><strong>Show is Published</strong> <button class="btn btn-warning" @click="toggleShowPublishStatus()">Unpublish</button></span>
+            <span x-show="!show.published"><strong>Show is not Published</strong> <button class="btn btn-success" @click="toggleShowPublishStatus()">Publish</button></span>
+        </div>
+    </div>
+    <div class="row space-bottom" x-show="edit_details">
+        <div class="col-12"><div class="alert alert-danger" x-text="show_error_message" x-show="show_error_message"></div></div>
+        <div class="col-12">
+            <form @submit.prevent="updateShowMetaData()">
+                <button type="submit" class="btn btn-success">{% include 'includes/save-icon.html' %}</button>
+                {{show_detail_form.as_p}}
+            </form>
         </div>
     </div>
     <div class="row">
         <div class="col">
+            <hr />
             <h2>Songs</h2>
         </div>
     </div>
@@ -55,7 +76,6 @@
                 <div class="card-header h2">Add a Song</div>
                 <div class="card-body">
                     <div class="alert alert-danger" x-show="song_error_message" x-text="song_error_message"></div>
-                    <div class="alert alert-success" x-show="song_success_message" x-text="song_success_message"></div>
                     <form @submit.prevent="createSong()">
                         {% csrf_token %}
                         {{new_song_form.as_p}}
