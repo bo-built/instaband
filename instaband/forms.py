@@ -94,3 +94,15 @@ class SongPartForm(XModelForm):
             'placeholder': 'Enter a name for your Instaband!',
         })
     )
+
+
+class MemberInvitationForm(forms.Form):
+    user_email = forms.CharField(
+        required=True,
+        label='Send an Invitation',
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Email address of someone to invite to your instaband',
+            'x-model': 'invitation_email',
+            'class': 'form-control',
+        })
+    )

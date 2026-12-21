@@ -8,9 +8,14 @@
 {% block page_content %}
 <div x-data="pageApp" x-init="initPage('{% url 'insataband_detail_api' slug=instaband.slug %}')">
     <div class="row">
-        <div class="col">
+        <div class="col-12 col-md-9">
             <h1 x-text="instaband.name"></h1>
         </div>
+        {% if instaband_member.is_admin %}
+        <div class="col-12 col-md-3 text-end">
+            <a href="{% url 'instaband_admin' slug=instaband.slug %}" class="btn btn-warning">{% include 'includes/gear-icon.html' %}</a>
+        </div>
+        {% endif %}
     </div>
     <div class="row">
         <div class="col">
@@ -27,7 +32,15 @@
                                 <h4 x-text="show.name"></h4>
                             </div>
                             <div class="col-3 text-end">
-                                <a class="btn btn-info" :href="show.homepage_url"> -> </a>
+                                <div>
+                                    <a class="btn btn-info" :href="show.homepage_url"> -> </a>
+                                </div>
+
+                                {% if instaband_member.is_admin %}
+                                <div>
+                                    <a class="btn btn-warning" :href="`${show.homepage_url}manage/`">{% include 'includes/gear-icon.html' %}</a>
+                                </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -35,6 +48,7 @@
             </div>
         </template>
     </div>
+    {% if instaband_member.is_admin %}
     <div class="row">
         <div class="col">
             <div class="card text-white bg-dark">
@@ -51,6 +65,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 </div>
 
 

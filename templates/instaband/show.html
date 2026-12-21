@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}Home{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/instaband/show_detail.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+<div x-data="pageApp" x-init="initPage('{% url 'show_detail_api' slug=instaband.slug show_pk=show.pk %}')">
+    <div class="row">
+        <div class="col">
+            {% if instaband_member.is_admin %}
+            <a class="btn btn-warning" :href="`${show.homepage_url}manage/`">{% include 'includes/gear-icon.html' %}</a>
+            {% endif %}
+            <span>
+                <h1 x-text="show.name"></h1>
+            </span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <h2>Songs</h2>
+        </div>
+    </div>
+    <div class="row space-bottom">
+        <template x-for="song in show.songs" :key="song.pk">
+            <div class="col-12 col-md-4 space-bottom">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 x-text="song.title">
+                        </h2>
+                        <h3 x-text="song.artist"></h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Parts</h4>
+                        <template x-for="part in song.parts" :key="part.pk">
+                            <div>
+                                <button class="btn btn btn-xs" @click="togglePart(song, part)"
+                                    :class="partIsRequested(part) ? 'btn-primary' : 'btn-outline-primary'">&nbsp;</button>
+                                <span x-text=" part.name"></span>
+                                <button
+                                    type="button"
+                                    x-show="partIsRequested(part)"
+                                    class="btn btn-success btn-xs"
+                                    :disabled="countTopThree() >= 3 && !songIsTopThree(song)"
+                                    @click.stop="toggleInTopThree(song, part)">*</button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+    {% csrf_token %}
+</div>
+
+
+{% endblock %}

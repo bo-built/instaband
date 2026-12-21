@@ -1,7 +1,9 @@
 from django.http import HttpResponse
 from django.template import loader
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.views import View
+from django.core.exceptions import PermissionDenied
 
 from usermanager.views import ProtectedView
 from usermanager.forms import LoginForm
@@ -35,6 +37,26 @@ class InstabandProtectedView(ProtectedView):
                     )
 
 
+class AcceptInvitation(View):
+    def setup(self, request, *args, **kwargs):
+        super().setup(request, *args, **kwargs)
+        self.invitation = None
+        if request.user.is_authenticated:
+            self.invitation = get_object_or_404(
+                models.InstabandInvitationKey,
+                token=kwargs.get('token'),
+                user_email__iexact=request.user.email
+            )
+
+    def get(self, request, token):
+        template = loader.get_template('instaband/invitation.html')
+        context = {}
+        return HttpResponse(template.render(context, request))
+
+    def post(self, request, token):
+        pass
+
+
 class Home(View):
     def get(self, request):
         if not request.user.is_authenticated:
@@ -45,7 +67,11 @@ class Home(View):
             return HttpResponse(template.render(context, request))
         else:
             template = loader.get_template('home_authenticated.html')
+            invitations = models.InstabandInvitationKey.objects.filter(
+                user_email__iexact=request.user.email
+            )
             context = {
+                'invitations': invitations,
                 'new_instaband_form': forms.InstabandForm(x_model='new_instaband'),
             }
             return HttpResponse(template.render(context, request))
@@ -53,21 +79,130 @@ class Home(View):
 
 class InstabandDetail(InstabandProtectedView):
     def get(self, request, slug):
-        template = loader.get_template('instaband_detail.html')
+        template = loader.get_template('instaband/instaband.html')
+        breadcrumbs = [
+            {
+                'link': reverse('home'),
+                'name': 'Instabands'
+            },
+            {
+                'name': self.instaband.name,
+                'link': reverse('instaband_detail', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            }
+        ]
         context = {
             'instaband': self.instaband,
+            'instaband_member': self.instaband_member,
             'new_show_form': forms.ShowForm(x_model="new_show"),
+            'breadcrumbs': breadcrumbs,
         }
         return HttpResponse(template.render(context, request))
 
 
-class ShowManager(InstabandProtectedView):
-    def get(self, request, slug, show_pk):
-        template = loader.get_template('instaband_manage_show.html')
+class InstabandAdmin(InstabandProtectedView):
+    def get(self, request, slug):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied('Only admins allowed')
+        template = loader.get_template('instaband/instaband_admin.html')
+        breadcrumbs = [
+            {
+                'link': reverse('home'),
+                'name': 'Instabands'
+            },
+            {
+                'name': self.instaband.name,
+                'link': reverse('instaband_detail', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            },
+            {
+                'name': 'Admin',
+                'link': reverse('instaband_admin', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            }
+        ]
         context = {
             'instaband': self.instaband,
+            'instaband_member': self.instaband_member,
+            'invitation_form': forms.MemberInvitationForm(),
+            'breadcrumbs': breadcrumbs,
+        }
+        return HttpResponse(template.render(context, request))
+
+
+class Show(InstabandProtectedView):
+    def get(self, request, slug, show_pk):
+
+        template = loader.get_template('instaband/show.html')
+        breadcrumbs = [
+            {
+                'link': reverse('home'),
+                'name': 'Instabands'
+            },
+            {
+                'name': self.instaband.name,
+                'link': reverse('instaband_detail', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            },
+            {
+                'name': self.show.name,
+                'link': reverse('instaband_show', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            }
+        ]
+        context = {
+            'instaband': self.instaband,
+            'instaband_member': self.instaband_member,
+            'show': self.show,
+            'breadcrumbs': breadcrumbs,
+        }
+        return HttpResponse(template.render(context, request))
+
+
+class ShowAdminView(InstabandProtectedView):
+    def get(self, request, slug, show_pk):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied('Only admins allowed')
+
+        template = loader.get_template('instaband/show_admin.html')
+        breadcrumbs = [
+            {
+                'link': reverse('home'),
+                'name': 'Instabands'
+            },
+            {
+                'name': self.instaband.name,
+                'link': reverse('instaband_detail', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            },
+            {
+                'name': self.show.name,
+                'link': reverse('instaband_show', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            },
+            {
+                'name': 'Manage',
+                'link': reverse('instaband_show_admin', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            }
+        ]
+        context = {
+            'instaband': self.instaband,
+            'instaband_member': self.instaband_member,
             'show': self.show,
             'new_song_form': forms.SongForm(x_model="new_song"),
             'new_part_form': forms.SongPartForm(x_model="song.new_part"),
+            'breadcrumbs': breadcrumbs,
         }
         return HttpResponse(template.render(context, request))

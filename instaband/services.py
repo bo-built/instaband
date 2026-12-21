@@ -62,25 +62,37 @@ def create_instaband_member(*, user, instaband, is_admin=False) -> InstabandMemb
 def fetch_instaband_invitation(*, user, token) -> InstabandInvitationKey:
     if not utils.is_valid_uuid(token):
         raise InstabandInvitationKey.DoesNotExist(
-            "InstabandInvitationKey matching query does not exist."
+            "Provided token is not valid."
         )
 
     now = timezone.localdate()
     invitation_qs = InstabandInvitationKey.objects.filter(
         Q(expires_at__gte=now) | Q(expires_at__isnull=True),
-        user_email=user.email,
+        user_email_iexact=user.email,
         token=token,
     )
 
     invitation = invitation_qs.select_for_update()
     if not invitation:
-        raise InstabandInvitationKey.DoesNotExist
+        raise InstabandInvitationKey.DoesNotExist(
+            "InstabandInvitationKey matching query does not exist."
+        )
     return invitation.get()
 
 
 @transaction.atomic
 def accept_instaband_invitation(*, user, token) -> InstabandMember:
     invitation = fetch_instaband_invitation(user=user, token=token)
+    instaband_member = create_instaband_member(
+        user=user,
+        instaband=invitation.instaband
+    )
+    invitation.delete()
+    return instaband_member
+
+
+@transaction.atomic
+def accept_instaband_invitation_with_valid_token(*, user, invitation) -> InstabandMember:
     instaband_member = create_instaband_member(
         user=user,
         instaband=invitation.instaband
@@ -155,7 +167,12 @@ def add_parts_to_song(*, song, parts) -> list:
     return song_parts
 
 
+@transaction.atomic
 def add_member_request_to_song(*, song, song_part, member) -> PartRequest:
+    PartRequest.objects.filter(
+        member=member,
+        song=song
+    ).all().delete()
     request, created = song.requests.get_or_create(
         part=song_part,
         member=member

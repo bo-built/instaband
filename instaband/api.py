@@ -5,10 +5,123 @@ from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status
 from rest_framework.exceptions import PermissionDenied
 
-from instaband.permissions import InstabandContextMixin
+from instaband.permissions import InstabandAdminContextMixin, InstabandMemberContextMixin
 from instaband import serializers, services
 
-from instaband.models import InstabandMember
+from instaband.models import (
+    InstabandMember,
+    Instaband,
+    InstabandInvitationKey,
+    PartRequest,
+)
+
+
+class InstabandInvitationApi(APIView):
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        invitations = InstabandInvitationKey.objects.filter(
+            user_email__iexact=request.user.email,
+        )
+        serializer = serializers.InstabandInvitationKeySerializer(
+            invitations,
+            many=True
+        )
+        return Response(serializer.data)
+
+    def post(self, request, slug):
+        instaband = get_object_or_404(
+            Instaband,
+            slug=slug,
+        )
+        get_object_or_404(
+            InstabandMember,
+            instaband=instaband,
+            user=request.user,
+            is_admin=True
+        )
+
+        serializer = serializers.InstabandInvitationKeySerializer(
+            data=request.data,
+            partial=True,
+            context={'instaband': instaband}
+        )
+
+        if serializer.is_valid():
+            invitation = services.create_instaband_invitation_key(
+                invited_user_email=request.data['user_email'],
+                instaband=instaband,
+                expires_never=True,
+            )
+
+            serializer = serializers.InstabandInvitationKeySerializer(
+                invitation
+            )
+            return Response(
+                serializer.data
+            )
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': serializer.errors,
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, slug, token):
+        instaband = get_object_or_404(
+            Instaband,
+            slug=slug,
+        )
+        get_object_or_404(
+            InstabandMember,
+            instaband=instaband,
+            user=request.user,
+            is_admin=True
+        )
+
+        invitation = get_object_or_404(
+            InstabandInvitationKey,
+            token=token
+        )
+        invitation.delete()
+        return Response({'status': 'ok', 'message': 'invitation deleted'})
+
+
+class InstabandAcceptInvitationApi(APIView):
+    def post(self, request, token):
+        invitation = get_object_or_404(
+            InstabandInvitationKey,
+            token=token,
+            user_email__iexact=request.user.email
+        )
+        try:
+            services.accept_instaband_invitation_with_valid_token(
+                user=request.user,
+                invitation=invitation
+            )
+            return Response({'status': 'ok', 'message': 'invitation accepted'})
+        except Exception as exc:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': str(exc),
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+class InstabandDeclineInvitationApi(APIView):
+    def post(self, request, token):
+        invitation = get_object_or_404(
+            InstabandInvitationKey,
+            token=token,
+            user_email__iexact=request.user.email
+        )
+        invitation.delete()
+        return Response({'status': 'ok', 'message': 'invitation declined'})
 
 
 class InstabandApi(APIView):
@@ -72,7 +185,7 @@ class InstabandApi(APIView):
             )
 
 
-class ShowApi(InstabandContextMixin, APIView):
+class ShowApi(InstabandAdminContextMixin, APIView):
     def get(self, request, slug, show_pk=None):
         if self.show:
             serializer = serializers.ShowSerializer(self.show)
@@ -125,7 +238,7 @@ class ShowApi(InstabandContextMixin, APIView):
         return Response({'status': 'ok', 'message': 'show deleted'})
 
 
-class SongApi(InstabandContextMixin, APIView):
+class SongApi(InstabandAdminContextMixin, APIView):
 
     def get(self, request, slug, show_pk=None, song_pk=None):
         if self.song:
@@ -182,7 +295,7 @@ class SongApi(InstabandContextMixin, APIView):
         return Response({'status': 'ok', 'message': 'song deleted'})
 
 
-class SongPartApi(InstabandContextMixin, APIView):
+class SongPartApi(InstabandAdminContextMixin, APIView):
     def get(self, request, slug, show_pk, song_pk, part_pk=None):
         serializer = serializers.SongPartSerializer(
             self.song.parts.all(),
@@ -230,3 +343,145 @@ class SongPartApi(InstabandContextMixin, APIView):
     def delete(self, request, slug, show_pk, song_pk, part_pk):
         self.part.delete()
         return Response({'status': 'ok', 'message': 'song part deleted'})
+
+
+class SongRoleRequestApi(InstabandMemberContextMixin, APIView):
+    def get(self, request, slug, show_pk):
+        part_requests = serializers.MemberPartRequestSerializer(
+            PartRequest.objects.filter(
+                member=self.instaband_member,
+                song__show=self.show,
+            ).all(),
+            many=True
+        )
+        return Response(part_requests.data)
+
+    def post(self, request, slug, show_pk):
+        if request.data.get('song_pk') and request.data.get('part_pk'):
+            song = get_object_or_404(
+                self.show.songs,
+                pk=request.data['song_pk']
+            )
+            part = get_object_or_404(
+                song.parts,
+                pk=request.data['part_pk']
+            )
+            try:
+                services.add_member_request_to_song(
+                    song=song,
+                    song_part=part,
+                    member=self.instaband_member
+                )
+                part_requests = serializers.MemberPartRequestSerializer(
+                    PartRequest.objects.filter(
+                        member=self.instaband_member,
+                        song__show=self.show,
+                    ).all(),
+                    many=True
+                )
+                return Response(
+                    {
+                        'message': 'request created',
+                        'requests': part_requests.data
+                    }
+                )
+            except Exception as exc:
+                return Response(
+                    {
+                        'status': 'error',
+                        'message': str(exc),
+                    },
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': 'Expected: {"song_pk": <int:song_pk>, "part_pk": <int:part_pk}',
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def patch(self, request, slug, show_pk):
+        if request.data.get('song_pk') and request.data.get('part_pk'):
+            song = get_object_or_404(
+                self.show.songs,
+                pk=request.data['song_pk']
+            )
+            part = get_object_or_404(
+                song.parts,
+                pk=request.data['part_pk']
+            )
+            part_request = get_object_or_404(
+                PartRequest,
+                member=self.instaband_member,
+                song=song,
+                part=part
+            )
+
+            if part_request.is_top_three:
+                services.remove_item_from_top_three(request=part_request)
+            else:
+                services.set_request_to_top_three(request=part_request)
+
+            part_requests = serializers.MemberPartRequestSerializer(
+                PartRequest.objects.filter(
+                    member=self.instaband_member,
+                    song__show=self.show,
+                ).all(),
+                many=True
+            )
+            return Response(
+                {
+                    'message': 'request updated',
+                    'requests': part_requests.data
+                }
+            )
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': 'Expected: {"song_pk": <int:song_pk>, "part_pk": <int:part_pk}',
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+    def delete(self, request, slug, show_pk):
+        if request.data.get('song_pk') and request.data.get('part_pk'):
+            song = get_object_or_404(
+                self.show.songs,
+                pk=request.data['song_pk']
+            )
+            part = get_object_or_404(
+                song.parts,
+                pk=request.data['part_pk']
+            )
+
+            PartRequest.objects.filter(
+                member=self.instaband_member,
+                song=song,
+                part=part
+            ).first().delete()
+
+            part_requests = serializers.MemberPartRequestSerializer(
+                PartRequest.objects.filter(
+                    member=self.instaband_member,
+                    song__show=self.show,
+                ).all(),
+                many=True
+            )
+            return Response(
+                {
+                    'message': 'request cancelled',
+                    'requests': part_requests.data
+                }
+            )
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': 'Expected: {"song_pk": <int:song_pk>, "part_pk": <int:part_pk}',
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )

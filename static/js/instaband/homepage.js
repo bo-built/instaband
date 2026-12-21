@@ -5,6 +5,48 @@ document.addEventListener('alpine:init', () => {
         instaband_api_url: null,
         error_message: null,
         success_message: null,
+        invitation_list_api: null,
+        invitations: [],
+
+        async acceptInvitation(invitation) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(invitation.accept_api, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(this.new_instaband)
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                this.getInstabands();
+                this.getInvitations();
+            } else {
+                alert('oops');
+            }
+        },
+
+        async declineInvitation(invitation) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(invitation.decline_api, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(this.new_instaband)
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                this.getInstabands();
+                this.getInvitations();
+            } else {
+                alert('oops');
+            }
+        },
 
         async createInstaband() {
             this.error_message = null;
@@ -38,8 +80,7 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        async initPage(instaband_api_url) {
-            this.instaband_api_url = instaband_api_url;
+        async getInstabands() {
             const response = await fetch(this.instaband_api_url, {
                 method: 'GET',
                 headers: {
@@ -48,6 +89,26 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.instabands = data;
+        },
+
+        async getInvitations() {
+            const invitations_response = await fetch(this.invitation_list_api, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const invitations_data = await invitations_response.json();
+            this.invitations = invitations_data;
+
+        },
+
+        async initPage(instaband_api_url, invitation_list_api) {
+            this.instaband_api_url = instaband_api_url;
+            this.getInstabands();
+
+            this.invitation_list_api = invitation_list_api;
+            this.getInvitations();
         },
     }));
 });

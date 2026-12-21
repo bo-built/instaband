@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}Home{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+
+{% if user.is_authenticated %}
+<div class="col-12">
+
+</div>
+{% else %}
+
+<div class="alert alert-warning">
+    <div class="row">
+        <div class="col-12">
+            <strong>You need to be logged in to use this function</strong>
+        </div>
+        <div class="col-6">
+            <a class="btn btn-info" href="{% url 'user:login' %}">Log in</a>
+        </div>
+        <div class="col-6 text-end">
+            <a class="btn btn-info" href="{% url 'user:register' %}">or Register</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

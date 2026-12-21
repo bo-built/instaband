@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}Home{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/instaband/instaband_admin.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+<div x-data="pageApp" x-init="initPage('{% url 'insataband_detail_api' slug=instaband.slug %}')">
+    <div class="row">
+        <div class="col-12">
+            <h1>Members</h1>
+        </div>
+    </div>
+    <div class="row space-bottom">
+        <div class="col-12 col-md-8">
+            <h2>Active Members</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Is Admin</th>
+                    </tr>
+                </thead>
+                <template x-for="member in instaband.members" :key="member.pk">
+                    <tbody>
+                        <tr>
+                            <td x-text="member.email"></td>
+                            <td x-text="member.first_name"></td>
+                            <td x-text="member.last_name"></td>
+                            <td x-text="member.is_admin"></td>
+                        </tr>
+                    </tbody>
+                </template>
+            </table>
+        </div>
+        <div class="col-12 col-md-4">
+            <h2>Invitations</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Email Address</th>
+                    </tr>
+                </thead>
+                <template x-for="invitation in instaband.invitations" :key="invitation.token">
+                    <tbody>
+                        <tr x-data="{ copied: false }">
+                            <td>
+                                <div x-text="invitation.user_email"></div>
+                                <span x-text="`${window.location.origin}${invitation.relative_link}`"></span>
+                                <button
+                                    type="button"
+                                    class="btn btn-info btn-xs"
+                                    @click="
+                                        navigator.clipboard.writeText(`${window.location.origin}${invitation.relative_link}`);
+                                        copied = true;
+                                        setTimeout(() => copied = false, 2000);
+                                    "
+                                    x-text="copied ? 'Copied!' : 'Copy'"></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </template>
+            </table>
+            <hr />
+            <div class="alert alert-danger" x-text="invitation_error" x-show="invitation_error"></div>
+            <form @submit.prevent="createInvitation()">
+                {% csrf_token %}
+                {{ invitation_form.as_p }}
+                <button role="submit" class="btn btn-xs btn-success">Submit</button>
+            </form>
+        </div>
+    </div>
+
+
+</div>
+
+
+{% endblock %}

@@ -21,18 +21,6 @@ class Instaband(models.Model):
             self.slug = slug
         super().save(*args, **kwargs)
 
-    @property
-    def api_url(self):
-        return reverse('insataband_detail_api', kwargs={'slug': self.slug})
-
-    @property
-    def shows_api_url(self):
-        return reverse('show_api', kwargs={'slug': self.slug})
-
-    @property
-    def homepage_url(self):
-        return reverse('instaband_detail', kwargs={'slug': self.slug})
-
 
 class InstabandInvitationKey(models.Model):
     instaband = models.ForeignKey(
@@ -48,6 +36,31 @@ class InstabandInvitationKey(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateField(null=True)
+
+    class Meta:
+        unique_together = ('instaband', 'user_email')
+
+    @property
+    def relative_link(self):
+        return reverse('accept_invitation', kwargs={'token': self.token})
+
+    @property
+    def accept_api(self):
+        return reverse('insataband_accept_invitation_api', kwargs={'token': self.token})
+
+    @property
+    def decline_api(self):
+        return reverse('insataband_decline_invitation_api', kwargs={'token': self.token})
+
+    @property
+    def delete_api(self):
+        return reverse(
+            'insataband_invitation_delete_api',
+            kwargs={
+                'slug': self.instaband.slug,
+                'token': self.token,
+            }
+        )
 
 
 class InstabandMember(models.Model):
@@ -88,27 +101,6 @@ class Show(models.Model):
             return 'buffering'
 
         return 'closed'
-
-    @property
-    def homepage_url(self):
-        return reverse(
-            'instaband_show',
-            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
-        )
-
-    @property
-    def api_url(self):
-        return reverse(
-            'show_detail_api',
-            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
-        )
-
-    @property
-    def songs_api_url(self):
-        return reverse(
-            'song_api',
-            kwargs={'slug': self.instaband.slug, 'show_pk': self.pk}
-        )
 
 
 class Song(models.Model):

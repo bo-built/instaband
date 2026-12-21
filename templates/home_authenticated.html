@@ -6,7 +6,29 @@
 <script src="{% static 'js/instaband/homepage.js' %}"></script>
 {% endblock %}
 {% block page_content %}
-<div x-data="pageApp" x-init="initPage('{% url 'insataband_api' %}')">
+<div x-data="pageApp" x-init="initPage(
+    '{% url 'insataband_api' %}',
+    '{% url 'insataband_get_invitations_api' %}',
+
+)">
+
+    <div class="row" x-show="invitations.length > 0">
+        <div class="col-12">
+            <h1>You have invitations!</h1>
+            <table class="table">
+                <tbody>
+                    <template x-for="inv in invitations" :key="inv.token">
+                        <tr>
+                            <td x-text="inv.instaband_name"></td>
+                            <td><button class="btn btn-success" @click="acceptInvitation(inv)">Accept</button></td>
+                            <td><button class="btn btn-danger" @click="declineInvitation(inv)">Decline</button></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col">
             <h1>Your Instabands</h1>
@@ -40,7 +62,6 @@
                     <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
                     <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
                     <form @submit.prevent="createInstaband()">
-                        {% csrf_token %}
                         {{new_instaband_form.as_p}}
                         <button role="submit" class="btn btn-info btn-full">Submit</button>
                     </form>
@@ -48,6 +69,7 @@
             </div>
         </div>
     </div>
+    {% csrf_token %}
 </div>
 
 
