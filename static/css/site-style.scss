@@ -113,3 +113,9 @@ pre {
 .table-draft {
     border-width: 1px;
 }
+
+.selectable-part {
+    &:hover {
+        background-color: yellow;
+    }
+}

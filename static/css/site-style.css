@@ -90,4 +90,8 @@ pre {
   border-width: 1px;
 }
 
+.selectable-part:hover {
+  background-color: yellow;
+}
+
 /*# sourceMappingURL=site-style.css.map */

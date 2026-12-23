@@ -8,45 +8,69 @@
 {% block page_content %}
 <div x-data="pageApp" x-init="initPage(
     '{% url 'show_detail_api' slug=instaband.slug show_pk=show.pk %}',
-    '{% url 'show_draft_api' slug=instaband.slug show_pk=show.pk %}')">
+    '{% url 'song_api' slug=instaband.slug show_pk=show.pk %}',
+    '{% url 'show_participant_api' slug=instaband.slug show_pk=show.pk %}',
+)">
     <div class="row space-bottom">
         <div class="col-12">
             <h1>{{show.name}} Assignments</h1>
         </div>
     </div>
 
-    <div class="row space-bottom">
-        <div class="col-12">
-            <button x-show="view == 'songs'" class="btn btn-lg btn-info btn-full" @click="fetchParticipants()">
-                Switch to Assignments by Participant</button>
-            <button x-show="view == 'participants'" class="btn btn-lg btn-info btn-full" @click="fetchSongs()">
-                Switch to Assignments by Song</button>
+    <div class="row" x-show="dataLoading()"> <!-- loading -->
+        <div class="col-12" id="projects_loader">
+            <div class="spinner-border text-info" role="status">
+                <span class="visually-hidden"></span>
+            </div>
         </div>
     </div>
 
-    <table class="table table-bordered table-draft text-smaller">
+    <div class="row space-bottom" x-show="!dataLoading()">
+        <div class="col-12">
+            <button class="btn btn-lg btn-warning btn-full" @click="generateAutoDraft()">Auto Generate Draft</button>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-draft text-smaller" x-show="!dataLoading()">
         <thead>
             <tr>
                 <th>Participant</th>
-                <template x-for="song in show.songs" :key="song.pk">
-                    <th x-text="song.title"></th>
+                <template x-for="song in songs" :key="song.pk">
+                    <th style="vertical-align: top;">
+                        <strong>
+                            <div x-text="song.title"></div>
+                        </strong>
+                        <hr />
+                        <template x-for="part in song.parts" :key="part.pk">
+                            <div :class="{'text-success': part?.participant}">
+                                <div x-text="part.name"
+                                    class="selectable-part"
+                                    :class="{ 'text-body-tertiary': selected_role && selected_role.pk !== part?.pk }"
+                                    @click="selected_role = (selected_role?.pk === part.pk ? null : part)"></div>
+                            </div>
+                        </template>
+                    </th>
                 </template>
             </tr>
             <template x-for="participant in participants" :key="participant.pk">
                 <tr>
                     <th x-text="participant.first_name"></th>
-                    <template x-for="song in show.songs" :key="song.pk">
-                        <td x-text="showRole(participant, song)"></td>
+                    <template x-for="song in songs" :key="song.pk">
+                        <td x-data="{requested_part: getSongRequests(participant, song)}">
+                            <div :class="{'text-success': requested_part?.part.participant?.pk === participant?.pk}">
+
+                                <div @click="assignRole(requested_part?.part, participant)"
+                                    :class="{ 'text-body-tertiary': selected_role && selected_role.pk !== requested_part?.part.pk }">
+                                    <span x-text="requested_part?.part.name"></span>
+                                    <span x-show="requested_part?.is_top_three">*</span>
+                                </div>
+                            </div>
+                        </td>
                     </template>
                 </tr>
             </template>
         </thead>
     </table>
-    <div class="row space-bottom">
-        <div class="col-12">
-            <button class="btn btn-lg btn-warning btn-full" @click="generateAutoDraft()">Auto Generate Draft</button>
-        </div>
-    </div>
     {% csrf_token %}
 </div>
 

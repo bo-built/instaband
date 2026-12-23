@@ -245,7 +245,7 @@ def draft_assignments(*, show):
     3) Otherwise fill roles randomly and evenly
     """
     draft_assignments = []
-    assigned_members = []
+    assigned_participants = []
     for song in show.songs.all().order_by('?'):
         # print(f"assigning parts for '{song.title}'")
         for part in song.parts.all():
@@ -255,7 +255,7 @@ def draft_assignments(*, show):
             # in their top three
             unassigned_top_three_requests = part.requests.filter(
                 is_top_three=True
-            ).exclude(member__in=assigned_members).all()
+            ).exclude(participant__in=assigned_participants).all()
 
             if unassigned_top_three_requests:
                 request = random.choice(unassigned_top_three_requests)
@@ -270,7 +270,8 @@ def draft_assignments(*, show):
                     # print(f"found a general top 3:  '{request.member.user.first_name}'")
                 else:
                     # 3. Check for people who signed up below top three and are not assigned yet
-                    unassigned_requests = part.requests.exclude(member__in=assigned_members).all()
+                    unassigned_requests = part.requests.exclude(
+                        participant__in=assigned_participants).all()
                     if unassigned_requests:
                         request = random.choice(unassigned_requests)
                         # print(f"found an unassigned request:  '{request.member.user.first_name}'")
@@ -282,9 +283,9 @@ def draft_assignments(*, show):
                             # print(f"found an request:  '{request.member.user.first_name}'")
 
             if request:
-                assignee = request.member
-                assigned_members.append(assignee)
-                part.member = assignee
+                assignee = request.participant
+                assigned_participants.append(assignee)
+                part.participant = assignee
                 part.save()
                 draft_assignments.append(part)
 

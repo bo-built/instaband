@@ -66,15 +66,15 @@ class Show(models.Model):
 
     @property
     def participating_members(self):
-        members = []
-        for part in SongPart.objects.filter(song__show=self, member__isnull=False).all():
-            if part.member not in members:
-                members.append(part.member)
-        members = sorted(members, key=lambda member: (
-            member.user.last_name,
-            member.user.first_name,
+        participants = []
+        for request in self.requests.all():
+            if request.participant not in participants:
+                participants.append(request.participant)
+        participants = sorted(participants, key=lambda participant: (
+            participant.user.last_name,
+            participant.user.first_name,
         ))
-        return members
+        return participants
 
 
 class Song(models.Model):

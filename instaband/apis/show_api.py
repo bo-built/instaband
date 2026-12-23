@@ -5,8 +5,8 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from instaband.permissions import InstabandAdminContextMixin
-from instaband.serializers import ShowSerializer
-from instaband.services import create_instaband_show
+from instaband.serializers import ShowSerializer, ParticipantSerializer
+from instaband.services import create_instaband_show, draft_assignments
 
 
 class ShowApi(InstabandAdminContextMixin, APIView):
@@ -78,4 +78,43 @@ class UpcomingShowsApi(InstabandAdminContextMixin, APIView):
                 published=True
             ).all()
         serializer = ShowSerializer(shows, many=True)
+        return Response(serializer.data)
+
+
+class ShowParticipantApi(InstabandAdminContextMixin, APIView):
+    def get(self, request, slug, show_pk):
+        participants = self.show.participating_members
+        return Response(ParticipantSerializer(participants, many=True).data)
+
+
+class SongDraftApi(InstabandAdminContextMixin, APIView):
+
+    def put(self, request, slug, show_pk):
+        draft_assignments(show=self.show)
+        return Response({'status': 'ok'})
+
+    def patch(self, request, slug, show_pk):
+        assignee_pk = request.data.get('assignee_pk')
+        song = get_object_or_404(
+            self.show.songs,
+            pk=request.data.get('song_pk')
+        )
+
+        part = get_object_or_404(
+            song.parts,
+            pk=request.data.get('part_pk')
+        )
+
+        if assignee_pk:
+            assignee = get_object_or_404(
+                self.instaband.members,
+                pk=assignee_pk
+            )
+        else:
+            assignee = None
+        part.member = assignee
+        part.save()
+        part.refresh_from_db()
+
+        serializer = serializers.SongPartSerializer(part)
         return Response(serializer.data)

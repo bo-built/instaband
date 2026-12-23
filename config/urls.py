@@ -109,8 +109,13 @@ urlpatterns = [
         name='show_detail_api'
     ),
     path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/participants/',
+        show_api.ShowParticipantApi.as_view(),
+        name='show_participant_api'
+    ),
+    path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/',
-        api.SongDraftApi.as_view(),
+        show_api.SongDraftApi.as_view(http_method_names=['put', 'patch', 'delete', 'options']),
         name='show_draft_api'
     ),
     path(
@@ -134,7 +139,7 @@ urlpatterns = [
         name='song_part_api'
     ),
     path(
-        'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/requestpart/<int:part_pk>/',
+        'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/requestpart/<int:part_pk>/',  # noqa
         song_api.RoleRequestApi.as_view(),
         name='instaband_request_part_api'
     ),

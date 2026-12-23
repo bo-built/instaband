@@ -125,6 +125,7 @@ class InstabandSerializer(serializers.HyperlinkedModelSerializer):
 class ShowSerializer(serializers.HyperlinkedModelSerializer):
     homepage_url = serializers.SerializerMethodField()
     api_url = serializers.SerializerMethodField()
+    show_draft_api = serializers.SerializerMethodField()
 
     class Meta:
         model = Show
@@ -139,6 +140,7 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'signup_is_open',
             'homepage_url',
             'api_url',
+            'show_draft_api',
         ]
 
     def get_homepage_url(self, obj):
@@ -150,6 +152,12 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
     def get_api_url(self, obj):
         return reverse(
             'show_detail_api',
+            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
+        )
+
+    def get_show_draft_api(self, obj):
+        return reverse(
+            'show_draft_api',
             kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
         )
 
@@ -167,6 +175,7 @@ class UpcomingShows(serializers.ListSerializer):
 
 class SongRequestSerializer(serializers.HyperlinkedModelSerializer):
     participant = ParticipantSerializer()
+    part_pk = serializers.IntegerField(source='part.pk', read_only=True)
 
     class Meta:
         model = PartRequest
@@ -174,6 +183,7 @@ class SongRequestSerializer(serializers.HyperlinkedModelSerializer):
         fields = [
             'pk',
             'participant',
+            'part_pk',
             'is_top_three',
         ]
 
