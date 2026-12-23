@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}Home{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+<script src="{% static 'js/instaband/assignments.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+<div x-data="pageApp" x-init="initPage('{% url 'show_detail_api' slug=instaband.slug show_pk=show.pk %}')">
+    <div class="row space-bottom">
+        <div class="col-12">
+            <h1>{{show.name}} Assignments</h1>
+        </div>
+    </div>
+
+    <div class="row space-bottom">
+        <div class="col-12">
+            <button x-show="view == 'songs'" class="btn btn-lg btn-info btn-full" @click="fetchParticipants()">
+                Switch to Assignments by Participant</button>
+            <button x-show="view == 'participants'" class="btn btn-lg btn-info btn-full" @click="fetchSongs()">
+                Switch to Assignments by Song</button>
+        </div>
+    </div>
+
+    <div x-show="songs_loaded && view == 'songs'">
+        <template x-for="song in show.songs" :key="song.pk">
+            <div class="row space-bottom">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 x-text="`${song.title} by ${song.artist}`"></h2>
+                        </div>
+                        <div class="card-body">
+                            <template x-for="part in song.parts" :key="part.pk">
+                                <div class="row">
+                                    <div class="col-5 col-md-3" x-text="part.name"></div>
+                                    <div class="col-7 col-md-9">
+                                        <div class="row">
+                                            <template x-for="request in part.requests" :key="request.pk">
+                                                <div class="col-12 col-md-3">
+                                                    <button
+                                                        class="btn"
+                                                        :class="!part.member ? 'btn-outline-success' :
+                                                            part.member.pk == request.member.pk ? 'btn-success' :
+                                                            'btn-outline-secondary'"
+                                                        @click="assignDraft(song, part, request.member)">
+                                                        <span x-text="`${request.member.first_name} ${request.member.last_name}`"></span>
+                                                        <span x-show="request.is_top_three">*</span>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+    <div class="row text-smaller" x-show="participants_loaded && view == 'participants'">
+        <template x-for="participant in participants" :key="participant.pk">
+            <div class="col-12 col-md-4">
+                <div class="card">
+                    <div class="card-header" x-text="`${participant.first_name} ${participant.last_name}`"></div>
+                    <div class="card-body">
+                        <div>Assignments:</div>
+                        <template x-for="(part, idx) in participant.parts" :key="part.pk">
+                            <div>
+                                <span x-text="idx + 1"></span>)
+                                <strong x-text="part.song.title"></strong>:
+                                <span x-text="part.name"></span><span x-show="part.is_top_three">*</span>
+                            </div>
+                        </template>
+                        <hr />
+                        <div>Requests:</div>
+                        <template x-for="(req, idx) in participant.requests" :key="req.pk">
+                            <div>
+                                <span x-text="idx + 1"></span>)
+                                <strong x-text="req.song.title"></strong>:
+                                <span x-text="req.part.name"></span><span x-show="req.is_top_three">*</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+    <div class="row space-bottom">
+        <div class="col-12">
+            <button class="btn btn-lg btn-warning btn-full" @click="generateAutoDraft()">Auto Generate Draft</button>
+        </div>
+    </div>
+    {% csrf_token %}
+</div>
+
+
+{% endblock %}

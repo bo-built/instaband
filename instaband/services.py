@@ -1,8 +1,10 @@
+import csv
 import random
+import datetime
 from django.db.models import Q
 from datetime import timedelta
-from django.utils import timezone
 from django.db import transaction
+from django.contrib.auth.models import User
 
 from instaband.models import (
     Instaband,
@@ -19,15 +21,15 @@ from instaband import exceptions
 
 
 @transaction.atomic
-def create_instaband(*, user, instaband_name) -> Instaband:
+def create_instaband(*, user, instaband_name) -> tuple:
     new_instaband = Instaband.objects.create(name=instaband_name)
-    InstabandMember.objects.create(
+    membership = InstabandMember.objects.create(
         instaband=new_instaband,
         user=user,
         is_admin=True
     )
 
-    return new_instaband
+    return new_instaband, membership
 
 
 def create_instaband_invitation_key(
@@ -40,7 +42,7 @@ def create_instaband_invitation_key(
     if expires_never:
         expires_at = None
     else:
-        expires_at = timezone.localdate() + timedelta(days=expires_at_days)
+        expires_at = datetime.date.today() + timedelta(days=expires_at_days)
 
     key = InstabandInvitationKey.objects.create(
         instaband=instaband,
@@ -65,7 +67,7 @@ def fetch_instaband_invitation(*, user, token) -> InstabandInvitationKey:
             "Provided token is not valid."
         )
 
-    now = timezone.localdate()
+    now = datetime.date.today()
     invitation_qs = InstabandInvitationKey.objects.filter(
         Q(expires_at__gte=now) | Q(expires_at__isnull=True),
         user_email__iexact=user.email,
@@ -105,24 +107,32 @@ def create_instaband_show(
         *,
         instaband,
         show_name,
-        signup_deadline,
-        show_time,
+        signup_deadline=None,
+        show_date=None,
+        show_time=None,
+        description=None
 ) -> Show:
-    utils.validate_future_date(signup_deadline)
-    utils.validate_future_date(show_time)
-    utils.validate_show_time_after_signup_deadline(show_time, signup_deadline)
 
     new_show = Show.objects.create(
         name=show_name,
         instaband=instaband,
         signup_deadline=signup_deadline,
+        show_date=show_date,
         show_time=show_time,
+        description=description,
     )
     return new_show
 
 
 @transaction.atomic
-def add_song_to_show(*, show, artist, title, reference_link=None) -> Song:
+def add_song_to_show(
+    *,
+    show,
+    artist,
+    title,
+    generate_generic_parts=True,
+    reference_link=None
+) -> Song:
     DEFAULT_PARTS = [
         'Vocals - lead',
         'Vocals - backup',
@@ -139,11 +149,12 @@ def add_song_to_show(*, show, artist, title, reference_link=None) -> Song:
         reference_link=reference_link
     )
 
-    for part in DEFAULT_PARTS:
-        add_part_to_song(
-            song=song,
-            part_name=part
-        )
+    if generate_generic_parts:
+        for part in DEFAULT_PARTS:
+            add_part_to_song(
+                song=song,
+                part_name=part
+            )
     return song
 
 
@@ -168,31 +179,43 @@ def add_parts_to_song(*, song, parts) -> list:
 
 
 @transaction.atomic
-def add_member_request_to_song(*, song, song_part, member) -> PartRequest:
+def add_member_request_to_song(*, song, song_part, participant) -> PartRequest:
+
+    request_exists = PartRequest.objects.filter(
+        participant=participant,
+        part=song_part,
+    ).first()
+
+    if request_exists:
+        request_exists.delete()
+        return None
+
     PartRequest.objects.filter(
-        member=member,
+        participant=participant,
         song=song
     ).all().delete()
+
     request, created = song.requests.get_or_create(
+        show=song.show,
         part=song_part,
-        member=member
+        participant=participant
     )
     return request
 
 
-def get_top_three_for_member(*, show, member) -> list:
+def get_top_three_for_participant(*, show, participant) -> list:
     return PartRequest.objects.filter(
         song__show=show,
-        member=member,
+        participant=participant,
         is_top_three=True,
     ).all()
 
 
 def set_request_to_top_three(*, request) -> PartRequest:
-    member = request.member
-    current_top_three = get_top_three_for_member(
+    participant = request.participant
+    current_top_three = get_top_three_for_participant(
         show=request.song.show,
-        member=member
+        participant=participant
     )
     if request in current_top_three:
         return request
@@ -223,7 +246,7 @@ def draft_assignments(*, show):
     """
     draft_assignments = []
     assigned_members = []
-    for song in show.songs.all():
+    for song in show.songs.all().order_by('?'):
         # print(f"assigning parts for '{song.title}'")
         for part in song.parts.all():
             request = None
@@ -266,3 +289,152 @@ def draft_assignments(*, show):
                 draft_assignments.append(part)
 
     return draft_assignments
+
+
+def add_user_to_instaband(*, user, instaband) -> InstabandMember:
+    instaband_member, created = InstabandMember.objects.get_or_create(
+        user=user,
+        instaband=instaband
+    )
+    return instaband_member
+
+
+@transaction.atomic
+def preload_demo_users_into_instaband(*, instaband) -> list:
+    users = []
+    with open(
+        "data/Demo Account Data - Users.csv",
+        mode="r",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+        lines = list(reader)
+        for line in lines:
+            user, created = User.objects.get_or_create(
+                username=line['email']
+            )
+            user.email = line['email']
+            user.first_name = line['first_name']
+            user.last_name = line['last_name']
+            user.save()
+
+            instaband_member = add_user_to_instaband(
+                user=user,
+                instaband=instaband
+            )
+            users.append(instaband_member)
+
+    return users
+
+
+@transaction.atomic
+def preload_shows_into_instaband(*, instaband) -> list:
+    shows = []
+    today = datetime.date.today()
+    signup_diff = -3
+    show_diff = 20
+    show_time = '15:00:00'
+    with open(
+        "data/Demo Account Data - Songs.csv",
+        mode="r",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+        reader = csv.DictReader(file)
+        lines = list(reader)
+        current_show = None
+        current_signup_diff = signup_diff
+        current_show_diff = show_diff
+        for line in lines:
+            line_show = line.get('Show').strip()
+            if line_show and current_show != line_show:
+                current_show = line_show
+
+                signup_deadline = today + timedelta(days=current_signup_diff)
+                show_date = today + timedelta(days=current_show_diff)
+
+                show = instaband.shows.filter(name__iexact=current_show).first()
+                if show:
+                    show.signup_deadline = signup_deadline
+                    show.show_date = show_date
+                    show.show_time = show_time
+                    show.description = line['Description']
+                    show.save()
+
+                    show.songs.all().delete()
+                else:
+                    show = create_instaband_show(
+                        instaband=instaband,
+                        show_name=current_show,
+                        signup_deadline=signup_deadline,
+                        show_date=show_date,
+                        show_time=show_time,
+                        description=line['Description'],
+                    )
+                current_signup_diff += 20
+                current_show_diff += 20
+
+                shows.append(show)
+
+            song = add_song_to_show(
+                show=show,
+                artist=line['Artist'],
+                title=line['Title'],
+                generate_generic_parts=False,
+                reference_link=line['Reference Link'],
+            )
+
+            parts = [
+                "Vocals - Lead",
+                "Vocals - Backup",
+                "Lead Guitar",
+                "Rhythm Guitar",
+                "Bass",
+                "Drums",
+                "Keys",
+                "Strings (Other)",
+            ]
+
+            for part in parts:
+                if line.get(part) == 'x':
+                    # print(f"adding {part} to '{song.title}'")
+                    add_part_to_song(
+                        song=song, part_name=part
+                    )
+    return shows
+
+
+@transaction.atomic
+def generate_demo_song_selections(*, show):
+    i = 0
+    for ibu in show.instaband.members.all():
+        songs = random.sample(list(show.songs.all()), 6)
+        for song in songs:
+            part = random.choice(song.parts.all())
+            request = add_member_request_to_song(
+                song=song,
+                song_part=part,
+                participant=ibu
+            )
+            current_top_three = get_top_three_for_participant(
+                show=song.show,
+                participant=ibu
+            )
+            if i % 3 == 0 and current_top_three.count() < 3:
+                set_request_to_top_three(request=request)
+            i += 1
+
+
+@transaction.atomic
+def preload_demo_data(*, user, instaband=None) -> tuple:
+    if not instaband:
+        instaband, membership = create_instaband(user=user, instaband_name='Demo Band')
+
+    users = preload_demo_users_into_instaband(instaband=instaband)
+    shows = preload_shows_into_instaband(instaband=instaband)
+    for show in shows:
+        show.published = True
+        show.save()
+        generate_demo_song_selections(show=show)
+    return (users, shows)

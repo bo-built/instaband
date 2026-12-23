@@ -1,47 +1,56 @@
 from django.urls import reverse
 from rest_framework import serializers
 
-from instaband import models
+from instaband.models import (
+    Instaband,
+    InstabandMember,
+    Show,
+    Song,
+    SongPart,
+    PartRequest,
+    InstabandInvitationKey,
+)
+
+from instaband.utils import (
+    fetch_upcoming_shows_for_user,
+)
 
 
-class InstabandMemberSerializer(serializers.HyperlinkedModelSerializer):
-    email = serializers.EmailField(source='user.email', read_only=True)
-    first_name = serializers.CharField(source='user.first_name', read_only=True)
-    last_name = serializers.CharField(source='user.last_name', read_only=True)
-
-    class Meta:
-        model = models.InstabandMember
-        fields = [
-            'pk',
-            'email',
-            'first_name',
-            'last_name',
-            'is_admin',
-        ]
-
-
-class InstabandInvitationKeySerializer(serializers.HyperlinkedModelSerializer):
+class InstabandInvitationSerializer(serializers.HyperlinkedModelSerializer):
     instaband_name = serializers.CharField(source='instaband.name', read_only=True)
+    accept_api = serializers.SerializerMethodField()
+    decline_api = serializers.SerializerMethodField()
+    api_url = serializers.SerializerMethodField()
 
     class Meta:
-        model = models.InstabandInvitationKey
+        model = InstabandInvitationKey
         fields = [
             'user_email',
-            'token',
             'instaband_name',
             'expires_at',
-            'relative_link',
+            'api_url',
             'accept_api',
             'decline_api',
-            'delete_api',
         ]
+
+    def get_api_url(self, obj):
+        return reverse(
+            'instaband_invitation_api',
+            kwargs={'slug': obj.instaband.slug, 'pk': obj.pk}
+        )
+
+    def get_accept_api(self, obj):
+        return reverse('instaband_accept_invitation_api', kwargs={'pk': obj.pk})
+
+    def get_decline_api(self, obj):
+        return reverse('instaband_decline_invitation_api', kwargs={'pk': obj.pk})
 
     def validate(self, attrs):
         if self.instance is None:  # POST only
             instaband = self.context.get('instaband')
             user_email = attrs.get('user_email')
 
-            if instaband and models.InstabandInvitationKey.objects.filter(
+            if instaband and InstabandInvitationKey.objects.filter(
                 instaband=instaband,
                 user_email__iexact=user_email,
             ).exists():
@@ -49,7 +58,7 @@ class InstabandInvitationKeySerializer(serializers.HyperlinkedModelSerializer):
                     'user_email': 'An invitation for this email already exists for this instaband.'
                 })
 
-            if instaband and models.InstabandMember.objects.filter(
+            if instaband and InstabandMember.objects.filter(
                 instaband=instaband,
                 user__email__iexact=user_email,
             ).exists():
@@ -60,102 +69,48 @@ class InstabandInvitationKeySerializer(serializers.HyperlinkedModelSerializer):
         return attrs
 
 
-class ShowMicroSerializer(serializers.HyperlinkedModelSerializer):
-    homepage_url = serializers.SerializerMethodField()
-    api_url = serializers.SerializerMethodField()
+class ParticipantSerializer(serializers.HyperlinkedModelSerializer):
+    email = serializers.EmailField(source='user.email', read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
 
     class Meta:
-        model = models.Show
+        model = InstabandMember
         fields = [
             'pk',
-            'name',
-            'published',
-            'signup_deadline',
-            'show_time',
-            'show_status',
-            'homepage_url',
-            'api_url',
+            'email',
+            'first_name',
+            'last_name',
+            'is_admin',
         ]
-
-    def get_homepage_url(self, obj):
-        return reverse(
-            'instaband_show',
-            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
-        )
-
-    def get_api_url(self, obj):
-        return reverse(
-            'show_detail_api',
-            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
-        )
 
 
 class InstabandSerializer(serializers.HyperlinkedModelSerializer):
-    members = InstabandMemberSerializer(many=True)
-    invitations = InstabandInvitationKeySerializer(many=True)
-    api_url = serializers.SerializerMethodField()
-    shows_api_url = serializers.SerializerMethodField()
-    homepage_url = serializers.SerializerMethodField()
-    invitations_api_url = serializers.SerializerMethodField()
-    shows = serializers.SerializerMethodField()
-
-    class Meta:
-        model = models.Instaband
-        fields = [
-            'pk',
-            'name',
-            'slug',
-            'api_url',
-            'shows_api_url',
-            'homepage_url',
-            'invitations_api_url',
-            'shows',
-            'members',
-            'invitations',
-        ]
-
-    def get_api_url(self, obj):
-        return reverse('insataband_detail_api', kwargs={'slug': obj.slug})
-
-    def get_shows_api_url(self, obj):
-        return reverse('show_api', kwargs={'slug': obj.slug})
-
-    def get_homepage_url(self, obj):
-        return reverse('instaband_detail', kwargs={'slug': obj.slug})
-
-    def get_invitations_api_url(self, obj):
-        return reverse('insataband_invitation_api', kwargs={'slug': obj.slug})
-
-    def get_shows(self, obj):
-        if self.context.get('membership') and self.context['membership'].is_admin:
-            shows = obj.shows.all()
-        else:
-            shows = obj.shows.filter(published=True).all()
-        return ShowMicroSerializer(shows, many=True).data
-
-
-class InstabandMicroSerializer(serializers.HyperlinkedModelSerializer):
     api_url = serializers.SerializerMethodField()
     membership = serializers.SerializerMethodField()
     homepage_url = serializers.SerializerMethodField()
+    upcoming_shows_url = serializers.SerializerMethodField()
 
     class Meta:
-        model = models.Instaband
+        model = Instaband
         fields = [
             'pk',
             'name',
             'slug',
             'api_url',
+            'upcoming_shows_url',
             'homepage_url',
             'membership',
         ]
 
     def get_api_url(self, obj):
-        return reverse('insataband_detail_api', kwargs={'slug': obj.slug})
+        return reverse('instaband_detail_api', kwargs={'slug': obj.slug})
 
     def get_membership(self, obj):
+        if self.context.get('membership'):
+            return ParticipantSerializer(self.context['membership']).data
         if self.context.get('user'):
-            return InstabandMemberSerializer(
+            return ParticipantSerializer(
                 obj.members.filter(user=self.context.get('user')).first()
             ).data
         return None
@@ -163,81 +118,28 @@ class InstabandMicroSerializer(serializers.HyperlinkedModelSerializer):
     def get_homepage_url(self, obj):
         return reverse('instaband_detail', kwargs={'slug': obj.slug})
 
-
-class SongPartSerializer(serializers.HyperlinkedModelSerializer):
-    member = InstabandMemberSerializer(read_only=True)
-
-    class Meta:
-        model = models.SongPart
-
-        fields = [
-            'pk',
-            'name',
-            'api_url',
-            'member',
-        ]
-
-
-class SongSerializer(serializers.HyperlinkedModelSerializer):
-    parts = SongPartSerializer(many=True, read_only=True)
-
-    class Meta:
-        model = models.Song
-
-        fields = [
-            'pk',
-            'artist',
-            'title',
-            'reference_link',
-            'api_url',
-            'song_parts_api_url',
-            'parts',
-            'new_part',
-        ]
-
-
-class SongMicroSerializer(serializers.HyperlinkedModelSerializer):
-
-    class Meta:
-        model = models.Song
-
-        fields = [
-            'pk',
-            'artist',
-            'title',
-        ]
+    def get_upcoming_shows_url(self, obj):
+        return reverse('upcoming_shows_api', kwargs={'slug': obj.slug})
 
 
 class ShowSerializer(serializers.HyperlinkedModelSerializer):
-    instaband = InstabandMicroSerializer()
-    songs = SongSerializer(many=True)
-    api_url = serializers.SerializerMethodField()
-    request_part_api_url = serializers.SerializerMethodField()
     homepage_url = serializers.SerializerMethodField()
-    songs_api_url = serializers.SerializerMethodField()
+    api_url = serializers.SerializerMethodField()
 
     class Meta:
-        model = models.Show
+        model = Show
         fields = [
             'pk',
             'name',
-            'instaband',
+            'description',
             'published',
             'signup_deadline',
+            'show_date',
             'show_time',
-            'show_status',
+            'signup_is_open',
             'homepage_url',
             'api_url',
-            'songs_api_url',
-            'request_part_api_url',
-            'songs',
         ]
-
-    def get_api_url(self, obj):
-        return reverse(
-            'show_detail_api',
-            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
-        )
 
     def get_homepage_url(self, obj):
         return reverse(
@@ -245,29 +147,141 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
         )
 
-    def get_songs_api_url(self, obj):
+    def get_api_url(self, obj):
         return reverse(
-            'song_api',
-            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
-        )
-
-    def get_request_part_api_url(self, obj):
-        return reverse(
-            'insataband_request_part_api',
+            'show_detail_api',
             kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
         )
 
 
-class MemberPartRequestSerializer(serializers.HyperlinkedModelSerializer):
-    part = SongPartSerializer(read_only=True)
-    song = SongMicroSerializer(read_only=True)
+class UpcomingShows(serializers.ListSerializer):
+    child = ShowSerializer()
+
+    def to_representation(self, obj):
+        shows = fetch_upcoming_shows_for_user(
+            instaband=obj,
+            user=self.context['user'],
+        )
+        return super().to_representation(shows)
+
+
+class SongRequestSerializer(serializers.HyperlinkedModelSerializer):
+    participant = ParticipantSerializer()
 
     class Meta:
-        model = models.PartRequest
+        model = PartRequest
 
         fields = [
             'pk',
-            'song',
-            'part',
+            'participant',
             'is_top_three',
         ]
+
+
+class SongPartSerializer(serializers.HyperlinkedModelSerializer):
+    api_url = serializers.SerializerMethodField()
+    participant = ParticipantSerializer()
+    requests = SongRequestSerializer(many=True)
+    is_requested = serializers.SerializerMethodField()
+    is_top_three = serializers.SerializerMethodField()
+    request_part_api_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SongPart
+
+        fields = [
+            'pk',
+            'name',
+            'api_url',
+            'request_part_api_url',
+            'participant',
+            'is_requested',
+            'is_top_three',
+            'requests',
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        include_requests = False
+        if self.context.get('participant') and self.context['participant'].is_admin:
+            include_requests = True
+
+        if not include_requests:
+            self.fields.pop('requests', None)
+
+    def get_is_requested(self, obj):
+        return obj.requests.filter(
+            participant=self.context['participant']
+        ).exists()
+
+    def get_is_top_three(self, obj):
+        return obj.requests.filter(
+            participant=self.context['participant'],
+            is_top_three=True
+        ).exists()
+
+    def get_request_part_api_url(self, obj):
+        return reverse(
+            'instaband_request_part_api',
+            kwargs={
+                'slug': obj.song.show.instaband.slug,
+                'show_pk': obj.song.show.pk,
+                'song_pk': obj.song.pk,
+                'part_pk': obj.pk,
+            }
+        )
+
+    def get_api_url(self, obj):
+        return reverse(
+            'song_part_api',
+            kwargs={
+                'slug': obj.song.show.instaband.slug,
+                'show_pk': obj.song.show.pk,
+                'song_pk': obj.song.pk,
+                'part_pk': obj.pk,
+            }
+        )
+
+
+class SongSerializer(serializers.HyperlinkedModelSerializer):
+    parts = serializers.SerializerMethodField()
+    api_url = serializers.SerializerMethodField()
+    api_url = serializers.SerializerMethodField()
+    parts_api_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Song
+
+        fields = [
+            'pk',
+            'artist',
+            'title',
+            'reference_link',
+            'api_url',
+            'parts_api_url',
+            'parts',
+        ]
+
+    def get_parts(self, obj):
+        parts = obj.parts.all()
+        return SongPartSerializer(parts, context=self.context, many=True, read_only=True).data
+
+    def get_api_url(self, obj):
+        return reverse(
+            'song_detail_api',
+            kwargs={
+                'slug': obj.show.instaband.slug,
+                'show_pk': obj.show.pk,
+                'song_pk': obj.pk
+            }
+        )
+
+    def get_parts_api_url(self, obj):
+        return reverse(
+            'song_parts_api',
+            kwargs={
+                'slug': obj.show.instaband.slug,
+                'show_pk': obj.show.pk,
+                'song_pk': obj.pk
+            }
+        )

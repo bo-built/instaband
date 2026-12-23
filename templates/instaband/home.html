@@ -7,8 +7,8 @@
 {% endblock %}
 {% block page_content %}
 <div x-data="pageApp" x-init="initPage(
-    '{% url 'insataband_api' %}',
-    '{% url 'insataband_get_invitations_api' %}',
+    '{% url 'instaband_api' %}',
+    '{% url 'instaband_get_invitations_api' %}',
 
 )">
 
@@ -41,7 +41,8 @@
                     <div class="card-header h2" x-text="instaband.name"></div>
                     <div class="card-body">
                         <h3>Upcoming Shows</h3>
-                        <template x-for="show in instaband.shows" :key="show.pk">
+                        <hr />
+                        <template x-for="show in instaband.upcoming_shows" :key="show.pk">
                             <div>
                                 <h4 x-text="show.name"></h4>
                             </div>

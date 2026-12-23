@@ -1,6 +1,13 @@
 from django.contrib import admin
 from django.urls import path, include
 from instaband import api
+from instaband.apis import (
+    instaband_api,
+    show_api,
+    song_api,
+    participant_api,
+)
+
 from instaband import views
 
 urlpatterns = [
@@ -11,11 +18,6 @@ urlpatterns = [
         '',
         views.Home.as_view(),
         name='home',
-    ),
-    path(
-        'invitation/<uuid:token>/',
-        views.AcceptInvitation.as_view(),
-        name='accept_invitation',
     ),
     path(
         'instaband/<str:slug>/',
@@ -38,73 +40,102 @@ urlpatterns = [
         name='instaband_show_admin',
     ),
     path(
+        'instaband/<str:slug>/shows/<int:show_pk>/manage/assignments/',
+        views.ShowAdminAssignmentsView.as_view(),
+        name='instaband_show_assingments_admin',
+    ),
+    path(
         'api/invitations/',
-        api.InstabandInvitationApi.as_view(http_method_names=['get', 'options']),
-        name='insataband_get_invitations_api'
+        participant_api.MembershipInvitationApi.as_view(http_method_names=['get', 'options']),
+        name='instaband_get_invitations_api'
     ),
     path(
-        'api/invitations/<uuid:token>/accept/',
-        api.InstabandAcceptInvitationApi.as_view(http_method_names=['post', 'options']),
-        name='insataband_accept_invitation_api'
+        'api/invitations/<int:pk>/accept/',
+        participant_api.MembershipInvitationApi.as_view(http_method_names=['post', 'options']),
+        name='instaband_accept_invitation_api'
     ),
     path(
-        'api/invitations/<uuid:token>/decline/',
-        api.InstabandDeclineInvitationApi.as_view(http_method_names=['post', 'options']),
-        name='insataband_decline_invitation_api'
+        'api/invitations/<int:pk>/decline/',
+        participant_api.MembershipInvitationApi.as_view(http_method_names=['delete', 'options']),
+        name='instaband_decline_invitation_api'
     ),
     path(
         'api/instaband/',
-        api.InstabandApi.as_view(),
-        name='insataband_api'
+        instaband_api.InstabandApi.as_view(http_method_names=['get', 'post', 'options']),
+        name='instaband_api'
     ),
     path(
         'api/instaband/<str:slug>/',
-        api.InstabandApi.as_view(),
-        name='insataband_detail_api'
+        instaband_api.InstabandApi.as_view(http_method_names=['get', 'patch', 'delete', 'options']),
+        name='instaband_detail_api'
+    ),
+    path(
+        'api/instaband/<str:slug>/participants/',
+        participant_api.ParticipantApi.as_view(http_method_names=['get', 'options']),
+        name='instaband_participants_api'
+    ),
+    path(
+        'api/instaband/<str:slug>/participants/<int:participant_pk>/',
+        participant_api.ParticipantApi.as_view(http_method_names=['delete', 'options']),
+        name='instaband_participant_api'
     ),
     path(
         'api/instaband/<str:slug>/invitations/',
-        api.InstabandInvitationApi.as_view(http_method_names=['post', 'options']),
-        name='insataband_invitation_api'
+        participant_api.ParticipantInvitationApi.as_view(
+            http_method_names=['get', 'post', 'options']
+        ),
+        name='instaband_invitations_api'
     ),
     path(
-        'api/instaband/<str:slug>/invitations/<str:token>/delete/',
-        api.InstabandInvitationApi.as_view(http_method_names=['delete', 'options']),
-        name='insataband_invitation_delete_api'
+        'api/instaband/<str:slug>/invitations/<int:pk>/',
+        participant_api.ParticipantInvitationApi.as_view(
+            http_method_names=['get', 'delete', 'options']
+        ),
+        name='instaband_invitation_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/',
-        api.ShowApi.as_view(),
+        show_api.ShowApi.as_view(http_method_names=['get', 'post', 'options']),
         name='show_api'
     ),
     path(
+        'api/instaband/<str:slug>/shows/upcoming/',
+        show_api.UpcomingShowsApi.as_view(http_method_names=['get', 'options']),
+        name='upcoming_shows_api'
+    ),
+    path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/',
-        api.ShowApi.as_view(),
+        show_api.ShowApi.as_view(http_method_names=['get', 'patch', 'delete', 'options']),
         name='show_detail_api'
     ),
     path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/draft/',
+        api.SongDraftApi.as_view(),
+        name='show_draft_api'
+    ),
+    path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/',
-        api.SongApi.as_view(),
+        song_api.SongApi.as_view(),
         name='song_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/',
-        api.SongApi.as_view(),
+        song_api.SongApi.as_view(),
         name='song_detail_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/parts/',
-        api.SongPartApi.as_view(),
-        name='song_part_api'
+        song_api.SongPartApi.as_view(),
+        name='song_parts_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/parts/<int:part_pk>/',
-        api.SongPartApi.as_view(),
-        name='song_part_detail_api'
+        song_api.SongPartApi.as_view(),
+        name='song_part_api'
     ),
     path(
-        'api/instaband/<str:slug>/shows/<str:show_pk>/requestpart/',
-        api.SongRoleRequestApi.as_view(),
-        name='insataband_request_part_api'
+        'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/requestpart/<int:part_pk>/',
+        song_api.RoleRequestApi.as_view(),
+        name='instaband_request_part_api'
     ),
 ]

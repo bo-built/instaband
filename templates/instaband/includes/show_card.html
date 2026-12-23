@@ -1,0 +1,20 @@
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-12 col-md-8">
+                <h1 x-text="show.name"></h1>
+                <hr x-show="show.description" />
+                <div x-text="show.description"></div>
+            </div>
+            <div class="col-12 col-md-4 text-end">
+                <div><strong>Signup Deadline:</strong>
+                    <span x-text="formatDate(show.signup_deadline)"></span>
+                </div>
+                <div><strong>Show Time:</strong>
+                    <span x-text="formatDate(show.show_date)"></span> @
+                    <span x-text="formatTime(show.show_time)"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

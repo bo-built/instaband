@@ -1,4 +1,3 @@
-from datetime import datetime
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
@@ -140,9 +139,9 @@ class InstabandApi(APIView):
 
     def get(self, request, slug=None):
         if not slug:
-            instaband_member_instances = request.user.instabandmember_set.all()
+            instaband_member_instances = request.user.instaband_memberships.all()
             instabands = [imi.instaband for imi in instaband_member_instances]
-            serializer = serializers.InstabandMicroSerializer(
+            serializer = serializers.InstabandMetaDataSerializer(
                 instabands,
                 context={'user': request.user},
                 many=True
@@ -191,6 +190,12 @@ class InstabandApi(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+    def delete(self, request, slug):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied(message="must be admin to be here")
+        self.instaband.delete()
+        return Response({'status': 'ok', 'message': 'Instaband deleted'})
+
 
 class ShowApi(InstabandAdminContextMixin, APIView):
     def get(self, request, slug, show_pk=None):
@@ -201,20 +206,22 @@ class ShowApi(InstabandAdminContextMixin, APIView):
                 shows = self.instaband.shows.all()
             else:
                 shows = self.instaband.shows.filter(published=True).all()
-            serializer = serializers.ShowSerializer(shows, many=True)
+            serializer = serializers.ShowMetaDataSerializer(shows, many=True)
         return Response(serializer.data)
 
     def post(self, request, slug):
-        serializer = serializers.ShowSerializer(data=request.data, partial=True)
+        serializer = serializers.ShowMetaDataSerializer(data=request.data, partial=True)
 
         if serializer.is_valid():
             show = services.create_instaband_show(
                 instaband=self.instaband,
-                show_name=request.data['name'],
-                signup_deadline=datetime.fromisoformat(request.data['signup_deadline']),
-                show_time=datetime.fromisoformat(request.data['show_time']),
+                show_name=serializer.validated_data['name'],
+                signup_deadline_date=serializer.validated_data.get('signup_deadline_date'),
+                signup_deadline_time=serializer.validated_data.get('signup_deadline_time'),
+                show_date=serializer.validated_data.get('show_date'),
+                show_time=serializer.validated_data.get('show_time'),
             )
-            serializer = serializers.ShowSerializer(show)
+            serializer = serializers.ShowMetaDataSerializer(show)
             return Response(serializer.data)
         else:
             return Response(
@@ -226,7 +233,7 @@ class ShowApi(InstabandAdminContextMixin, APIView):
             )
 
     def patch(self, request, slug, show_pk):
-        serializer = serializers.ShowMicroSerializer(
+        serializer = serializers.ShowMetaDataSerializer(
             self.show,
             data=request.data,
             partial=True,
@@ -495,3 +502,46 @@ class SongRoleRequestApi(InstabandMemberContextMixin, APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+
+class SongDraftApi(InstabandAdminContextMixin, APIView):
+    def get(self, request, slug, show_pk):
+        participants = self.show.participating_members
+        serializer = serializers.ShowParticipantSerializer(
+            participants,
+            context={'show': self.show},
+            many=True
+        )
+
+        return Response(serializer.data)
+
+    def put(self, request, slug, show_pk):
+        services.draft_assignments(show=self.show)
+        serializer = serializers.ShowSerializer(self.show)
+        return Response(serializer.data)
+
+    def patch(self, request, slug, show_pk):
+        assignee_pk = request.data.get('assignee_pk')
+        song = get_object_or_404(
+            self.show.songs,
+            pk=request.data.get('song_pk')
+        )
+
+        part = get_object_or_404(
+            song.parts,
+            pk=request.data.get('part_pk')
+        )
+
+        if assignee_pk:
+            assignee = get_object_or_404(
+                self.instaband.members,
+                pk=assignee_pk
+            )
+        else:
+            assignee = None
+        part.member = assignee
+        part.save()
+        part.refresh_from_db()
+
+        serializer = serializers.SongPartSerializer(part)
+        return Response(serializer.data)

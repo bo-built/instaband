@@ -37,26 +37,6 @@ class InstabandProtectedView(ProtectedView):
                     )
 
 
-class AcceptInvitation(View):
-    def setup(self, request, *args, **kwargs):
-        super().setup(request, *args, **kwargs)
-        self.invitation = None
-        if request.user.is_authenticated:
-            self.invitation = get_object_or_404(
-                models.InstabandInvitationKey,
-                token=kwargs.get('token'),
-                user_email__iexact=request.user.email
-            )
-
-    def get(self, request, token):
-        template = loader.get_template('instaband/invitation.html')
-        context = {}
-        return HttpResponse(template.render(context, request))
-
-    def post(self, request, token):
-        pass
-
-
 class Home(View):
     def get(self, request):
         if not request.user.is_authenticated:
@@ -95,7 +75,7 @@ class InstabandDetail(InstabandProtectedView):
         context = {
             'instaband': self.instaband,
             'instaband_member': self.instaband_member,
-            'new_show_form': forms.ShowForm(x_model="new_show"),
+            'show_form': forms.ShowForm(x_model="new_show"),
             'breadcrumbs': breadcrumbs,
         }
         return HttpResponse(template.render(context, request))
@@ -208,6 +188,55 @@ class ShowAdminView(InstabandProtectedView):
             'new_song_form': forms.SongForm(x_model="new_song"),
             'new_part_form': forms.SongPartForm(x_model="song.new_part"),
             'breadcrumbs': breadcrumbs,
-            'show_detail_form': edit_form
+            'show_form': edit_form
+        }
+        return HttpResponse(template.render(context, request))
+
+
+class ShowAdminAssignmentsView(InstabandProtectedView):
+    def get(self, request, slug, show_pk):
+        if not self.instaband_member.is_admin:
+            raise PermissionDenied('Only admins allowed')
+
+        template = loader.get_template('instaband/manage_assignments.html')
+        breadcrumbs = [
+            {
+                'link': reverse('home'),
+                'name': 'Instabands'
+            },
+            {
+                'name': self.instaband.name,
+                'link': reverse('instaband_detail', kwargs={
+                    'slug': self.instaband.slug,
+                })
+            },
+            {
+                'name': self.show.name,
+                'link': reverse('instaband_show', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            },
+            {
+                'name': 'Manage',
+                'link': reverse('instaband_show_admin', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            },
+            {
+                'name': 'Assignments',
+                'link': reverse('instaband_show_assingments_admin', kwargs={
+                    'slug': self.instaband.slug,
+                    'show_pk': self.show.pk,
+                })
+            }
+        ]
+
+        context = {
+            'instaband': self.instaband,
+            'instaband_member': self.instaband_member,
+            'show': self.show,
+            'breadcrumbs': breadcrumbs,
         }
         return HttpResponse(template.render(context, request))

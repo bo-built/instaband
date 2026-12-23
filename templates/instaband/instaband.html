@@ -6,7 +6,11 @@
 <script src="{% static 'js/instaband/instaband_detail.js' %}"></script>
 {% endblock %}
 {% block page_content %}
-<div x-data="pageApp" x-init="initPage('{% url 'insataband_detail_api' slug=instaband.slug %}')">
+<div x-data="pageApp" x-init="initPage(
+    '{% url 'instaband_detail_api' slug=instaband.slug %}',
+    '{% url 'upcoming_shows_api' slug=instaband.slug %}',
+    '{% url 'show_api' slug=instaband.slug %}',
+)">
     <div class="row">
         <div class="col-12 col-md-9">
             <h1 x-text="instaband.name"></h1>
@@ -23,17 +27,24 @@
         </div>
     </div>
     <div class="row space-bottom">
-        <template x-for="show in instaband.shows" :key="show.pk">
+        <template x-for="show in upcoming_shows" :key="show.pk">
             <div class="col-12 col-md-4 space-bottom">
                 <div class="card">
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-9">
+                            <div class="col-10">
                                 <h4 x-text="show.name"></h4>
-                                <div>Signup Deadline: <span x-text="displayDateTime(show.signup_deadline)"></span></div>
-                                <div>Show Time: <span x-text="displayDateTime(show.show_time)"></span></div>
+                                <div x-text="show.description"></div>
+                                <hr />
+                                <div class="text-smaller"><strong>Signup Deadline:</strong>
+                                    <span x-text="formatDate(show.signup_deadline)"></span>
+                                </div>
+                                <div class="text-smaller"><strong>Show Time:</strong>
+                                    <span x-text="formatDate(show.show_date)"></span> @
+                                    <span x-text="formatTime(show.show_time)"></span>
+                                </div>
                             </div>
-                            <div class="col-3 text-end">
+                            <div class="col-2 text-end">
                                 <div>
                                     <a class="btn btn-info" :href="show.homepage_url">{% include 'includes/right-arrow-icon.html' %}</a>
                                 </div>
@@ -51,22 +62,7 @@
         </template>
     </div>
     {% if instaband_member.is_admin %}
-    <div class="row">
-        <div class="col">
-            <div class="card text-white bg-dark">
-                <div class="card-header h2">Add a Show</div>
-                <div class="card-body">
-                    <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
-                    <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
-                    <form @submit.prevent="createShow()">
-                        {% csrf_token %}
-                        {{new_show_form.as_p}}
-                        <button role="submit" class="btn btn-info btn-full">Submit</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include 'forms/show_form.html' with header='Create a Show' submit_function='createShow()' %}
     {% endif %}
 </div>
 

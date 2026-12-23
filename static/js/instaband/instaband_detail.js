@@ -1,16 +1,18 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('pageApp', () => ({
         instaband: [],
+        upcoming_shows: [],
         new_show: {},
         instaband_api_url: null,
-        error_message: null,
-        success_message: null,
+        post_show_api_url: null,
+        show_error_message: null,
+        show_success_message: null,
 
         async createShow() {
-            this.error_message = null;
-            this.success_message = null;
+            this.show_error_message = null;
+            this.show_success_message = null;
             const csrftoken = getCookie('csrftoken');
-            const response = await fetch(this.instaband.shows_api_url, {
+            const response = await fetch(this.post_show_api_url, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -21,25 +23,16 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (!response.ok) {
-                //console.error('Server error:', data.message);
-
-                if (data.message && typeof data.message === 'object') {
-                    this.error_message = Object.values(data.message).flat();
-                } else if (typeof data.message === 'string') {
-                    this.error_message = data.message;
-                } else {
-                    console.error('Server error:', data);
-                    this.error_message = 'So sorry - an unknown error occurred! Try again?';
-                }
+                this.show_error_message = formatResponseError(data.message);
                 return;
             } else {
-                this.success_message = 'You did it! You better start adding some songs now!'
-                this.instaband.shows.push(data);
+                this.show_success_message = 'You did it! You better start adding some songs now!'
+                this.upcoming_shows.push(data);
                 this.new_show = {};
             }
         },
 
-        async initPage(instaband_api_url) {
+        async fetchInstaband(instaband_api_url) {
             this.instaband_api_url = instaband_api_url;
             const response = await fetch(this.instaband_api_url, {
                 method: 'GET',
@@ -49,6 +42,23 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.instaband = data;
+        },
+
+        async fetchUpComingShows(upcoming_shows_api_url) {
+            const response = await fetch(upcoming_shows_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.upcoming_shows = data;
+        },
+
+        async initPage(instaband_api_url, upcoming_shows_api_url, post_show_api_url) {
+            this.post_show_api_url = post_show_api_url;
+            this.fetchInstaband(instaband_api_url);
+            this.fetchUpComingShows(upcoming_shows_api_url);
         },
     }));
 });

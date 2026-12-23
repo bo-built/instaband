@@ -1,4 +1,3 @@
-from django.utils import timezone
 from django import forms
 
 
@@ -21,14 +20,6 @@ class InstabandForm(XModelForm):
     )
 
 
-def default_show_time():
-    now = timezone.localtime()
-    target = now.replace(hour=15, minute=30, second=0, microsecond=0)
-    if target <= now:
-        target += timezone.timedelta(days=1)
-    return target
-
-
 class ShowForm(XModelForm):
     name = forms.CharField(
         required=True,
@@ -36,31 +27,29 @@ class ShowForm(XModelForm):
             'placeholder': 'Enter a name for your Show!',
         })
     )
+    description = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={
+            'rows': 4,
+            'placeholder': '(Optional) Describe your show - theme / genre / etc..',
+        })
+    )
     signup_deadline = forms.DateField(
-        help_text='(The last day folks can submit their song role requests)',
-        initial=default_show_time,
-        widget=forms.DateTimeInput(
-            attrs={
-                'type': 'datetime-local',
-                'step': '900',
-                'min': '2026-12-21T00:00',
-                'x-init': 'new_show.signup_deadline = $el.value',
-            },
-            format='%Y-%m-%dT%H:%M',
+        widget=forms.DateInput(
+            attrs={'type': 'date'}
         ),
     )
-    show_time = forms.DateTimeField(
-        initial=default_show_time,
-        widget=forms.DateTimeInput(
-            attrs={
-                'type': 'datetime-local',
-                'step': '900',
-                'min': '2020-01-01T00:00',
-                'x-init': 'new_show.show_time = $el.value',
-            },
-            format='%Y-%m-%dT%H:%M',
+    show_date = forms.DateField(
+        label='Date',
+        widget=forms.DateInput(
+            attrs={'type': 'date'}
         ),
-        input_formats=['%Y-%m-%dT%H:%M'],
+    )
+    show_time = forms.TimeField(
+        label='Time',
+        widget=forms.TimeInput(
+            attrs={'type': 'time'}
+        ),
     )
 
 

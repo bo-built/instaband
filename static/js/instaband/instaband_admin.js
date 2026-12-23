@@ -1,17 +1,21 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('pageApp', () => ({
-        instaband: [],
-        new_show: {},
         instaband_api_url: null,
+        participants_api_url: null,
+        invitations_api_url: null,
+        instaband: [],
+        participants: [],
+        invitations: [],
         error_message: null,
         success_message: null,
         invitation_email: null,
         invitation_error: null,
+        deleteInstabandModal: null,
 
         async createInvitation() {
             this.invitation_error = null;
             const csrftoken = getCookie('csrftoken');
-            const response = await fetch(this.instaband.invitations_api_url, {
+            const response = await fetch(this.invitations_api_url, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -22,25 +26,69 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (!response.ok) {
-                //console.error('Server error:', data.message);
-
-                if (data.message && typeof data.message === 'object') {
-                    this.invitation_error = Object.values(data.message).flat();
-                } else if (typeof data.message === 'string') {
-                    this.invitation_error = data.message;
-                } else {
-                    console.error('Server error:', data);
-                    this.invitation_error = 'So sorry - an unknown error occurred! Try again?';
-                }
+                this.invitation_error = formatResponseError(data.message);
                 return;
             } else {
-                this.instaband.invitations.push(data);
+                this.invitations.push(data);
                 this.invitation_email = null;
             }
         },
 
-        async initPage(instaband_api_url) {
-            this.instaband_api_url = instaband_api_url;
+        async deleteInvitation(invitation) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(invitation.api_url, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ 'user_email': this.invitation_email })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.invitation_error = formatResponseError(data.message);
+                return;
+            } else {
+                this.invitations = this.invitations.filter(i => i.pk !== invitation.pk);
+            }
+        },
+
+        openDeleteInstabandModal() {
+            this.deleteInstabandModal.show();
+        },
+
+        closeDeleteInstabandModal() {
+            this.deleteInstabandModal.hide();
+        },
+
+        async deleteInstaband() {
+            try {
+                let payload = {};
+                const response = await fetch(this.instaband.api_url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    console.error('Validation errors:', data);
+                    return;
+                } else {
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('Failed to delete song:', error);
+            }
+
+        },
+
+        async fetchInstaband() {
             const response = await fetch(this.instaband_api_url, {
                 method: 'GET',
                 headers: {
@@ -49,6 +97,45 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.instaband = data;
+        },
+
+        async fetchParticipants() {
+            const response = await fetch(this.participants_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.participants = data;
+        },
+
+        async fetchInvitations() {
+            const response = await fetch(this.invitations_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.invitations = data;
+        },
+
+        async initPage(instaband_api_url, participants_api_url, invitations_api_url) {
+            this.instaband_api_url = instaband_api_url;
+            this.participants_api_url = participants_api_url;
+            this.invitations_api_url = invitations_api_url;
+
+            this.fetchInstaband();
+            this.fetchParticipants();
+            this.fetchInvitations();
+
+            this.deleteInstabandModal = new bootstrap.Modal(this.$refs.deleteInstabandModal);
+            this.$refs.deleteInstabandModal.addEventListener('hide.bs.modal', () => {
+                if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            });
         },
     }));
 });

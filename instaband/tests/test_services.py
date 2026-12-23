@@ -1,7 +1,7 @@
 from datetime import timedelta
-from django.utils import timezone
 from django.core.exceptions import ValidationError
 import random
+import datetime
 
 from . import helpers
 
@@ -41,7 +41,7 @@ class TestInstbandInvitationServices(helpers.InstabandMemberTestCase):
             instaband=self.instaband,
             expires_at_days=7
         )
-        expected_expires_at = timezone.localdate() + timedelta(days=7)
+        expected_expires_at = datetime.date.today() + timedelta(days=7)
         self.assertEqual(invitation.expires_at, expected_expires_at)
 
     def test_accept_valid_invitation(self):
@@ -93,7 +93,7 @@ class TestInstbandInvitationServices(helpers.InstabandMemberTestCase):
 class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase):
     def _create_show_and_add_songs(self):
 
-        now = timezone.localtime()
+        now = datetime.date.today()
         show_time = now + timedelta(days=30)
         signup_deadline = now + timedelta(days=15)
         self.show = services.create_instaband_show(
@@ -114,7 +114,7 @@ class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase
             )
 
     def test_create_show_without_signup_after_showtime(self):
-        now = timezone.localtime()
+        now = datetime.date.today()
         show_time = now + timedelta(days=15)
         signup_deadline = now + timedelta(days=30)
 
@@ -127,9 +127,9 @@ class TestInstbandCreateAndManageShowServices(helpers.InstabandPreSeededTestCase
             )
 
     def test_create_show_with_past_expiration(self):
-        now = timezone.localtime()
+        now = datetime.date.today()
         show_time = now + timedelta(days=30)
-        expected_expires_at = timezone.localdate() + timedelta(days=-14)
+        expected_expires_at = datetime.date.today() + timedelta(days=-14)
         with self.assertRaises(ValidationError):
             services.create_instaband_show(
                 instaband=self.instaband,

@@ -48,15 +48,34 @@ function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
 }
 
-function displayDateTime(value) {
+function formatDate(value) {
     if (!value) return '';
 
-    return new Date(value).toLocaleString('en-US', {
-        month: '2-digit',
-        day: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-    }).replace(',', '');
+    const [year, month, day] = value.split('-');
+    const months = [
+        'Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June',
+        'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'
+    ];
+
+    return `${months[Number(month) - 1]} ${Number(day)}, ${year}`;
+}
+
+function formatTime(value) {
+    if (!value) return '';
+
+    const [hours, minutes] = value.split(':');
+    const hour = Number(hours);
+    const period = hour >= 12 ? 'PM' : 'AM';
+
+    return `${hour % 12 || 12}:${minutes}${period}`;
+}
+
+function formatResponseError(message) {
+    if (message && typeof message === 'object') {
+        return Object.values(message).flat();
+    } else if (typeof message === 'string') {
+        return message;
+    } else {
+        return 'So sorry - an unknown error occurred! Try again?';
+    }
 }

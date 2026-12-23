@@ -1,7 +1,5 @@
 import secrets
-import uuid
-from datetime import datetime
-from django.utils import timezone
+from datetime import date
 from django.db import models
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -29,38 +27,11 @@ class InstabandInvitationKey(models.Model):
         related_name='invitations'
     )
     user_email = models.EmailField()
-    token = models.UUIDField(
-        default=uuid.uuid4,
-        editable=False,
-        unique=True,
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateField(null=True)
 
     class Meta:
         unique_together = ('instaband', 'user_email')
-
-    @property
-    def relative_link(self):
-        return reverse('accept_invitation', kwargs={'token': self.token})
-
-    @property
-    def accept_api(self):
-        return reverse('insataband_accept_invitation_api', kwargs={'token': self.token})
-
-    @property
-    def decline_api(self):
-        return reverse('insataband_decline_invitation_api', kwargs={'token': self.token})
-
-    @property
-    def delete_api(self):
-        return reverse(
-            'insataband_invitation_delete_api',
-            kwargs={
-                'slug': self.instaband.slug,
-                'token': self.token,
-            }
-        )
 
 
 class InstabandMember(models.Model):
@@ -69,7 +40,7 @@ class InstabandMember(models.Model):
         on_delete=models.CASCADE,
         related_name='members'
     )
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='instaband_memberships')
     is_admin = models.BooleanField(default=False)
 
 
@@ -80,28 +51,30 @@ class Show(models.Model):
         on_delete=models.CASCADE,
         related_name='shows',
     )
-    signup_deadline = models.DateTimeField()
-    show_time = models.DateTimeField()
+    description = models.CharField(max_length=250, blank=True, null=True)
+    signup_deadline = models.DateField(blank=True, null=True)
+    show_date = models.DateField(blank=True, null=True)
+    show_time = models.TimeField(blank=True, null=True)
     published = models.BooleanField(default=False)
 
     class meta:
         unique_together = ('name', 'instaband')
 
     @property
-    def show_status(self):
-        now = timezone.now()
-        today = timezone.localdate()
-        deadline = self.signup_deadline
-        if isinstance(deadline, datetime):
-            deadline = timezone.localdate(deadline) if timezone.is_aware(deadline) else deadline.date()  # noqa
+    def signup_is_open(self):
+        return self.published and date.today() <= self.signup_deadline
 
-        if deadline >= today:
-            return 'open'
-
-        if self.show_time >= now:
-            return 'buffering'
-
-        return 'closed'
+    @property
+    def participating_members(self):
+        members = []
+        for part in SongPart.objects.filter(song__show=self, member__isnull=False).all():
+            if part.member not in members:
+                members.append(part.member)
+        members = sorted(members, key=lambda member: (
+            member.user.last_name,
+            member.user.first_name,
+        ))
+        return members
 
 
 class Song(models.Model):
@@ -114,37 +87,11 @@ class Song(models.Model):
     title = models.CharField(max_length=150)
     reference_link = models.URLField(blank=True, null=True)
 
-    @property
-    def new_part(self):
-        return {}
-
-    @property
-    def api_url(self):
-        return reverse(
-            'song_detail_api',
-            kwargs={
-                'slug': self.show.instaband.slug,
-                'show_pk': self.show.pk,
-                'song_pk': self.pk
-            }
-        )
-
-    @property
-    def song_parts_api_url(self):
-        return reverse(
-            'song_part_api',
-            kwargs={
-                'slug': self.show.instaband.slug,
-                'show_pk': self.show.pk,
-                'song_pk': self.pk
-            }
-        )
-
 
 class SongPart(models.Model):
     song = models.ForeignKey(Song, on_delete=models.CASCADE, related_name='parts')
     name = models.CharField(max_length=150)
-    member = models.ForeignKey(
+    participant = models.ForeignKey(
         InstabandMember,
         on_delete=models.CASCADE,
         related_name='parts',
@@ -180,11 +127,20 @@ class SongPart(models.Model):
 
 
 class PartRequest(models.Model):
+    show = models.ForeignKey(
+        Show,
+        on_delete=models.CASCADE,
+        related_name='requests',
+    )
     song = models.ForeignKey(Song, on_delete=models.CASCADE, related_name='requests')
     part = models.ForeignKey(SongPart, on_delete=models.CASCADE, related_name='requests')
-    member = models.ForeignKey(InstabandMember, on_delete=models.CASCADE, related_name='requests')
+    participant = models.ForeignKey(
+        InstabandMember,
+        on_delete=models.CASCADE,
+        related_name='requests'
+    )
     is_top_three = models.BooleanField(default=False)
 
     class Meta:
         # members can only request one part per song for now
-        unique_together = ('song', 'member')
+        unique_together = ('song', 'participant')

@@ -105,7 +105,7 @@ class ShowPreseededTestCase(InstabandPreSeededTestCase):
     def setUpTestData(cls):
         super().setUpTestData()
 
-        now = timezone.localtime()
+        now = timezone.now()
         show_time = now + timedelta(days=30)
         signup_deadline = now + timedelta(days=15)
         cls.show = services.create_instaband_show(

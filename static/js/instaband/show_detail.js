@@ -1,38 +1,33 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('pageApp', () => ({
         show: {},
-        requested_parts: [],
+        songs: [],
+        signup_is_open: false,
         show_api_url: null,
         song_error_message: null,
         song_success_message: null,
 
         countTopThree() {
-            return (this.requested_parts || []).filter(item => item.is_top_three).length;
+            count = 0;
+
+            this.songs.forEach(song => {
+                song.parts.forEach(part => {
+                    if (part.is_top_three) { count++; }
+                })
+            })
+            return count;
         },
 
-        partIsRequested(part) {
-            return (this.requested_parts || []).some(item => item.part.pk === part.pk);
-        },
+        async toggleInTopThree(part) {
 
-        songIsTopThree(song) {
-            return (this.requested_parts || []).some(
-                item => item.song.pk === song.pk && item.is_top_three
-            );
-        },
-
-        async toggleInTopThree(song, part) {
             const csrftoken = getCookie('csrftoken');
-            let payload = {
-                'song_pk': song.pk,
-                'part_pk': part.pk,
-            }
-            const response = await fetch(this.show.request_part_api_url, {
+            const response = await fetch(part.request_part_api_url, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({})
             });
             const data = await response.json();
 
@@ -40,31 +35,24 @@ document.addEventListener('alpine:init', () => {
                 // TODO
                 return;
             } else {
-                this.requested_parts = data.requests;
+                part.is_top_three = !part.is_top_three;
             }
         },
 
-        async togglePart(song, part) {
-            if (this.partIsRequested(part)) {
-                this.cancelRequest(song, part);
+        async requestPart(song, requested_part) {
+            if (requested_part.is_requested) {
+                cancel_part = true;
             } else {
-                this.requestPart(song, part);
+                cancel_part = false;
             }
-        },
-
-        async cancelRequest(song, part) {
             const csrftoken = getCookie('csrftoken');
-            let payload = {
-                'song_pk': song.pk,
-                'part_pk': part.pk,
-            }
-            const response = await fetch(this.show.request_part_api_url, {
-                method: 'DELETE',
+            const response = await fetch(requested_part.request_part_api_url, {
+                method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({})
             });
             const data = await response.json();
 
@@ -72,47 +60,37 @@ document.addEventListener('alpine:init', () => {
                 // TODO
                 return;
             } else {
-                this.requested_parts = data.requests;
+                if (cancel_part) {
+                    requested_part.is_requested = false;
+                    requested_part.is_top_three = false;
+                } else {
+                    song.parts.forEach(part => {
+                        if (part == requested_part) {
+                            part.is_requested = true;
+                        } else {
+                            part.is_requested = false;
+                            part.is_top_three = false;
+                        }
+                    });
+                }
             }
         },
 
-        async requestPart(song, part) {
-            const csrftoken = getCookie('csrftoken');
-            let payload = {
-                'song_pk': song.pk,
-                'part_pk': part.pk,
-            }
-            const response = await fetch(this.show.request_part_api_url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrftoken
-                },
-                body: JSON.stringify(payload)
-            });
-            const data = await response.json();
-
-            if (!response.ok) {
-                // TODO
-                return;
-            } else {
-                this.requested_parts = data.requests;
-            }
-        },
-
-        async fetchRequestedParts() {
-            const response = await fetch(this.show.request_part_api_url, {
+        async getSongs() {
+            const response = await fetch(this.song_api_url, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
                 },
             });
             const data = await response.json();
-            this.requested_parts = data;
+            this.songs = data;
+            this.songs.forEach(song => {
+                // song.new_part = { name: null };
+            });
         },
 
-        async initPage(show_api_url) {
-            this.show_api_url = show_api_url;
+        async getShow() {
             const response = await fetch(this.show_api_url, {
                 method: 'GET',
                 headers: {
@@ -121,7 +99,14 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.show = data;
-            this.fetchRequestedParts();
+        },
+
+        async initPage(show_api_url, song_api_url) {
+            this.show_api_url = show_api_url;
+            this.song_api_url = song_api_url;
+
+            this.getShow();
+            this.getSongs();
         },
     }));
 });

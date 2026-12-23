@@ -21,8 +21,9 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (response.ok) {
-                this.getInstabands();
-                this.getInvitations();
+                this.getUpcomingShows(data.instaband);
+                this.instabands.push(data.instaband);
+                this.invitations = this.invitations.filter(i => i.pk !== invitation.pk);
             } else {
                 alert('oops');
             }
@@ -41,8 +42,7 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (response.ok) {
-                this.getInstabands();
-                this.getInvitations();
+                this.invitations = this.invitations.filter(i => i.pk !== invitation.pk);
             } else {
                 alert('oops');
             }
@@ -80,6 +80,17 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        async getUpcomingShows(instaband) {
+            const response = await fetch(instaband.upcoming_shows_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            instaband.upcoming_shows = data;
+        },
+
         async getInstabands() {
             const response = await fetch(this.instaband_api_url, {
                 method: 'GET',
@@ -89,6 +100,10 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.instabands = data;
+
+            this.instabands.forEach(instaband => {
+                this.getUpcomingShows(instaband);
+            });
         },
 
         async getInvitations() {

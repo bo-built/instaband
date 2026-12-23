@@ -1,0 +1,43 @@
+<form @submit.prevent="{{submit_function}}">
+    {% csrf_token %}
+    <div class="card text-white bg-dark">
+        <div class="card-header h2">{{header}}</div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+                    <div class="alert alert-danger" x-show="show_error_message" x-text="show_error_message"></div>
+                    <div class="alert alert-success" x-show="show_success_message" x-text="show_success_message"></div>
+                </div>
+            </div>
+            <div class="row space-bottom">
+                <div class="col-12">
+                    {{show_form.name.label_tag}}
+                    {{show_form.name}}
+                </div>
+            </div>
+
+            <div class="row space-bottom">
+                <div class="col-12 col-md-4">
+                    {{show_form.description.label_tag}}
+                    {{show_form.description}}
+                </div>
+                <div class="col-12 col-md-4">
+                    <div>Show Time</div>
+                    {{show_form.show_date.label_tag}}
+                    {{show_form.show_date}}
+                    {{show_form.show_time.label_tag}}
+                    {{show_form.show_time}}
+                </div>
+                <div class="col-12 col-md-4">
+                    {{show_form.signup_deadline.label_tag}}
+                    {{show_form.signup_deadline}}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <button type="submit" role="submit" class="btn btn-success btn-full">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

@@ -1,14 +1,20 @@
 document.addEventListener('alpine:init', () => {
     Alpine.data('pageApp', () => ({
         show: [],
+        songs: [],
         new_song: {},
         show_api_url: null,
+        song_api_url: null,
         song_error_message: null,
         show_error_message: null,
+        show_success_message: null,
         new_show: {}, //  TODO this just avoids a form conflict
         edit_details: false,
+        deleteShowModal: null,
+        deleteSongModal: null,
+        deleteSongTarget: {},
 
-        async toggleShowPublishStatus(){
+        async toggleShowPublishStatus() {
             const csrftoken = getCookie('csrftoken');
             await fetch(this.show.api_url, {
                 method: 'PATCH',
@@ -16,7 +22,7 @@ document.addEventListener('alpine:init', () => {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify({'published': !this.show.published})
+                body: JSON.stringify({ 'published': !this.show.published })
             });
 
             this.show.published = !this.show.published;
@@ -46,7 +52,7 @@ document.addEventListener('alpine:init', () => {
         async createSong() {
             this.song_error_message = null;
             const csrftoken = getCookie('csrftoken');
-            const response = await fetch(this.show.songs_api_url, {
+            const response = await fetch(this.song_api_url, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -69,9 +75,20 @@ document.addEventListener('alpine:init', () => {
                 }
                 return;
             } else {
-                this.show.songs.push(data);
+                data.new_part = { name: null };
+                this.songs.push(data);
                 this.new_song = {};
             }
+        },
+
+        openDeleteSongModal(song) {
+            this.deleteSongTarget = song;
+            this.deleteSongModal.show();
+        },
+
+        closeDeleteSongModal() {
+            this.deleteSongModal.hide();
+            this.deleteSongTarget = null;
         },
 
         async deleteSong(song) {
@@ -92,7 +109,8 @@ document.addEventListener('alpine:init', () => {
                     console.error('Validation errors:', data);
                     return;
                 } else {
-                    this.show.songs = this.show.songs.filter(i => i.pk !== song.pk);
+                    this.songs = this.songs.filter(i => i.pk !== song.pk);
+                    this.closeDeleteSongModal();
                 }
             } catch (error) {
                 console.error('Failed to delete song:', error);
@@ -102,7 +120,7 @@ document.addEventListener('alpine:init', () => {
 
         async addPartToSong(song) {
             const csrftoken = getCookie('csrftoken');
-            const response = await fetch(song.song_parts_api_url, {
+            const response = await fetch(song.parts_api_url, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -126,7 +144,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             } else {
                 song.parts.push(data);
-                song.new_part = {};
+                this.new_part = {};
             }
         },
 
@@ -156,19 +174,55 @@ document.addEventListener('alpine:init', () => {
 
         },
 
-        toLocalDateTime(value) {
-            if (!value) return '';
-
-            const date = new Date(value);
-            const offset = date.getTimezoneOffset() * 60000;
-
-            return new Date(date.getTime() - offset)
-                .toISOString()
-                .slice(0, 16);
+        openDeleteShowModal() {
+            this.deleteShowModal.show();
         },
 
-        async initPage(show_api_url) {
-            this.show_api_url = show_api_url;
+        closeDeleteShowModal() {
+            this.deleteShowModal.hide();
+        },
+
+        async deleteShow() {
+            try {
+                let payload = {};
+                const response = await fetch(this.show.api_url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    console.error('Validation errors:', data);
+                    return;
+                } else {
+                    window.location.href = this.show.instaband.homepage_url;
+                }
+            } catch (error) {
+                console.error('Failed to delete song:', error);
+            }
+
+        },
+
+        async getSongs() {
+            const response = await fetch(this.song_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.songs = data;
+            this.songs.forEach(song => {
+                song.new_part = { name: null };
+            });
+        },
+
+        async getShow() {
             const response = await fetch(this.show_api_url, {
                 method: 'GET',
                 headers: {
@@ -177,9 +231,28 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.show = data;
-            this.show.show_time = this.toLocalDateTime(data.show_time);
-            this.show.signup_deadline = this.toLocalDateTime(data.signup_deadline);
+        },
 
+        async initPage(show_api_url, song_api_url) {
+            this.show_api_url = show_api_url;
+            this.song_api_url = song_api_url;
+
+            this.getShow();
+            this.getSongs();
+
+            this.deleteShowModal = new bootstrap.Modal(this.$refs.deleteShowModal);
+            this.$refs.deleteShowModal.addEventListener('hide.bs.modal', () => {
+                if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            });
+
+            this.deleteSongModal = new bootstrap.Modal(this.$refs.deleteSongModal);
+            this.$refs.deleteSongModal.addEventListener('hide.bs.modal', () => {
+                if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            });
         },
     }));
 });

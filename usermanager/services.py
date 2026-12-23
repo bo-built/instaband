@@ -100,3 +100,37 @@ def update_user(user, **kwargs):
     for attr, value in kwargs.items():
         setattr(user, attr, value)
     user.save()
+
+
+@transaction.atomic
+def quick_create_superuser(*, email, password) -> User:
+    user = User.objects.create_superuser(
+        email=email.strip(),
+        username=email.strip(),
+        password=password,
+    )
+
+    AppUser.objects.create(
+        user=user,
+        indexed_email=user.email.lower(),
+        indexed_username=user.email.lower(),
+    )
+
+    return user
+
+
+@transaction.atomic
+def quick_create_user(*, email, password) -> User:
+    user = User.objects.create_user(
+        email=email.strip(),
+        username=email.strip(),
+        password=password,
+    )
+
+    AppUser.objects.create(
+        user=user,
+        indexed_email=user.email.lower(),
+        indexed_username=user.email.lower(),
+    )
+
+    return user
