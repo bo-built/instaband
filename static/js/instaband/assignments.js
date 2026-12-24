@@ -70,7 +70,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             } else {
                 if (part.participant.pk == participant.pk) {
-                    part.participant = null;
+                    part.participant = {};
                 } else {
                     part.participant = data;
                     this.selected_role = null;
