@@ -65,23 +65,16 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (!response.ok) {
-                //console.error('Server error:', data.message);
-
-                if (data.message && typeof data.message === 'object') {
-                    this.draft_error_message = Object.values(data.message).flat();
-                } else if (typeof data.message === 'string') {
-                    this.draft_error_message = data.message;
-                } else {
-                    console.error('Server error:', data);
-                    this.draft_error_message = 'So sorry - an unknown error occurred! Try again?';
-                }
+                this.draft_error_message = formatResponseError(data.message);
+                alert(data.message);
                 return;
             } else {
                 if (part.participant.pk == participant.pk) {
                     part.participant = null;
                 } else {
-                    part.participant = participant;
+                    part.participant = data;
                     this.selected_role = null;
+                    this.selected_song = null;
                 }
             }
         },

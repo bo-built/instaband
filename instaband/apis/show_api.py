@@ -114,4 +114,4 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
             assignee = None
         part.participant = assignee
         part.save()
-        return Response({'status': 'ok'})
+        return Response(ParticipantSerializer(assignee).data)
