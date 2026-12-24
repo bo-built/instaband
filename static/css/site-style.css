@@ -88,6 +88,14 @@ pre {
 
 .table-draft {
   border-width: 1px;
+  border-collapse: collapse;
+  border-radius: 0;
+}
+.table-draft th,
+.table-draft td,
+.table-draft tr {
+  border-radius: 0;
+  border-width: 1px;
 }
 
 .selectable-part:hover {

@@ -14,6 +14,7 @@ document.addEventListener('alpine:init', () => {
         songs_loading: true,
         participants_loading: true,
         selected_role: null,
+        selected_song: null,
 
         async generateAutoDraft() {
             this.assignments_loading = true;
@@ -39,32 +40,21 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        async assignRole(part, participant) {
-            if (part.participant == participant) {
-                part.participant = null;
-            } else {
-                part.participant = participant;
-                this.selected_role = null;
-            }
-
-        },
-
-        async assignDraft(song, part, member) {
+        async assignRole(song, part, participant) {
             const csrftoken = getCookie('csrftoken');
-
-            if (part.member && part.member.pk == member.pk) {
-                payload_member = null;
+            if (part.participant && part.participant.pk == participant.pk) {
+                payload_participant = null;
             } else {
-                payload_member = member.pk;
+                payload_participant = participant.pk;
             }
 
             let payload = {
                 'song_pk': song.pk,
                 'part_pk': part.pk,
-                'assignee_pk': payload_member,
+                'assignee_pk': payload_participant,
             }
 
-            const response = await fetch(this.show.draft_api_url, {
+            const response = await fetch(part.assign_part_api, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -87,7 +77,12 @@ document.addEventListener('alpine:init', () => {
                 }
                 return;
             } else {
-                Object.assign(part, data)
+                if (part.participant.pk == participant.pk) {
+                    part.participant = null;
+                } else {
+                    part.participant = participant;
+                    this.selected_role = null;
+                }
             }
         },
 
@@ -159,6 +154,29 @@ document.addEventListener('alpine:init', () => {
             return this.assignments_loading || this.show_loading || this.participants_loading || this.songs_loading;
         },
 
+        requestCellClass(participant, song, requested_part, is_assigned) {
+            if (!this.selected_role) {
+                return is_assigned ? 'text-success' : '';
+            }
+
+            const cellPart = requested_part?.part;
+            const isSelectedRole = cellPart?.pk === this.selected_role.pk;
+            const isOtherSong = song?.pk !== this.selected_song?.pk;
+            const requestedSelectedRole = this.selected_role.requests?.some(
+                req => req.participant?.pk === participant?.pk
+            );
+
+            if (isSelectedRole) {
+                return is_assigned ? 'text-success fw-bold' : 'text-info fw-bold';
+            }
+
+            if (isOtherSong && requestedSelectedRole && cellPart?.participant && is_assigned) {
+                return 'text-warning fw-bold';
+            }
+
+            return 'text-body-tertiary';
+        },
+
         async initPage(show_api_url, song_api_url, show_participants_url) {
             this.show_api_url = show_api_url;
             this.song_api_url = song_api_url;
@@ -167,8 +185,6 @@ document.addEventListener('alpine:init', () => {
             this.fetchShow();
             this.fetchSongs();
             this.fetchParticipants();
-
-            //this.draft_api_url = draft_api_url;
 
         },
     }));

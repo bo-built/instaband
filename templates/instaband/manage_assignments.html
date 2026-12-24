@@ -34,42 +34,63 @@
     <table class="table table-bordered table-draft text-smaller" x-show="!dataLoading()">
         <thead>
             <tr>
-                <th>Participant</th>
+                <th style="vertical-align: top;">Songs</th>
                 <template x-for="song in songs" :key="song.pk">
                     <th style="vertical-align: top;">
                         <strong>
                             <div x-text="song.title"></div>
                         </strong>
-                        <hr />
+                    </th>
+                </template>
+            </tr>
+            <tr>
+                <th style="vertical-align: top;">Parts</th>
+                <template x-for="song in songs" :key="song.pk">
+                    <td style="vertical-align: top;">
                         <template x-for="part in song.parts" :key="part.pk">
                             <div :class="{'text-success': part?.participant}">
                                 <div x-text="part.name"
                                     class="selectable-part"
                                     :class="{ 'text-body-tertiary': selected_role && selected_role.pk !== part?.pk }"
-                                    @click="selected_role = (selected_role?.pk === part.pk ? null : part)"></div>
+                                    @click="
+                                        selected_role = (selected_role?.pk === part.pk ? null : part);
+                                        selected_song = (selected_song?.pk === song.pk ? null : song);
+                                    "></div>
+                                <hr />
                             </div>
                         </template>
-                    </th>
+                    </td>
                 </template>
             </tr>
-            <template x-for="participant in participants" :key="participant.pk">
+        </thead>
+        <template x-for="participant in participants" :key="participant.pk">
+            <tbody>
                 <tr>
-                    <th x-text="participant.first_name"></th>
+                    <th x-text="participant.first_name" style="vertical-align: top;"></th>
                     <template x-for="song in songs" :key="song.pk">
-                        <td x-data="{requested_part: getSongRequests(participant, song)}">
-                            <div :class="{'text-success': requested_part?.part.participant?.pk === participant?.pk}">
+                        <td x-data="{requested_part: getSongRequests(participant, song)}"
+                            class="request-cell selectable-part"
+                            :class="requestCellClass(
+                                participant,
+                                song,
+                                requested_part,
+                                requested_part?.part?.participant?.pk === participant?.pk,
+                            )"
+                            :data-participant="participant.pk"
+                            :data-song="song.pk"
+                            :data-part="requested_part?.part?.pk || 0"
+                            :data-assigned="requested_part?.part.participant?.pk === participant?.pk"
+                            :data-requested="(requested_part?.part?.pk || 0) !== 0"
+                            style="vertical-align: top;"
+                            @click="requested_part?.part && assignRole(song, requested_part?.part, participant)">
 
-                                <div @click="assignRole(requested_part?.part, participant)"
-                                    :class="{ 'text-body-tertiary': selected_role && selected_role.pk !== requested_part?.part.pk }">
-                                    <span x-text="requested_part?.part.name"></span>
-                                    <span x-show="requested_part?.is_top_three">*</span>
-                                </div>
-                            </div>
+                            <span x-text=" requested_part?.part.name"></span>
+                            <span x-show="requested_part?.is_top_three">*</span>
                         </td>
                     </template>
                 </tr>
-            </template>
-        </thead>
+            </tbody>
+        </template>
     </table>
     {% csrf_token %}
 </div>

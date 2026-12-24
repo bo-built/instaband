@@ -1,5 +1,5 @@
 from datetime import date
-
+from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -93,7 +93,7 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
         draft_assignments(show=self.show)
         return Response({'status': 'ok'})
 
-    def patch(self, request, slug, show_pk):
+    def patch(self, request, slug, show_pk, part_pk):
         assignee_pk = request.data.get('assignee_pk')
         song = get_object_or_404(
             self.show.songs,
@@ -112,9 +112,6 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
             )
         else:
             assignee = None
-        part.member = assignee
+        part.participant = assignee
         part.save()
-        part.refresh_from_db()
-
-        serializer = serializers.SongPartSerializer(part)
-        return Response(serializer.data)
+        return Response({'status': 'ok'})

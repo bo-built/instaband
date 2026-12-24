@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.urls import path, include
-from instaband import api
 from instaband.apis import (
     instaband_api,
     show_api,
@@ -115,8 +114,13 @@ urlpatterns = [
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/',
-        show_api.SongDraftApi.as_view(http_method_names=['put', 'patch', 'delete', 'options']),
+        show_api.SongDraftApi.as_view(http_method_names=['put', 'options']),
         name='show_draft_api'
+    ),
+    path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/draft/<int:part_pk>/',
+        show_api.SongDraftApi.as_view(http_method_names=['patch', 'options']),
+        name='assign_part_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/',
