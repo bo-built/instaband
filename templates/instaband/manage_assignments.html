@@ -27,15 +27,58 @@
 
     <div class="row space-bottom" x-show="!dataLoading()">
         <div class="col-12">
-            <button class="btn btn-lg btn-danger btn-full" @click="clearDraft()">CLEAR Draft</button>
+            <button class="btn btn-lg btn-info btn-full" @click="generateAutoDraft()"
+                :disabled="show.initial_assigment_lock">STEP 1: Auto Generate ALL Draft</button>
+        </div>
+        <div class="col-12">
+            <div class="alert alert-info" x-show="!show.initial_assigment_lock">
+                Running the auto-draf function will wipe out existing assignments and re-set them!</div>
+        </div>
+        <div class="col-12">
+            <div class="alert alert-info" x-show="show.initial_assigment_lock">
+                The initial assignments have been locked - you can't run the autogenerate function.
+                You can still manually assign roles one at a time.
+            </div>
         </div>
     </div>
 
+    <hr />
+
     <div class="row space-bottom" x-show="!dataLoading()">
         <div class="col-12">
-            <button class="btn btn-lg btn-warning btn-full" @click="generateAutoDraft()">Auto Generate Draft</button>
+            <button class="btn btn-lg btn-warning btn-full" @click="toggleLock('initial')"
+                :disabled="show.initial_assigment_lock">STEP 2: Publish initial draft</button>
+        </div>
+        <div class="col-12">
+            <div class="alert alert-warning" x-show="!show.initial_assigment_lock">
+                Locking the initial assignments will allow participants to view their assignments
+                and volunteer for remaining open positions. You will no longer be able to
+                run the auto-draft function, but you can still manually assign roles one at a time.
+            </div>
+            <div class="alert alert-warning" x-show="show.initial_assigment_lock">
+                <p>Initial assignments have been locked. Undoing this will hide the assignments from participants.</p>
+                <div class="text-end" style="width: 90%">
+                    <button class="btn btn-danger" @click="toggleLock('initial')">Undo Lock</button>
+                </div>
+            </div>
         </div>
     </div>
+
+    <hr />
+
+    <div class=" row space-bottom" x-show="!dataLoading() && show.initial_assigment_lock">
+        <div class="col-12">
+            <button class="btn btn-lg btn-info btn-full" @click="generateUnfilled()">STEP 3: Auto Generate Remaining</button>
+        </div>
+        <div class="col-12">
+            <div class="alert alert-info">
+                This will only attempt to assign remaining open roles that people have volunteered
+                for after the initial assignments were posted.
+            </div>
+        </div>
+    </div>
+
+    <hr />
 
     <table class="table table-bordered table-draft text-smaller" x-show="!dataLoading()">
         <thead>
@@ -100,6 +143,17 @@
             </tbody>
         </template>
     </table>
+    <hr />
+
+    <div class="row space-bottom" x-show="!dataLoading() && !show.initial_assigment_lock">
+        <div class="col-12">
+            <button class="btn btn-lg btn-danger btn-full" @click="clearDraft()">CLEAR Draft</button>
+        </div>
+        <div class="col-12">
+            <div class="alert alert-danger">This will wipe out ALL assigments!!</div>
+        </div>
+    </div>
+
     {% csrf_token %}
 </div>
 

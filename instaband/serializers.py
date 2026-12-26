@@ -126,6 +126,7 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
     homepage_url = serializers.SerializerMethodField()
     api_url = serializers.SerializerMethodField()
     show_draft_api = serializers.SerializerMethodField()
+    show_lock_api = serializers.SerializerMethodField()
 
     class Meta:
         model = Show
@@ -137,10 +138,13 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'signup_deadline',
             'show_date',
             'show_time',
+            'initial_assigment_lock',
+            'final_assigment_lock',
             'signup_is_open',
             'homepage_url',
             'api_url',
             'show_draft_api',
+            'show_lock_api',
         ]
 
     def get_homepage_url(self, obj):
@@ -158,6 +162,12 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
     def get_show_draft_api(self, obj):
         return reverse(
             'show_draft_api',
+            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
+        )
+
+    def get_show_lock_api(self, obj):
+        return reverse(
+            'show_lock_api',
             kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
         )
 
@@ -185,6 +195,7 @@ class SongRequestSerializer(serializers.HyperlinkedModelSerializer):
             'participant',
             'part_pk',
             'is_top_three',
+            'assigned',
         ]
 
 

@@ -56,6 +56,8 @@ class Show(models.Model):
     show_date = models.DateField(blank=True, null=True)
     show_time = models.TimeField(blank=True, null=True)
     published = models.BooleanField(default=False)
+    initial_assigment_lock = models.BooleanField(default=False)
+    final_assigment_lock = models.BooleanField(default=False)
 
     class meta:
         unique_together = ('name', 'instaband')
@@ -66,10 +68,26 @@ class Show(models.Model):
 
     @property
     def participating_members(self):
+        unique_participants = InstabandMember.objects.filter(
+            requests__show=self
+        ).distinct()
+        participants = sorted(unique_participants, key=lambda participant: (
+            participant.user.last_name,
+            participant.user.first_name,
+        ))
+        return participants
+
+    @property
+    def unassigned_participants(self):
         participants = []
-        for request in self.requests.all():
-            if request.participant not in participants:
-                participants.append(request.participant)
+        for participant in self.participating_members:
+            assigned_count = 0
+            for song in self.songs.all():
+                assigned_count += song.parts.filter(
+                    participant=participant
+                ).count()
+            if assigned_count == 0:
+                participants.append(participant)
         participants = sorted(participants, key=lambda participant: (
             participant.user.last_name,
             participant.user.first_name,
@@ -98,6 +116,8 @@ class SongPart(models.Model):
         blank=True,
         null=True
     )
+    initial_assigment_lock = models.BooleanField(default=False)
+    final_assigment_lock = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ('song', 'name')
@@ -140,6 +160,7 @@ class PartRequest(models.Model):
         related_name='requests'
     )
     is_top_three = models.BooleanField(default=False)
+    assigned = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         # members can only request one part per song for now

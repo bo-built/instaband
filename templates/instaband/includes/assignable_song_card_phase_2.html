@@ -1,0 +1,35 @@
+<div class="card space-bottom"
+    x-data="{ participant_in_song: participantInSong(song) }"
+    :class="{ 'border-success': participant_in_song }">
+    <div class="card-header">
+        <h2 x-text="song.title">
+        </h2>
+        <h3 x-text="song.artist"></h3>
+    </div>
+    <div class="card-body">
+        <h4>Parts</h4>
+        <template x-for="part in song?.parts" :key="part.pk">
+            <div>
+                <div class="row" x-show="!part?.participant">
+
+                    <div class="col-6" x-text="part.name"></div>
+                    <div class="col-6">
+                        <button class="btn btn btn-sm" @click="requestPart(song, part)"
+                            :class="part.is_requested ? 'btn-primary' : 'btn-outline-primary'"
+                            :disabled="participant_in_song">
+                            <span x-show="!participant_in_song">
+                                {% include 'includes/check-icon.html' %}
+                            </span>
+                            <div x-show="participant_in_song" style="height: 24px; width: 24px;"></div>
+                        </button>
+                    </div>
+                </div>
+                <div class="row" x-show="part?.participant">
+                    <div class="col-6" x-text="part?.name"></div>
+                    <div class="col-6" x-text="`${part?.participant?.first_name} ${part?.participant?.last_name}`"></div>
+                </div>
+                <hr />
+            </div>
+        </template>
+    </div>
+</div>

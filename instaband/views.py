@@ -138,6 +138,7 @@ class Show(InstabandProtectedView):
                 })
             }
         ]
+
         context = {
             'instaband': self.instaband,
             'instaband_member': self.instaband_member,

@@ -133,7 +133,11 @@ class SongPartApi(InstabandAdminContextMixin, APIView):
 class RoleRequestApi(InstabandMemberContextMixin, APIView):
     def put(self, request, slug, show_pk, song_pk, part_pk):
         part = get_object_or_404(SongPart, pk=part_pk)
-        if not self.song.show.signup_is_open:
+        part_is_requestable = (
+            self.song.show.signup_is_open or
+            (self.show.initial_assigment_lock and not self.part.participant)
+        )
+        if not part_is_requestable:
             return Response(
                 {
                     'status': 'error',
@@ -151,7 +155,11 @@ class RoleRequestApi(InstabandMemberContextMixin, APIView):
 
     def patch(self, request, slug, show_pk, song_pk, part_pk):
         part = get_object_or_404(SongPart, pk=part_pk)
-        if not self.song.show.signup_is_open:
+        part_is_requestable = (
+            self.song.show.signup_is_open or
+            (self.show.initial_assigment_lock and not self.part.participant)
+        )
+        if not part_is_requestable:
             return Response(
                 {
                     'status': 'error',

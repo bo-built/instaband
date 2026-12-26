@@ -4,6 +4,8 @@ document.addEventListener('alpine:init', () => {
         songs: [],
         signup_is_open: false,
         show_api_url: null,
+        participant_api_url: null,
+        participant: {},
         song_error_message: null,
         song_success_message: null,
 
@@ -101,12 +103,31 @@ document.addEventListener('alpine:init', () => {
             this.show = data;
         },
 
-        async initPage(show_api_url, song_api_url) {
+        async getParticipant() {
+            const response = await fetch(this.participant_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.participant = data;
+        },
+
+        participantInSong(song) {
+            return song.parts?.some(
+                part => part.participant?.pk == this.participant?.pk
+            ) ?? false;
+        },
+
+        async initPage(show_api_url, song_api_url, participant_api_url) {
             this.show_api_url = show_api_url;
             this.song_api_url = song_api_url;
+            this.participant_api_url = participant_api_url;
 
             this.getShow();
             this.getSongs();
+            this.getParticipant();
         },
     }));
 });

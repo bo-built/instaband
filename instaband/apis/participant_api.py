@@ -17,8 +17,16 @@ from instaband.services import (
 
 
 class ParticipantApi(InstabandAdminContextMixin, APIView):
-    def get(self, request, slug):
-        serializer = ParticipantSerializer(self.instaband.members.all(), many=True)
+    def get(self, request, slug, participant_pk=None):
+        if participant_pk:
+
+            participant = get_object_or_404(
+                self.instaband.members,
+                pk=participant_pk
+            )
+            serializer = ParticipantSerializer(participant)
+        else:
+            serializer = ParticipantSerializer(self.instaband.members.all(), many=True)
         return Response(serializer.data)
 
     def delete(self, request, slug, participant_pk):

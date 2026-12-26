@@ -23,6 +23,52 @@ document.addEventListener('alpine:init', () => {
             this.assignments_loading = true;
         },
 
+        async toggleLock(phase) {
+            const csrftoken = getCookie('csrftoken');
+
+            const response = await fetch(this.show.show_lock_api, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ 'lock': phase })
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.draft_error_message = formatResponseError(data.message);
+                return;
+            } else {
+
+                this.show = data;
+            }
+        },
+
+        async generateUnfilled() {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(this.show.show_draft_api + '?phase=fill-in', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({})
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.draft_error_message = formatResponseError(data.message);
+                return;
+            } else {
+
+                await Promise.all([
+                    this.fetchSongs(),
+                ]);
+                this.assignments_loading = false;
+            }
+        },
+
         async generateAutoDraft() {
             this.setAllLoading();
             const csrftoken = getCookie('csrftoken');
@@ -190,6 +236,22 @@ document.addEventListener('alpine:init', () => {
         },
 
         requestCellClass(participant, song, requested_part, is_assigned) {
+
+            const partIsLocked = this.show.initial_assigment_lock &&
+                requested_part?.part.participant?.pk !== participant?.pk;
+
+            const partNeedsSecondPhaseAssignment = this.show.initial_assigment_lock &&
+                !requested_part?.part.participant;
+
+
+            if (partNeedsSecondPhaseAssignment) {
+                return 'text-danger';
+            }
+
+            if (partIsLocked) {
+                return 'text-body-tertiary';
+            }
+
             if (!this.selected_role) {
                 return is_assigned ? 'text-success' : '';
             }

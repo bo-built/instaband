@@ -7,6 +7,8 @@ name = "pypi"
 django = "*"
 djangorestframework = "*"
 tzdata = "*"
+numpy = "*"
+scipy = "*"
 
 [dev-packages]
 

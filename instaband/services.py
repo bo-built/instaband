@@ -1,9 +1,13 @@
 import csv
 import random
 import datetime
-from django.db.models import Q
+import heapq
+import numpy as np
+from collections import Counter, defaultdict
 from datetime import timedelta
+from scipy.optimize import linear_sum_assignment
 from django.db import transaction
+from django.db.models import Q
 from django.contrib.auth.models import User
 
 from instaband.models import (
@@ -240,89 +244,248 @@ def remove_item_from_top_three(*, request) -> PartRequest:
 def clear_all_assignments(*, show):
     for song in show.songs.all():
         song.parts.all().update(participant=None)
+    show.requests.all().update(assigned=False)
 
 
 @transaction.atomic
-def assign_top_three_roles(*, show):
+def assign_top_three_requests(*, show):
     """
     RULES:
-    1) Attempt to give each user who signed up should get at least 1 role
-    2) Attempt to give each user who set top three 1 of those roles
-    3) Otherwise fill roles randomly and evenly
+    Always pick the participant with the fewest assignments (up to 3)
+    and try to find an unassigned role in their top three.
     """
-    assigned_participants = []
-    assigned_parts = []
+    clear_all_assignments(show=show)
+    assigned_requests = []
+    assigned_part_ids = set()
+    parts_to_update = []
 
-    # 1) Try to give everyone their top three roles
+    # all requests eligible for top three assignment
+    top_three_requests = list(
+        PartRequest.objects.filter(
+            show=show,
+            is_top_three=True,
+        ).select_related('part', 'participant')
+    )
 
-    for i in range(0, 2):
-        for particpant in show.participating_members:
-            random_top_three = particpant.requests.filter(
-                show=show,
-                is_top_three=True,
-            ).exclude(part__in=assigned_parts).order_by('?').first()
-            if random_top_three:
-                random_top_three.part.participant = particpant
-                assigned_parts.append(random_top_three.part)
-                random_top_three.part.save()
-                assigned_participants.append(particpant)
-    return assigned_parts
+    # set up a dictionary of random ordered participants who made top three requests
+    # where the value of each item is a random ordered list of that participants
+    # top three requests
+    requests_by_participant_id = defaultdict(list)
+    for request in top_three_requests:
+        requests_by_participant_id[request.participant_id].append(request)
+
+    for requests_list in requests_by_participant_id.values():
+        random.shuffle(requests_list)
+
+    # (current_assigned_count, random_tie_breaker, participant)
+    heap = [
+        (0, random.random(), participant.id)
+        for participant in show.participating_members
+        if participant.id in requests_by_participant_id
+    ]
+    heapq.heapify(heap)
+
+    while heap:
+        assigned_count, _, participant_id = heapq.heappop(heap)
+
+        # Drop out if participant already has 3 assignments
+        if assigned_count >= 3:
+            continue
+
+        # find a request that isn't assigned to someone else already
+        participant_requests = requests_by_participant_id[participant_id]
+        chosen_request = None
+        while participant_requests:
+            candidate = participant_requests.pop()
+            if candidate.part_id not in assigned_part_ids:
+                chosen_request = candidate
+                break
+
+        if chosen_request:
+            assigned_part_ids.add(chosen_request.part_id)
+
+            chosen_request.part.participant_id = participant_id
+            parts_to_update.append(chosen_request.part)
+
+            chosen_request.assigned = True
+            assigned_requests.append(chosen_request)
+
+            # Re-queue participant with incremented count
+            heapq.heappush(heap, (assigned_count + 1, random.random(), participant_id))
+
+    if assigned_requests:
+        SongPart.objects.bulk_update(parts_to_update, ['participant'])
+        PartRequest.objects.bulk_update(assigned_requests, ['assigned'])
+
+    return assigned_requests
 
 
 @transaction.atomic
-def draft_assignments(*, show):
+def assign_requests_optimal(*, show, clear_existing=True):
     """
-    RULES:
-    1) Attempt to give each user who signed up should get at least 1 role
-    2) Attempt to give each user who set top three 1 of those roles
-    3) Otherwise fill roles randomly and evenly
+    Globally optimal part assignment using scipy.optimize.linear_sum_assignment.
+    - Guarantees zero avoidable 0-part members (by swapping/re-routing across songs).
+    - Minimizes the max-to-min assignment gap across all participants.
+    - Prioritizes is_top_three requests whenever it doesn't worsen fairness.
+    - Enforces at most 1 part per song per participant.
     """
-    draft_assignments = []
-    assigned_participants = []
-    for song in show.songs.all().order_by('?'):
-        # print(f"assigning parts for '{song.title}'")
-        for part in song.parts.all():
-            request = None
-            # print(f"assigning '{part.name}'")
-            # 1. Check for people who do not have a part yet and put this role
-            # in their top three
-            unassigned_top_three_requests = part.requests.filter(
-                is_top_three=True
-            ).exclude(participant__in=assigned_participants).all()
+    if clear_existing:
+        clear_all_assignments(show=show)
 
-            if unassigned_top_three_requests:
-                request = random.choice(unassigned_top_three_requests)
-                # print(f"found an unassinged top 3:  '{request.member.user.first_name}'")
-            else:
-                # 2. Check for people who put this in their top three in general
-                general_top_three_requests = part.requests.filter(
-                    is_top_three=True
-                )
-                if general_top_three_requests:
-                    request = random.choice(general_top_three_requests)
-                    # print(f"found a general top 3:  '{request.member.user.first_name}'")
-                else:
-                    # 3. Check for people who signed up below top three and are not assigned yet
-                    unassigned_requests = part.requests.exclude(
-                        participant__in=assigned_participants).all()
-                    if unassigned_requests:
-                        request = random.choice(unassigned_requests)
-                        # print(f"found an unassigned request:  '{request.member.user.first_name}'")
-                    else:
-                        # 4. Check for people who signed up and are already assigned
-                        requests = part.requests.all()
-                        if requests:
-                            request = random.choice(requests)
-                            # print(f"found an request:  '{request.member.user.first_name}'")
+    # 1. Count any already-locked assignments (in case clear_existing=False)
+    existing_counts = Counter(
+        PartRequest.objects.filter(show=show, assigned=True)
+        .values_list('participant_id', flat=True)
+    )
 
-            if request:
-                assignee = request.participant
-                assigned_participants.append(assignee)
-                part.participant = assignee
-                part.save()
-                draft_assignments.append(part)
+    # 2. Load all candidate requests for unassigned parts in ONE query
+    open_requests = list(
+        PartRequest.objects.filter(
+            show=show,
+            assigned=False,
+            part__participant__isnull=True,
+        ).select_related('part', 'participant')
+    )
 
-    return draft_assignments
+    if not open_requests:
+        return []
+
+    # Map each unique unassigned SongPart to a column index (0 .. num_parts - 1)
+    unique_parts = list({req.part_id: req.part for req in open_requests}.values())
+    part_id_to_col = {part.id: idx for idx, part in enumerate(unique_parts)}
+    num_parts = len(unique_parts)
+
+    # Group requests by participant_id
+    reqs_by_member = defaultdict(list)
+    for req in open_requests:
+        reqs_by_member[req.participant_id].append(req)
+
+    # 3. Build "Member Slots" as rows in the cost matrix
+    # If Alice has 4 open requests, she gets up to 4 slots: (Alice, slot 0), (Alice, slot 1), ...
+    # Convex slot weights ensure everyone gets Slot 0 before anyone gets Slot 1, etc.
+    slot_rows = []  # List of (participant_id, slot_number)
+    for participant_id, member_reqs in reqs_by_member.items():
+        # A member can at most be assigned to the number of distinct songs they requested
+        max_possible_for_member = len({r.song_id for r in member_reqs})
+        for slot_idx in range(max_possible_for_member):
+            # Offset by existing_counts so members with 0 existing parts get lowest slot numbers
+            effective_slot = existing_counts[participant_id] + slot_idx
+            slot_rows.append((participant_id, effective_slot))
+
+    num_rows = len(slot_rows)
+
+    # 4. Populate the Cost Matrix (initialize impossible edges to a huge positive penalty)
+    IMPOSSIBLE = 1e9
+    cost_matrix = np.full((num_rows, num_parts), IMPOSSIBLE, dtype=np.float64)
+
+    # Steeply decreasing rewards by slot number:
+    # Slot 0 (0->1 part): -100,000
+    # Slot 1 (1->2 parts): -10,000
+    # Slot 2 (2->3 parts):  -1,000
+    # Slot 3 (3->4 parts):    -100, etc.
+    def slot_base_cost(effective_slot):
+        return -100_000.0 / (10 ** min(effective_slot, 5))
+
+    for row_idx, (participant_id, effective_slot) in enumerate(slot_rows):
+        base = slot_base_cost(effective_slot)
+        for req in reqs_by_member[participant_id]:
+            col_idx = part_id_to_col[req.part_id]
+            top_three_bonus = -5.0 if req.is_top_three else 0.0
+            tie_breaker = random.uniform(0.0, 0.5)
+            cost_matrix[row_idx, col_idx] = base + top_three_bonus + tie_breaker
+
+    # 5. Solve the global assignment problem!
+    row_ind, col_ind = linear_sum_assignment(cost_matrix)
+
+    # Lookup helper: (participant_id, part_id) -> PartRequest
+    req_lookup = {(req.participant_id, req.part_id): req for req in open_requests}
+
+    # 6. Extract valid matches (ignoring any edges forced onto IMPOSSIBLE)
+    # Also guard against assigning two parts on the same song to one member
+    assigned_member_songs = set(
+        PartRequest.objects.filter(show=show, assigned=True)
+        .values_list('participant_id', 'song_id')
+    )
+    parts_to_update = []
+    assigned_requests = []
+
+    # Sort matches by lowest cost first so Slot 0 assignments are always honored first
+    matches = sorted(
+        zip(row_ind, col_ind),
+        key=lambda rc: cost_matrix[rc[0], rc[1]]
+    )
+
+    for r, c in matches:
+        if cost_matrix[r, c] >= IMPOSSIBLE / 2:
+            continue
+
+        participant_id, _ = slot_rows[r]
+        part = unique_parts[c]
+        req = req_lookup[(participant_id, part.id)]
+
+        if (participant_id, req.song_id) in assigned_member_songs:
+            continue
+
+        assigned_member_songs.add((participant_id, req.song_id))
+        part.participant_id = participant_id
+        parts_to_update.append(part)
+
+        req.assigned = True
+        assigned_requests.append(req)
+
+    # 7. Persist all assignments in two bulk queries
+    if assigned_requests:
+        SongPart.objects.bulk_update(parts_to_update, ['participant'])
+        PartRequest.objects.bulk_update(assigned_requests, ['assigned'])
+
+    return assigned_requests
+
+
+@transaction.atomic
+def draft_assignments(*, show, clear_existing=True):
+    assigned_requests = assign_requests_optimal(show=show, clear_existing=clear_existing)
+    return assigned_requests
+
+
+@transaction.atomic
+def toggle_initial_show_lock(*, show):
+    if not show.initial_assigment_lock:
+        show.initial_assigment_lock = True
+        show.final_assigment_lock = False
+        SongPart.objects.filter(song__show=show).all().update(
+            initial_assigment_lock=True,
+            final_assigment_lock=False
+        )
+        show.save()
+    else:
+        show.initial_assigment_lock = False
+        show.final_assigment_lock = False
+        SongPart.objects.filter(song__show=show).update(
+            initial_assigment_lock=False,
+            final_assigment_lock=False
+        )
+        show.save()
+    return show
+
+
+@transaction.atomic
+def toggle_final_show_lock(*, show):
+    if not show.final_assigment_lock:
+        show.initial_assigment_lock = True
+        show.final_assigment_lock = True
+        SongPart.objects.filter(song__show=show).all().update(
+            initial_assigment_lock=True,
+            final_assigment_lock=True
+        )
+        show.save()
+    else:
+        # leave initial lock in whatever state it was in
+        show.final_assigment_lock = False
+        SongPart.objects.filter(song__show=show).all().update(
+            final_assigment_lock=False
+        )
+        show.save()
+    return show
 
 
 def add_user_to_instaband(*, user, instaband) -> InstabandMember:

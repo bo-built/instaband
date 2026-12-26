@@ -75,7 +75,8 @@ urlpatterns = [
     ),
     path(
         'api/instaband/<str:slug>/participants/<int:participant_pk>/',
-        participant_api.ParticipantApi.as_view(http_method_names=['delete', 'options']),
+        participant_api.ParticipantApi.as_view(
+            http_method_names=['delete', 'get', 'options']),
         name='instaband_participant_api'
     ),
     path(
@@ -116,6 +117,11 @@ urlpatterns = [
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/',
         show_api.SongDraftApi.as_view(http_method_names=['put', 'delete', 'options']),
         name='show_draft_api'
+    ),
+    path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/draft/lock/',
+        show_api.ShowLockApi.as_view(http_method_names=['patch', 'options']),
+        name='show_lock_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/<int:part_pk>/',

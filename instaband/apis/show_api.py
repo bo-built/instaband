@@ -5,12 +5,13 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from instaband.permissions import InstabandAdminContextMixin
-from instaband.serializers import ShowSerializer, ParticipantSerializer
+from instaband.serializers import ShowSerializer, ParticipantSerializer, SongRequestSerializer
 from instaband.services import (
     create_instaband_show,
-    draft_assignments,
-    assign_top_three_roles,
+    assign_requests_optimal,
     clear_all_assignments,
+    toggle_initial_show_lock,
+    toggle_final_show_lock,
 )
 
 
@@ -96,11 +97,19 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
 
     def put(self, request, slug, show_pk):
         """ does a bulk update of assignments """
-        if request.GET.get('phase') == 'top-three':
-            assign_top_three_roles(show=self.show)
+        if request.GET.get('phase') == 'fill-in':
+            assigned_requests = assign_requests_optimal(
+                show=self.show,
+                clear_existing=False
+            )
         else:
-            draft_assignments(show=self.show)
-        return Response({'status': 'ok'})
+            assigned_requests = assign_requests_optimal(
+                show=self.show,
+                clear_existing=True
+            )
+
+        results = SongRequestSerializer(assigned_requests, many=True).data
+        return Response(results)
 
     def delete(self, request, slug, show_pk):
         """ clears ALL assignments """
@@ -130,3 +139,28 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
         part.participant = assignee
         part.save()
         return Response(ParticipantSerializer(assignee).data)
+
+
+class ShowLockApi(InstabandAdminContextMixin, APIView):
+
+    def patch(self, request, slug, show_pk):
+        if request.data.get('lock'):
+            # {"lock": "initial"}
+            if request.data['lock'] == 'initial':
+                show = toggle_initial_show_lock(show=self.show)
+            # {"lock": "final"}
+            elif request.data['lock'] == 'final':
+                show = toggle_final_show_lock(show=self.show)
+
+            serializer = ShowSerializer(
+                show,
+            )
+            return Response(serializer.data)
+        else:
+            return Response(
+                {
+                    'status': 'error',
+                    'message': 'expected either "lock": "initial" or "lock": "final"',
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
