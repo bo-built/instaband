@@ -15,8 +15,16 @@ document.addEventListener('alpine:init', () => {
         selected_role: null,
         selected_song: null,
 
-        async generateAutoDraft() {
+        setAllLoading() {
+            this.selected_role = null;
+            this.selected_song = null;
+            this.participants_loading = true;
+            this.show_loading = true;
             this.assignments_loading = true;
+        },
+
+        async generateAutoDraft() {
+            this.setAllLoading();
             const csrftoken = getCookie('csrftoken');
             const response = await fetch(this.show.show_draft_api, {
                 method: 'PUT',
@@ -32,15 +40,18 @@ document.addEventListener('alpine:init', () => {
                 this.draft_error_message = formatResponseError(data.message);
                 return;
             } else {
-                this.fetchShow();
-                this.fetchSongs();
-                this.fetchParticipants();
+
+                await Promise.all([
+                    this.fetchShow(),
+                    this.fetchSongs(),
+                    this.fetchParticipants()
+                ]);
                 this.assignments_loading = false;
             }
         },
 
         async clearDraft() {
-            this.assignments_loading = true;
+            this.setAllLoading();
             const csrftoken = getCookie('csrftoken');
             const response = await fetch(this.show.show_draft_api, {
                 method: 'DELETE',
@@ -56,9 +67,11 @@ document.addEventListener('alpine:init', () => {
                 this.draft_error_message = formatResponseError(data.message);
                 return;
             } else {
-                this.fetchShow();
-                this.fetchSongs();
-                this.fetchParticipants();
+                await Promise.all([
+                    this.fetchShow(),
+                    this.fetchSongs(),
+                    this.fetchParticipants()
+                ]);
                 this.assignments_loading = false;
             }
         },

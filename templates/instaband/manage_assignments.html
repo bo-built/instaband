@@ -76,7 +76,7 @@
                         <span x-text="participant.first_name"></span>(<span x-text="participantPartCount(participant)"></span>)
                     </th>
                     <template x-for="song in songs" :key="song.pk">
-                        <td x-data="{requested_part: getSongRequests(participant, song)}"
+                        <td x-data="{ get requested_part() { return getSongRequests(participant, song) } }"
                             class="request-cell selectable-part"
                             :class="requestCellClass(
                                 participant,
