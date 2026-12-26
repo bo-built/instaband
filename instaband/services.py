@@ -237,6 +237,39 @@ def remove_item_from_top_three(*, request) -> PartRequest:
 
 
 @transaction.atomic
+def clear_all_assignments(*, show):
+    for song in show.songs.all():
+        song.parts.all().update(participant=None)
+
+
+@transaction.atomic
+def assign_top_three_roles(*, show):
+    """
+    RULES:
+    1) Attempt to give each user who signed up should get at least 1 role
+    2) Attempt to give each user who set top three 1 of those roles
+    3) Otherwise fill roles randomly and evenly
+    """
+    assigned_participants = []
+    assigned_parts = []
+
+    # 1) Try to give everyone their top three roles
+
+    for i in range(0, 2):
+        for particpant in show.participating_members:
+            random_top_three = particpant.requests.filter(
+                show=show,
+                is_top_three=True,
+            ).exclude(part__in=assigned_parts).order_by('?').first()
+            if random_top_three:
+                random_top_three.part.participant = particpant
+                assigned_parts.append(random_top_three.part)
+                random_top_three.part.save()
+                assigned_participants.append(particpant)
+    return assigned_parts
+
+
+@transaction.atomic
 def draft_assignments(*, show):
     """
     RULES:

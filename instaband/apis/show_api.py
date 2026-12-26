@@ -6,7 +6,12 @@ from rest_framework import status
 
 from instaband.permissions import InstabandAdminContextMixin
 from instaband.serializers import ShowSerializer, ParticipantSerializer
-from instaband.services import create_instaband_show, draft_assignments
+from instaband.services import (
+    create_instaband_show,
+    draft_assignments,
+    assign_top_three_roles,
+    clear_all_assignments,
+)
 
 
 class ShowApi(InstabandAdminContextMixin, APIView):
@@ -90,10 +95,20 @@ class ShowParticipantApi(InstabandAdminContextMixin, APIView):
 class SongDraftApi(InstabandAdminContextMixin, APIView):
 
     def put(self, request, slug, show_pk):
-        draft_assignments(show=self.show)
+        """ does a bulk update of assignments """
+        if request.GET.get('phase') == 'top-three':
+            assign_top_three_roles(show=self.show)
+        else:
+            draft_assignments(show=self.show)
+        return Response({'status': 'ok'})
+
+    def delete(self, request, slug, show_pk):
+        """ clears ALL assignments """
+        clear_all_assignments(show=self.show)
         return Response({'status': 'ok'})
 
     def patch(self, request, slug, show_pk, part_pk):
+        """ sets, swaps, or deletes a SINGLE part assignent """
         assignee_pk = request.data.get('assignee_pk')
         song = get_object_or_404(
             self.show.songs,

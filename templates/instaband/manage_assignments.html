@@ -27,6 +27,12 @@
 
     <div class="row space-bottom" x-show="!dataLoading()">
         <div class="col-12">
+            <button class="btn btn-lg btn-danger btn-full" @click="clearDraft()">CLEAR Draft</button>
+        </div>
+    </div>
+
+    <div class="row space-bottom" x-show="!dataLoading()">
+        <div class="col-12">
             <button class="btn btn-lg btn-warning btn-full" @click="generateAutoDraft()">Auto Generate Draft</button>
         </div>
     </div>
@@ -66,7 +72,9 @@
         <template x-for="participant in participants" :key="participant.pk">
             <tbody>
                 <tr>
-                    <th x-text="participant.first_name" style="vertical-align: top;"></th>
+                    <th style="vertical-align: top;">
+                        <span x-text="participant.first_name"></span>(<span x-text="participantPartCount(participant)"></span>)
+                    </th>
                     <template x-for="song in songs" :key="song.pk">
                         <td x-data="{requested_part: getSongRequests(participant, song)}"
                             class="request-cell selectable-part"

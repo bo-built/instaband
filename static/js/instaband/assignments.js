@@ -8,7 +8,6 @@ document.addEventListener('alpine:init', () => {
         songs: [],
         draft_error_message: null,
         participants: {},
-        view: 'songs',
         assignments_loading: false,
         show_loading: true,
         songs_loading: true,
@@ -21,6 +20,30 @@ document.addEventListener('alpine:init', () => {
             const csrftoken = getCookie('csrftoken');
             const response = await fetch(this.show.show_draft_api, {
                 method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({})
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.draft_error_message = formatResponseError(data.message);
+                return;
+            } else {
+                this.fetchShow();
+                this.fetchSongs();
+                this.fetchParticipants();
+                this.assignments_loading = false;
+            }
+        },
+
+        async clearDraft() {
+            this.assignments_loading = true;
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(this.show.show_draft_api, {
+                method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
@@ -69,7 +92,7 @@ document.addEventListener('alpine:init', () => {
                 alert(data.message);
                 return;
             } else {
-                if (part.participant.pk == participant.pk) {
+                if (part.participant?.pk == participant.pk) {
                     part.participant = {};
                 } else {
                     part.participant = data;
@@ -111,12 +134,6 @@ document.addEventListener('alpine:init', () => {
             this.participants_loading = false;
         },
 
-        showRole(participant, song) {
-            return song.parts
-                .filter(part => part.member?.pk === participant.pk)
-                .map(part => part.name);
-        },
-
         async fetchSongs() {
             this.songs_loading = true;
             const response = await fetch(this.song_api_url, {
@@ -145,6 +162,18 @@ document.addEventListener('alpine:init', () => {
 
         dataLoading() {
             return this.assignments_loading || this.show_loading || this.participants_loading || this.songs_loading;
+        },
+
+        participantPartCount(participant) {
+            let partCount = 0;
+            this.songs.forEach(song => {
+                song.parts.forEach(part => {
+                    if (part.participant?.pk == participant.pk) {
+                        partCount++;
+                    }
+                });
+            });
+            return partCount;
         },
 
         requestCellClass(participant, song, requested_part, is_assigned) {

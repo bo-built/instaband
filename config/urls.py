@@ -114,7 +114,7 @@ urlpatterns = [
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/',
-        show_api.SongDraftApi.as_view(http_method_names=['put', 'options']),
+        show_api.SongDraftApi.as_view(http_method_names=['put', 'delete', 'options']),
         name='show_draft_api'
     ),
     path(
