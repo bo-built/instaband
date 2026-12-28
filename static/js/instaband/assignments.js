@@ -123,26 +123,61 @@ document.addEventListener('alpine:init', () => {
         },
 
         async assignRole(song, part, participant) {
-            const csrftoken = getCookie('csrftoken');
-            if (part.participant && part.participant.pk == participant.pk) {
-                payload_participant = null;
+            if (part.is_locked) {
+                safe_to_proceed = false;
             } else {
-                payload_participant = participant.pk;
+                safe_to_proceed = true;
             }
+            if (safe_to_proceed) {
+                const csrftoken = getCookie('csrftoken');
+                if (part.participant && part.participant.pk == participant.pk) {
+                    payload_participant = null;
+                } else {
+                    payload_participant = participant.pk;
+                }
 
-            let payload = {
-                'song_pk': song.pk,
-                'part_pk': part.pk,
-                'assignee_pk': payload_participant,
+                let payload = {
+                    'song_pk': song.pk,
+                    'part_pk': part.pk,
+                    'assignee_pk': payload_participant,
+                    'is_locked': !part.is_locked,
+                }
+
+                const response = await fetch(part.assign_part_api, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    this.draft_error_message = formatResponseError(data.message);
+                    alert(data.message);
+                    return;
+                } else {
+                    if (part.participant?.pk == participant.pk) {
+                        Object.assign(part, data);
+                    } else {
+                        Object.assign(part, data);
+                        this.selected_role = null;
+                        this.selected_song = null;
+                    }
+                }
             }
+        },
 
-            const response = await fetch(part.assign_part_api, {
+        async toggleLockedPart(part) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(part.lock_part_api, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({})
             });
             const data = await response.json();
 
@@ -151,13 +186,7 @@ document.addEventListener('alpine:init', () => {
                 alert(data.message);
                 return;
             } else {
-                if (part.participant?.pk == participant.pk) {
-                    part.participant = {};
-                } else {
-                    part.participant = data;
-                    this.selected_role = null;
-                    this.selected_song = null;
-                }
+                part.is_locked = !part.is_locked;
             }
         },
 
@@ -235,14 +264,31 @@ document.addEventListener('alpine:init', () => {
             return partCount;
         },
 
+        partClass(part) {
+            if (this.selected_role && part.pk === this.selected_role.pk) {
+                return '';
+            }
+            if (this.selected_role && part.pk !== this.selected_role.pk) {
+                return 'text-body-tertiary';
+            }
+            if (part.participant) {
+                return 'text-success';
+            }
+            if (this.show.initial_assigment_lock && !part.participant) {
+                return 'text-danger';
+            }
+            return '';
+        },
+
         requestCellClass(participant, song, requested_part, is_assigned) {
 
+            const cellPart = requested_part?.part;
+
             const partIsLocked = this.show.initial_assigment_lock &&
-                requested_part?.part.participant?.pk !== participant?.pk;
+                cellPart?.participant?.pk !== participant?.pk;
 
             const partNeedsSecondPhaseAssignment = this.show.initial_assigment_lock &&
-                !requested_part?.part.participant;
-
+                !cellPart?.participant;
 
             if (partNeedsSecondPhaseAssignment) {
                 return 'text-danger';
@@ -253,10 +299,13 @@ document.addEventListener('alpine:init', () => {
             }
 
             if (!this.selected_role) {
-                return is_assigned ? 'text-success' : '';
+                if (is_assigned) {
+                    return 'text-success';
+                }
+
+                return cellPart?.participant ? 'text-body-tertiary' : '';
             }
 
-            const cellPart = requested_part?.part;
             const isSelectedRole = cellPart?.pk === this.selected_role.pk;
             const isOtherSong = song?.pk !== this.selected_song?.pk;
             const requestedSelectedRole = this.selected_role.requests?.some(

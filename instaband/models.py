@@ -43,6 +43,12 @@ class InstabandMember(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='instaband_memberships')
     is_admin = models.BooleanField(default=False)
 
+    def __str__(self):
+        return (
+            f"InstabandMember {self.pk}: {self.user.first_name} "
+            f"{self.user.last_name}: instaband {self.instaband.pk}"
+        )
+
 
 class Show(models.Model):
     name = models.CharField(max_length=120)
@@ -61,6 +67,11 @@ class Show(models.Model):
 
     class meta:
         unique_together = ('name', 'instaband')
+
+    def __str__(self):
+        return (
+            f"Show {self.pk}: {self.name} "
+        )
 
     @property
     def signup_is_open(self):
@@ -105,6 +116,11 @@ class Song(models.Model):
     title = models.CharField(max_length=150)
     reference_link = models.URLField(blank=True, null=True)
 
+    def __str__(self):
+        return (
+            f"Song {self.pk}: {self.title} "
+        )
+
 
 class SongPart(models.Model):
     song = models.ForeignKey(Song, on_delete=models.CASCADE, related_name='parts')
@@ -116,11 +132,15 @@ class SongPart(models.Model):
         blank=True,
         null=True
     )
-    initial_assigment_lock = models.BooleanField(default=False)
-    final_assigment_lock = models.BooleanField(default=False)
+    is_locked = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ('song', 'name')
+
+    def __str__(self):
+        return (
+            f"SongPart {self.pk}: {self.name} for {self.song.title} "
+        )
 
     @property
     def api_url(self):
@@ -165,3 +185,9 @@ class PartRequest(models.Model):
     class Meta:
         # members can only request one part per song for now
         unique_together = ('song', 'participant')
+
+    def __str__(self):
+        return (
+            f"SongRequest {self.pk}: from {self.participant.user.first_name} "
+            f"for {self.part.name} on {self.song.title} "
+        )

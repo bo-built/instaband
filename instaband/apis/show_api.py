@@ -5,11 +5,16 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from instaband.permissions import InstabandAdminContextMixin
-from instaband.serializers import ShowSerializer, ParticipantSerializer, SongRequestSerializer
+from instaband.serializers import (
+    ShowSerializer,
+    ParticipantSerializer,
+    SongRequestSerializer,
+    SongPartSerializer
+)
 from instaband.services import (
     create_instaband_show,
     assign_requests_optimal,
-    clear_all_assignments,
+    clear_unlocked_assignments,
     toggle_initial_show_lock,
     toggle_final_show_lock,
 )
@@ -113,7 +118,7 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
 
     def delete(self, request, slug, show_pk):
         """ clears ALL assignments """
-        clear_all_assignments(show=self.show)
+        clear_unlocked_assignments(show=self.show)
         return Response({'status': 'ok'})
 
     def patch(self, request, slug, show_pk, part_pk):
@@ -134,11 +139,14 @@ class SongDraftApi(InstabandAdminContextMixin, APIView):
                 self.instaband.members,
                 pk=assignee_pk
             )
+            part.is_locked = True
         else:
             assignee = None
+            part.is_locked = False
         part.participant = assignee
         part.save()
-        return Response(ParticipantSerializer(assignee).data)
+        part_data = SongPartSerializer(part).data
+        return Response(part_data)
 
 
 class ShowLockApi(InstabandAdminContextMixin, APIView):

@@ -187,3 +187,12 @@ class RoleRequestApi(InstabandMemberContextMixin, APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
         return Response(SongRequestSerializer(part_request).data)
+
+
+class RoleLockApi(InstabandAdminContextMixin, APIView):
+    def patch(self, request, slug, show_pk, part_pk):
+        part = get_object_or_404(SongPart, pk=part_pk)
+        part.is_locked = not part.is_locked
+        part.save()
+        serializer = SongPartSerializer(part)
+        return Response(serializer.data)

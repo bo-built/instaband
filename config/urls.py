@@ -124,6 +124,11 @@ urlpatterns = [
         name='show_lock_api'
     ),
     path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/draft/<int:part_pk>/lock/',
+        song_api.RoleLockApi.as_view(http_method_names=['patch']),
+        name='lock_part_api'
+    ),
+    path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/draft/<int:part_pk>/',
         show_api.SongDraftApi.as_view(http_method_names=['patch', 'options']),
         name='assign_part_api'

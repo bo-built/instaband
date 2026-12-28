@@ -9,6 +9,7 @@ djangorestframework = "*"
 tzdata = "*"
 numpy = "*"
 scipy = "*"
+networkx = "*"
 
 [dev-packages]
 

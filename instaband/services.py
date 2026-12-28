@@ -1,11 +1,9 @@
 import csv
 import random
 import datetime
-import heapq
-import numpy as np
+import networkx as nx
 from collections import Counter, defaultdict
 from datetime import timedelta
-from scipy.optimize import linear_sum_assignment
 from django.db import transaction
 from django.db.models import Q
 from django.contrib.auth.models import User
@@ -241,202 +239,229 @@ def remove_item_from_top_three(*, request) -> PartRequest:
 
 
 @transaction.atomic
-def clear_all_assignments(*, show):
+def sync_request_assignments(*, show):
     for song in show.songs.all():
-        song.parts.all().update(participant=None)
-    show.requests.all().update(assigned=False)
+        for part in song.parts.all():
+            part.requests.all().update(assigned=False)
+            if part.participant:
+                part.requests.filter(
+                    participant=part.participant).update(assigned=True)
+            else:
+                part.is_locked = False
+                part.save()
 
 
 @transaction.atomic
-def assign_top_three_requests(*, show):
-    """
-    RULES:
-    Always pick the participant with the fewest assignments (up to 3)
-    and try to find an unassigned role in their top three.
-    """
-    clear_all_assignments(show=show)
-    assigned_requests = []
-    assigned_part_ids = set()
-    parts_to_update = []
-
-    # all requests eligible for top three assignment
-    top_three_requests = list(
-        PartRequest.objects.filter(
-            show=show,
-            is_top_three=True,
-        ).select_related('part', 'participant')
-    )
-
-    # set up a dictionary of random ordered participants who made top three requests
-    # where the value of each item is a random ordered list of that participants
-    # top three requests
-    requests_by_participant_id = defaultdict(list)
-    for request in top_three_requests:
-        requests_by_participant_id[request.participant_id].append(request)
-
-    for requests_list in requests_by_participant_id.values():
-        random.shuffle(requests_list)
-
-    # (current_assigned_count, random_tie_breaker, participant)
-    heap = [
-        (0, random.random(), participant.id)
-        for participant in show.participating_members
-        if participant.id in requests_by_participant_id
-    ]
-    heapq.heapify(heap)
-
-    while heap:
-        assigned_count, _, participant_id = heapq.heappop(heap)
-
-        # Drop out if participant already has 3 assignments
-        if assigned_count >= 3:
-            continue
-
-        # find a request that isn't assigned to someone else already
-        participant_requests = requests_by_participant_id[participant_id]
-        chosen_request = None
-        while participant_requests:
-            candidate = participant_requests.pop()
-            if candidate.part_id not in assigned_part_ids:
-                chosen_request = candidate
-                break
-
-        if chosen_request:
-            assigned_part_ids.add(chosen_request.part_id)
-
-            chosen_request.part.participant_id = participant_id
-            parts_to_update.append(chosen_request.part)
-
-            chosen_request.assigned = True
-            assigned_requests.append(chosen_request)
-
-            # Re-queue participant with incremented count
-            heapq.heappush(heap, (assigned_count + 1, random.random(), participant_id))
-
-    if assigned_requests:
-        SongPart.objects.bulk_update(parts_to_update, ['participant'])
-        PartRequest.objects.bulk_update(assigned_requests, ['assigned'])
-
-    return assigned_requests
+def clear_unlocked_assignments(*, show):
+    sync_request_assignments(show=show)
+    for song in show.songs.all():
+        song.parts.filter(is_locked=False).all().update(participant=None)
 
 
 @transaction.atomic
 def assign_requests_optimal(*, show, clear_existing=True):
     """
-    Globally optimal part assignment using scipy.optimize.linear_sum_assignment.
-    - Guarantees zero avoidable 0-part members (by swapping/re-routing across songs).
-    - Minimizes the max-to-min assignment gap across all participants.
-    - Prioritizes is_top_three requests whenever it doesn't worsen fairness.
-    - Enforces at most 1 part per song per participant.
+    Globally optimized part assignment using minimum-cost maximum-flow.
+
+    - Preserves locked and retained assignments.
+    - Enforces at most one part per song per participant.
+    - Maximizes the number of assigned parts.
+    - Minimizes the number of participants with zero assignments.
+    - Encourages an even distribution across all participants,
+      including existing assignments.
+    - Prioritizes top-three requests without compromising fairness.
     """
     if clear_existing:
-        clear_all_assignments(show=show)
+        clear_unlocked_assignments(show=show)
 
-    # 1. Count any already-locked assignments (in case clear_existing=False)
-    existing_counts = Counter(
-        PartRequest.objects.filter(show=show, assigned=True)
-        .values_list('participant_id', flat=True)
+    # 1. Load all retained assignments
+    existing_assignments = list(
+        SongPart.objects.filter(
+            song__show=show,
+            participant__isnull=False,
+        ).values_list('participant_id', 'song_id')
     )
 
-    # 2. Load all candidate requests for unassigned parts in ONE query
-    open_requests = list(
-        PartRequest.objects.filter(
+    existing_counts = Counter(
+        participant_id
+        for participant_id, song_id in existing_assignments
+    )
+
+    assigned_member_songs = set(existing_assignments)
+
+    # 2. Load eligible requests for unlocked, unassigned parts
+    open_requests = [
+        request
+        for request in PartRequest.objects.filter(
             show=show,
             assigned=False,
+            part__is_locked=False,
             part__participant__isnull=True,
         ).select_related('part', 'participant')
-    )
+        if (request.participant_id, request.song_id)
+        not in assigned_member_songs
+    ]
 
     if not open_requests:
         return []
 
-    # Map each unique unassigned SongPart to a column index (0 .. num_parts - 1)
-    unique_parts = list({req.part_id: req.part for req in open_requests}.values())
-    part_id_to_col = {part.id: idx for idx, part in enumerate(unique_parts)}
-    num_parts = len(unique_parts)
+    # 3. Group requests by participant
+    requests_by_member = defaultdict(list)
 
-    # Group requests by participant_id
-    reqs_by_member = defaultdict(list)
-    for req in open_requests:
-        reqs_by_member[req.participant_id].append(req)
+    for request in open_requests:
+        requests_by_member[request.participant_id].append(request)
 
-    # 3. Build "Member Slots" as rows in the cost matrix
-    # If Alice has 4 open requests, she gets up to 4 slots: (Alice, slot 0), (Alice, slot 1), ...
-    # Convex slot weights ensure everyone gets Slot 0 before anyone gets Slot 1, etc.
-    slot_rows = []  # List of (participant_id, slot_number)
-    for participant_id, member_reqs in reqs_by_member.items():
-        # A member can at most be assigned to the number of distinct songs they requested
-        max_possible_for_member = len({r.song_id for r in member_reqs})
-        for slot_idx in range(max_possible_for_member):
-            # Offset by existing_counts so members with 0 existing parts get lowest slot numbers
-            effective_slot = existing_counts[participant_id] + slot_idx
-            slot_rows.append((participant_id, effective_slot))
+    num_parts = len({request.part_id for request in open_requests})
 
-    num_rows = len(slot_rows)
+    # Establish weights so that:
+    # participant inclusion > fairness > top-three preferences
+    FAIRNESS_WEIGHT = num_parts + 1
 
-    # 4. Populate the Cost Matrix (initialize impossible edges to a huge positive penalty)
-    IMPOSSIBLE = 1e9
-    cost_matrix = np.full((num_rows, num_parts), IMPOSSIBLE, dtype=np.float64)
-
-    # Steeply decreasing rewards by slot number:
-    # Slot 0 (0->1 part): -100,000
-    # Slot 1 (1->2 parts): -10,000
-    # Slot 2 (2->3 parts):  -1,000
-    # Slot 3 (3->4 parts):    -100, etc.
-    def slot_base_cost(effective_slot):
-        return -100_000.0 / (10 ** min(effective_slot, 5))
-
-    for row_idx, (participant_id, effective_slot) in enumerate(slot_rows):
-        base = slot_base_cost(effective_slot)
-        for req in reqs_by_member[participant_id]:
-            col_idx = part_id_to_col[req.part_id]
-            top_three_bonus = -5.0 if req.is_top_three else 0.0
-            tie_breaker = random.uniform(0.0, 0.5)
-            cost_matrix[row_idx, col_idx] = base + top_three_bonus + tie_breaker
-
-    # 5. Solve the global assignment problem!
-    row_ind, col_ind = linear_sum_assignment(cost_matrix)
-
-    # Lookup helper: (participant_id, part_id) -> PartRequest
-    req_lookup = {(req.participant_id, req.part_id): req for req in open_requests}
-
-    # 6. Extract valid matches (ignoring any edges forced onto IMPOSSIBLE)
-    # Also guard against assigning two parts on the same song to one member
-    assigned_member_songs = set(
-        PartRequest.objects.filter(show=show, assigned=True)
-        .values_list('participant_id', 'song_id')
+    max_possible_count = (
+        max(existing_counts.values(), default=0) + num_parts
     )
+
+    FIRST_PART_BONUS = (
+        num_parts
+        * (2 * max_possible_count + 1)
+        * FAIRNESS_WEIGHT
+        + num_parts
+        + 1
+    )
+
+    # 4. Initialize the flow network
+    graph = nx.DiGraph()
+
+    source = 'source'
+    sink = 'sink'
+
+    graph.add_nodes_from([source, sink])
+
+    # 5. Create participant assignment slots
+    for participant_id, member_requests in requests_by_member.items():
+
+        member_node = ('member', participant_id)
+
+        distinct_songs = {
+            request.song_id for request in member_requests
+        }
+
+        for slot_idx in range(len(distinct_songs)):
+
+            effective_slot = existing_counts[participant_id] + slot_idx
+
+            slot_node = ('slot', participant_id, slot_idx)
+
+            # Increasing marginal cost encourages even distribution.
+            cost = (2 * effective_slot + 1) * FAIRNESS_WEIGHT
+
+            # Strongly prioritize participants with zero assignments.
+            if effective_slot == 0:
+                cost -= FIRST_PART_BONUS
+
+            graph.add_edge(
+                source,
+                slot_node,
+                capacity=1,
+                weight=cost,
+            )
+
+            graph.add_edge(
+                slot_node,
+                member_node,
+                capacity=1,
+                weight=0,
+            )
+
+        # 6. Enforce one assignment per participant per song
+        for song_id in distinct_songs:
+
+            member_song_node = (
+                'member_song',
+                participant_id,
+                song_id,
+            )
+
+            graph.add_edge(
+                member_node,
+                member_song_node,
+                capacity=1,
+                weight=0,
+            )
+
+    # 7. Connect participant-song nodes to requested parts
+    for request in open_requests:
+
+        member_song_node = (
+            'member_song',
+            request.participant_id,
+            request.song_id,
+        )
+
+        part_node = ('part', request.part_id)
+
+        graph.add_edge(
+            member_song_node,
+            part_node,
+            capacity=1,
+            weight=0 if request.is_top_three else 1,
+        )
+
+        # Each part can only be assigned once
+        graph.add_edge(
+            part_node,
+            sink,
+            capacity=1,
+            weight=0,
+        )
+
+    # 8. Maximize filled parts, then minimize assignment cost
+    flow = nx.max_flow_min_cost(
+        graph,
+        source,
+        sink,
+    )
+
+    # 9. Extract assignments
     parts_to_update = []
     assigned_requests = []
+    assigned_part_ids = set()
 
-    # Sort matches by lowest cost first so Slot 0 assignments are always honored first
-    matches = sorted(
-        zip(row_ind, col_ind),
-        key=lambda rc: cost_matrix[rc[0], rc[1]]
-    )
+    for request in open_requests:
 
-    for r, c in matches:
-        if cost_matrix[r, c] >= IMPOSSIBLE / 2:
+        member_song_node = (
+            'member_song',
+            request.participant_id,
+            request.song_id,
+        )
+
+        part_node = ('part', request.part_id)
+
+        if flow.get(member_song_node, {}).get(part_node, 0) != 1:
             continue
 
-        participant_id, _ = slot_rows[r]
-        part = unique_parts[c]
-        req = req_lookup[(participant_id, part.id)]
-
-        if (participant_id, req.song_id) in assigned_member_songs:
+        if request.part_id in assigned_part_ids:
             continue
 
-        assigned_member_songs.add((participant_id, req.song_id))
-        part.participant_id = participant_id
+        part = request.part
+        part.participant_id = request.participant_id
+        request.assigned = True
+
+        assigned_part_ids.add(request.part_id)
         parts_to_update.append(part)
+        assigned_requests.append(request)
 
-        req.assigned = True
-        assigned_requests.append(req)
-
-    # 7. Persist all assignments in two bulk queries
+    # 10. Persist assignments
     if assigned_requests:
-        SongPart.objects.bulk_update(parts_to_update, ['participant'])
-        PartRequest.objects.bulk_update(assigned_requests, ['assigned'])
+        SongPart.objects.bulk_update(
+            parts_to_update,
+            ['participant'],
+        )
+
+        PartRequest.objects.bulk_update(
+            assigned_requests,
+            ['assigned'],
+        )
 
     return assigned_requests
 
@@ -452,18 +477,10 @@ def toggle_initial_show_lock(*, show):
     if not show.initial_assigment_lock:
         show.initial_assigment_lock = True
         show.final_assigment_lock = False
-        SongPart.objects.filter(song__show=show).all().update(
-            initial_assigment_lock=True,
-            final_assigment_lock=False
-        )
         show.save()
     else:
         show.initial_assigment_lock = False
         show.final_assigment_lock = False
-        SongPart.objects.filter(song__show=show).update(
-            initial_assigment_lock=False,
-            final_assigment_lock=False
-        )
         show.save()
     return show
 

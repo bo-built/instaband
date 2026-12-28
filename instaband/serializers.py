@@ -207,6 +207,7 @@ class SongPartSerializer(serializers.HyperlinkedModelSerializer):
     is_top_three = serializers.SerializerMethodField()
     request_part_api_url = serializers.SerializerMethodField()
     assign_part_api = serializers.SerializerMethodField()
+    lock_part_api = serializers.SerializerMethodField()
 
     class Meta:
         model = SongPart
@@ -217,7 +218,9 @@ class SongPartSerializer(serializers.HyperlinkedModelSerializer):
             'api_url',
             'request_part_api_url',
             'assign_part_api',
+            'lock_part_api',
             'participant',
+            'is_locked',
             'is_requested',
             'is_top_three',
             'requests',
@@ -233,15 +236,19 @@ class SongPartSerializer(serializers.HyperlinkedModelSerializer):
             self.fields.pop('requests', None)
 
     def get_is_requested(self, obj):
-        return obj.requests.filter(
-            participant=self.context['participant']
-        ).exists()
+        if self.context.get('participant'):
+            return obj.requests.filter(
+                participant=self.context['participant']
+            ).exists()
+        return None
 
     def get_is_top_three(self, obj):
-        return obj.requests.filter(
-            participant=self.context['participant'],
-            is_top_three=True
-        ).exists()
+        if self.context.get('participant'):
+            return obj.requests.filter(
+                participant=self.context['participant'],
+                is_top_three=True
+            ).exists()
+        return None
 
     def get_request_part_api_url(self, obj):
         return reverse(
@@ -250,6 +257,16 @@ class SongPartSerializer(serializers.HyperlinkedModelSerializer):
                 'slug': obj.song.show.instaband.slug,
                 'show_pk': obj.song.show.pk,
                 'song_pk': obj.song.pk,
+                'part_pk': obj.pk,
+            }
+        )
+
+    def get_lock_part_api(self, obj):
+        return reverse(
+            'lock_part_api',
+            kwargs={
+                'slug': obj.song.show.instaband.slug,
+                'show_pk': obj.song.show.pk,
                 'part_pk': obj.pk,
             }
         )
@@ -297,7 +314,12 @@ class SongSerializer(serializers.HyperlinkedModelSerializer):
 
     def get_parts(self, obj):
         parts = obj.parts.all()
-        return SongPartSerializer(parts, context=self.context, many=True, read_only=True).data
+        return SongPartSerializer(
+            parts,
+            context=self.context,
+            many=True,
+            read_only=True
+        ).data
 
     def get_api_url(self, obj):
         return reverse(

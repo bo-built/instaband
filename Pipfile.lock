@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "7d29c0e46295c8d53a9963f147068db7ae9a2a6355e2aec21190dc4623be7bd8"
+            "sha256": "93e13fd272f3df73eedb63c086a0b0f86a259a6977e71301a7660b21394c8f6c"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -41,6 +41,15 @@
             "index": "pypi",
             "markers": "python_version >= '3.10'",
             "version": "==3.18.3"
+        },
+        "networkx": {
+            "hashes": [
+                "sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+                "sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.12' and python_full_version != '3.14.1'",
+            "version": "==3.7"
         },
         "numpy": {
             "hashes": [

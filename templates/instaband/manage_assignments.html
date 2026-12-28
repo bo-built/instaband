@@ -25,14 +25,23 @@
         </div>
     </div>
 
-    <div class="row space-bottom" x-show="!dataLoading()">
-        <div class="col-12">
-            <button class="btn btn-lg btn-info btn-full" @click="generateAutoDraft()"
-                :disabled="show.initial_assigment_lock">STEP 1: Auto Generate ALL Draft</button>
-        </div>
-        <div class="col-12">
+    <div class="row space-bottom">
+        <div class=" col-12">
             <div class="alert alert-info" x-show="!show.initial_assigment_lock">
-                Running the auto-draf function will wipe out existing assignments and re-set them!</div>
+                <p><strong>STEP 1: Auto-assign ALL Roles</strong> Click the button to run the auto-assign function. This function will
+                    attempt to evenly distribute roles, prioritizing participants' top three
+                    selections. If a participant has not set top three selections or signed
+                    up for a smaller number of parts, they may not get as many roles as other
+                    participants who signed up for more roles. You can always manually assign roles
+                    by clicking on requests in the table below.
+                </p>
+                <p>Running the auto generate function again will wipe out existing assignments and re-set them!</p>
+                <div class="space-bottom"><button class="btn btn-lg btn-info btn-full" @click="generateAutoDraft()"
+                        :disabled="show.initial_assigment_lock">Auto-assign ALL Roles</button></div>
+
+                <div><button class="btn btn-lg btn-danger btn-full" @click="clearDraft()"
+                        :disabled="show.initial_assigment_lock">Clear all un-locked assignments</button></div>
+            </div>
         </div>
         <div class="col-12">
             <div class="alert alert-info" x-show="show.initial_assigment_lock">
@@ -44,16 +53,17 @@
 
     <hr />
 
-    <div class="row space-bottom" x-show="!dataLoading()">
-        <div class="col-12">
-            <button class="btn btn-lg btn-warning btn-full" @click="toggleLock('initial')"
-                :disabled="show.initial_assigment_lock">STEP 2: Publish initial draft</button>
-        </div>
+    <div class="row space-bottom">
         <div class="col-12">
             <div class="alert alert-warning" x-show="!show.initial_assigment_lock">
-                Locking the initial assignments will allow participants to view their assignments
+                <strong>STEP 2: Publish initial draft</strong> Publishing the initial
+                assignments will allow participants to view their assignments
                 and volunteer for remaining open positions. You will no longer be able to
                 run the auto-draft function, but you can still manually assign roles one at a time.
+                <div>
+                    <button class="btn btn-lg btn-warning btn-full" @click="toggleLock('initial')"
+                        :disabled="show.initial_assigment_lock">Publish initial draft</button>
+                </div>
             </div>
             <div class="alert alert-warning" x-show="show.initial_assigment_lock">
                 <p>Initial assignments have been locked. Undoing this will hide the assignments from participants.</p>
@@ -66,14 +76,19 @@
 
     <hr />
 
-    <div class=" row space-bottom" x-show="!dataLoading() && show.initial_assigment_lock">
+    <div class=" row space-bottom" x-show="show.initial_assigment_lock">
         <div class="col-12">
-            <button class="btn btn-lg btn-info btn-full" @click="generateUnfilled()">STEP 3: Auto Generate Remaining</button>
+
         </div>
         <div class="col-12">
             <div class="alert alert-info">
-                This will only attempt to assign remaining open roles that people have volunteered
-                for after the initial assignments were posted.
+                <strong>STEP 3 (optional): Auto Generate Remaining Roles</strong> This will only
+                assign remaining open roles that people have volunteered for after the initial
+                assignments were posted. You can also do this manually by clicking open requests
+                in the table below.
+                <div>
+                    <button class="btn btn-lg btn-info btn-full" @click="generateUnfilled()">Assign Open Roles</button>
+                </div>
             </div>
         </div>
     </div>
@@ -97,10 +112,9 @@
                 <template x-for="song in songs" :key="song.pk">
                     <td style="vertical-align: top;">
                         <template x-for="part in song.parts" :key="part.pk">
-                            <div :class="{'text-success': part?.participant}">
+                            <div :class="partClass(part)">
                                 <div x-text="part.name"
                                     class="selectable-part"
-                                    :class="{ 'text-body-tertiary': selected_role && selected_role.pk !== part?.pk }"
                                     @click="
                                         selected_role = (selected_role?.pk === part.pk ? null : part);
                                         selected_song = (selected_song?.pk === song.pk ? null : song);
@@ -132,11 +146,25 @@
                             :data-part="requested_part?.part?.pk || 0"
                             :data-assigned="requested_part?.part.participant?.pk === participant?.pk"
                             :data-requested="(requested_part?.part?.pk || 0) !== 0"
-                            style="vertical-align: top;"
-                            @click="requested_part?.part && assignRole(song, requested_part?.part, participant)">
-
-                            <span x-text=" requested_part?.part.name"></span>
-                            <span x-show="requested_part?.is_top_three">*</span>
+                            style="vertical-align: top;">
+                            <div @click="requested_part?.part && assignRole(song, requested_part?.part, participant)">
+                                <span x-text=" requested_part?.part.name"></span>
+                                <span x-show="requested_part?.is_top_three">*</span>
+                            </div>
+                            <div x-show="requested_part?.part && requested_part?.part.participant?.pk === participant?.pk" class="role-lock">
+                                <div x-show="requested_part?.part.is_locked">
+                                    <button class="btn btn-sm btn-danger"
+                                        @click="toggleLockedPart(requested_part?.part)">
+                                        {% include 'includes/locked-lock.html' %}
+                                    </button>
+                                </div>
+                                <div x-show="!requested_part?.part.is_locked">
+                                    <button class="btn btn-sm btn-warning"
+                                        @click="toggleLockedPart(requested_part?.part)">
+                                        {% include 'includes/unlocked-lock.html' %}
+                                    </button>
+                                </div>
+                            </div>
                         </td>
                     </template>
                 </tr>
