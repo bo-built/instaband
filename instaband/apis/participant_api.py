@@ -12,7 +12,7 @@ from instaband.serializers import (
 )
 from instaband.services.instabands import (
     create_instaband_invitation_key,
-    accept_instaband_invitation_with_valid_token,
+    accept_instaband_invitation,
 )
 
 
@@ -78,7 +78,7 @@ class MembershipInvitationApi(APIView):
         instaband = invitation.instaband
 
         try:
-            accept_instaband_invitation_with_valid_token(
+            accept_instaband_invitation(
                 user=request.user,
                 invitation=invitation
             )

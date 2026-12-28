@@ -13,13 +13,13 @@ def is_valid_uuid(value: str) -> bool:
         return False
 
 
-def validate_future_date(target_date) -> None:
+def validate_future_date(target_date: date) -> None:
     if target_date <= date.today():
         raise ValidationError("Date must be in the future.")
 
 
-def validate_show_time_after_signup_deadline(show_time, signup_deadline):
-    if show_time <= signup_deadline:
+def validate_show_time_after_signup_deadline(show_date: date, signup_deadline: date) -> None:
+    if show_date <= signup_deadline:
         raise ValidationError("Second date must be before first date.")
 
 

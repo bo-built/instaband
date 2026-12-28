@@ -1,10 +1,21 @@
 import random
-from datetime import timedelta
-from django.utils import timezone
+from datetime import date, timedelta
 from django.test import TestCase
 from django.contrib.auth.models import User
 
-from instaband import services
+from instaband.services.instabands import (
+    create_instaband,
+    create_instaband_member,
+)
+from instaband.services.shows import (
+    create_instaband_show,
+    add_song_to_show,
+)
+from instaband.services.part_requests import (
+    add_member_request_to_song,
+    get_top_three_for_participant,
+    set_request_to_top_three,
+)
 
 SONGS = [
     ('Patti Smith', 'Because the Night'),
@@ -20,24 +31,6 @@ SONGS = [
     ('Cyndi Lauper', 'I Drove all Night'),
     ('Paula Abdul', 'Rush Rush'),
     ('Laura Branigan', 'Gloria'),
-]
-
-SONG_PARTS = [
-    'Electric Guitar - lead',
-    'Electric Guitar - rhythm',
-    'Acoustic Guitar - lead',
-    'Acoustic Guitar - rhythm',
-    'Drums',
-    'Bass',
-    'Vocals - lead',
-    'Vocals - backup',
-    'Keys',
-    'Misc. percussion',
-    'Concertina',
-    'Violin / Fiddle',
-    'Other strings',
-    'Ukulele / other folk strings',
-    'Harmonica',
 ]
 
 OTHER_MEMBERS = [
@@ -79,7 +72,14 @@ class InstabandMemberTestCase(TestCase):
             last_name='Wilson',
         )
 
-        cls.instaband = services.create_instaband(
+        cls.non_member_user = User.objects.create(
+            username='WhiteWingDove',
+            email='stevie@fwm.com',
+            first_name='Stevie',
+            last_name='Nicks',
+        )
+
+        cls.instaband, cls.main_instaband_member = create_instaband(
             user=cls.main_user,
             instaband_name='Private Audition',
         )
@@ -89,12 +89,12 @@ class InstabandPreSeededTestCase(InstabandMemberTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.admin_member = services.create_instaband_member(
+        cls.admin_member = create_instaband_member(
             user=cls.main_user,
             instaband=cls.instaband,
             is_admin=True
         )
-        cls.normal_member = services.create_instaband_member(
+        cls.normal_member = create_instaband_member(
             user=cls.other_user,
             instaband=cls.instaband,
         )
@@ -105,24 +105,22 @@ class ShowPreseededTestCase(InstabandPreSeededTestCase):
     def setUpTestData(cls):
         super().setUpTestData()
 
-        now = timezone.now()
-        show_time = now + timedelta(days=30)
+        now = date.today()
+        show_date = now + timedelta(days=30)
         signup_deadline = now + timedelta(days=15)
-        cls.show = services.create_instaband_show(
+        cls.show = create_instaband_show(
             instaband=cls.instaband,
             show_name='Power Ballads 101',
-            show_time=show_time,
+            show_date=show_date,
             signup_deadline=signup_deadline,
         )
         cls.songs = []
         for song in SONGS:
-            song = services.add_song_to_show(
+            song = add_song_to_show(
                 title=song[1],
                 artist=song[0],
                 show=cls.show
             )
-            parts_to_add = random.sample(SONG_PARTS, 7)
-            services.add_parts_to_song(song=song, parts=parts_to_add)
             cls.songs.append(song)
 
 
@@ -144,7 +142,7 @@ class DraftPreseededTestCase(ShowPreseededTestCase):
         cls.instaband_users = [cls.admin_member, cls.normal_member, ]
         for user in users:
             cls.instaband_users.append(
-                services.create_instaband_member(
+                create_instaband_member(
                     user=user,
                     instaband=cls.instaband,
                 )
@@ -155,15 +153,15 @@ class DraftPreseededTestCase(ShowPreseededTestCase):
             songs = random.sample(cls.songs, 5)
             for song in songs:
                 part = random.choice(song.parts.all())
-                request = services.add_member_request_to_song(
+                request = add_member_request_to_song(
                     song=song,
                     song_part=part,
-                    member=ibu
+                    participant=ibu
                 )
-                current_top_three = services.get_top_three_for_member(
+                current_top_three = get_top_three_for_participant(
                     show=song.show,
-                    member=ibu
+                    participant=ibu
                 )
                 if i % 3 == 0 and current_top_three.count() < 3:
-                    services.set_request_to_top_three(request=request)
+                    set_request_to_top_three(request=request)
                 i += 1

@@ -7,6 +7,11 @@ from instaband.models import (
     SongPart
 )
 
+from instaband.utils import (
+    validate_show_time_after_signup_deadline,
+    validate_future_date,
+)
+
 if TYPE_CHECKING:
     from instaband.models import Instaband
     import datetime
@@ -16,11 +21,17 @@ def create_instaband_show(
         *,
         instaband: "Instaband",
         show_name: str,
-        signup_deadline: "datetime.date | None" = None,
-        show_date: "datetime.date | None" = None,
+        signup_deadline: "datetime.date",
+        show_date: "datetime.date",
         show_time: "datetime.time | None" = None,
         description: str | None = None,
 ) -> Show:
+    validate_show_time_after_signup_deadline(
+        show_date=show_date,
+        signup_deadline=signup_deadline
+    )
+    validate_future_date(target_date=show_date)
+    validate_future_date(target_date=signup_deadline)
 
     new_show = Show.objects.create(
         name=show_name,
