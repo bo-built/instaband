@@ -20,6 +20,11 @@ urlpatterns = [
         name='about',
     ),
     path(
+        'help/',
+        views.Help.as_view(),
+        name='help',
+    ),
+    path(
         '',
         views.Home.as_view(),
         name='home',

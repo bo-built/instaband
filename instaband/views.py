@@ -40,6 +40,13 @@ class InstabandProtectedView(ProtectedView):
         return super().dispatch(request, *args, **kwargs)
 
 
+class Help(View):
+    def get(self, request):
+        template = loader.get_template('help.html')
+        context = {}
+        return HttpResponse(template.render(context, request))
+
+
 class Home(View):
     def get(self, request):
         if not request.user.is_authenticated:
