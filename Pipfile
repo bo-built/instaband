@@ -10,6 +10,11 @@ tzdata = "*"
 numpy = "*"
 scipy = "*"
 networkx = "*"
+whitenoise = "*"
+dj-database-url = "*"
+django-cors-headers = "*"
+gunicorn = "*"
+psycopg = {extras = ["binary"], version = "*"}
 
 [dev-packages]
 
