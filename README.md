@@ -3,6 +3,8 @@
 
 *A collaborative platform for organizing community-driven musical performances.*
 
+*See it live: [Instaband on Heroku]([https://example.com](https://instaband-f2c5d1b79d09.herokuapp.com/))
+
 ## About
 
 Instaband is a Django application designed to facilitate the organization of collaborative live music events, bringing musicians together to perform in temporary band configurations.
