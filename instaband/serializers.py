@@ -27,7 +27,6 @@ class InstabandInvitationSerializer(serializers.HyperlinkedModelSerializer):
         fields = [
             'user_email',
             'instaband_name',
-            'expires_at',
             'api_url',
             'accept_api',
             'decline_api',

@@ -133,7 +133,6 @@ class ParticipantInvitationApi(InstabandAdminContextMixin, APIView):
             invitation = create_instaband_invitation_key(
                 invited_user_email=request.data['user_email'],
                 instaband=self.instaband,
-                expires_never=True,
             )
 
             serializer = InstabandInvitationSerializer(
