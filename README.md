@@ -1,102 +1,83 @@
-# Django Starter Pack
 
-A lightweight Django starter template built for quick spin-up of apps that require a basic user management to get started. 
+# Instaband
 
-It combines a traditional Django architecture with reactive frontend enhancements using Alpine.js, styled with Bootstrap.
+*A collaborative platform for organizing community-driven musical performances.*
+
+## About
+
+Instaband is a Django application designed to facilitate the organization of collaborative live music events, bringing musicians together to perform in temporary band configurations.
+
+Organizing these events involves coordinating musicians, managing setlists, collecting performance preferences, and distributing roles among participants. Instaband centralizes these workflows, reducing the administrative burden on organizers while encouraging equitable participation among musicians.
+
+## Key Features
+
+### Instaband Management
+
+- Create and manage independent Instaband communities.
+- Invite users to join an Instaband.
+- Accept invitations and participate in multiple Instabands.
+- Manage member and administrator permissions.
+
+### Show Management
+
+Administrators can:
+
+- Create, schedule, and publish Instaband shows.
+- Establish signup deadlines for show participation.
+- Build setlists and define individual performance parts for each song.
+
+### Member Participation
+
+Members can:
+
+- Browse upcoming shows and available song parts.
+- Request one or more parts across a show's setlist.
+- Identify their top three preferred parts to inform the assignment process.
+- View finalized assignments.
+- Volunteer for remaining unassigned parts.
+
+### Automated Role Assignment
+
+Instaband provides a preference-aware assignment system designed to promote equitable participation while accommodating individual musical interests.
+
+Administrators can:
+
+- Automatically generate suggested part assignments based on member requests.
+- Distribute performance opportunities as evenly as possible among participating musicians.
+- Prioritize members' top three preferred parts during assignment generation.
+- Manually review and fine-tune suggested assignments.
+
+The automated assignment process serves as a decision-support tool rather than a replacement for human judgment, allowing organizers to account for musical and interpersonal considerations that cannot be captured through assignment logic alone.
 
 ## Tech Stack
 
-* **Backend:** Python / Django & Django REST Framework (for form/API validation)
-* **Frontend Interactivity:** Alpine.js (async form submissions, dynamic UI state)
-* **Styling & UI:** Standard Bootstrap CSS & jQuery JS
-* **Authentication:** Django Session Auth with CSRF protection
+### Backend
 
----
+- Python
+- Django
+- Django REST Framework
 
-## Included Apps
+### Frontend
 
-### `usermanager`
-Handles core user functions and account management out of the box:
-* **Registration:** Custom DRF serializer validation (password confirmation matching, case-insensitive email/username uniqueness).
-* **Authentication:** Session-based login and POST-protected logout views.
-* **Profile Management:** Self-service user profile updates (first name, last name, email, username) with uniqueness and password checks. AppUser model handles case insensitive lookups on usernames and emails.
-* **Frontend Integration:** Pre-wired Alpine.js form handlers that parse and display field-level DRF validation errors.
+- Django Templates
+- Alpine.js
+- Bootstrap
+- Bootswatch
 
----
+## Project Goals
 
-## Configuration
+- Reduce the administrative overhead of organizing collaborative musical performances.
+- Encourage equitable distribution of performance opportunities.
+- Provide a transparent and accessible participation process.
+- Balance automated decision-making with human oversight.
+- Support community building and creative collaboration through music.
 
-User validation rules are centralized in `settings.py` via `APP_USER_SETTINGS`:
+## Architecture & Engineering Principles
 
-```python
-APP_USER_SETTINGS = {
-    # set to true to allow users to sign up with and use a username
-    # if false, email address will serve as their primary identifier
-    'use_username': True,
-    # if false, password strength validation will be bypassed
-    'strict_password_enforcement': True,
-    # password min length
-    'password_min_length': 8,
-}
-```
+Instaband is designed with an emphasis on simplicity, maintainability, and clear separation of concerns.
 
----
-
-## Quick Start
-
-### Clone the Repository
-
-You can clone directly from GitHub with the "use this template" feature, or you can use the commandline:
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com my-new-project
-   cd my-new-project
-   ```
-
-2. **Point to your new repository**
-   Create an empty repository on GitHub, then update the `origin` remote URL and push your code:
-   ```bash
-   git remote set-url origin <your-new-repo-url>
-   git push -u origin main
-   ```
-   *(Optional: If you want to erase the starter pack's commit history first, run `rm -rf .git && git init && git add . && git commit -m "Initial commit"` before adding your new remote with `git remote add origin <your-new-repo-url>`.)*
-### Install
-
-1. **Create and activate a virtual environment**
-   Use the environment manager of your choosing. The repo is set up to use pipenv.
-
-2. **Run migrations and start the server**
-   ```bash
-   python manage.py migrate
-   python manage.py runserver
-   ```
-
----
-
-## Project Structure
-
-```text
-├── config/               # Project settings, root URLs, and WSGI/ASGI config
-├── usermanager/          # User registration, auth, and profile management
-│   ├── api.py            # API endpoints for user management flows
-│   ├── api_urls.py       # URL definitions for API endpoints
-│   |── forms.py          # Form configurations
-│   ├── serializers.py    # DRF validation logic for registration & updates
-│   ├── services.py       # Database helpers (user lookup, uniqueness checks)
-│   ├── tests/            # Directory containing test .py files
-│   ├── views.py          # Auth and profile endpoints
-|   ├── urls.py          # URL definitions for user facing (views.py) endpoints
-├── static/               # Custom CSS, JS, and vendor assets
-├── templates/            # Base templates and app specific template dirs
-└── manage.py
-```
-
----
-
-## Adding a New App
-
-1. Run `python manage.py startapp <app_name>`
-2. Register `<app_name>` in `INSTALLED_APPS` inside `settings.py`
-3. Include the app's URLs in `config/urls.py`
-4. Extend `base.html` in your new templates to inherit Bootstrap, jQuery, Alpine.js, and CSRF headers automatically.
+- **Simple data models:** Maintain a straightforward relational data model with minimal inter-model dependencies and unnecessary abstraction.
+- **Service-oriented business logic:** Encapsulate business rules and application workflows within discrete service functions, keeping logic decoupled from views and presentation layers.
+- **Dedicated API layer:** Organize API endpoints separately from core business logic, providing clearly defined interfaces between the frontend and backend.
+- **Consistent type hinting:** Use Python type annotations throughout service functions to establish explicit function contracts, improve readability, and support static analysis.
+- **Maintainability over complexity:** Favor explicit, readable implementations over premature abstraction or unnecessary architectural complexity.
