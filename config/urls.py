@@ -8,11 +8,17 @@ from instaband.apis import (
 )
 
 from instaband import views
+from usermanager.views import About
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('usermanager.urls')),
     path('', include('usermanager.api_urls')),
+    path(
+        'about/',
+        About.as_view(),
+        name='about',
+    ),
     path(
         '',
         views.Home.as_view(),

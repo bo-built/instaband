@@ -40,7 +40,7 @@ class InstabandProtectedView(ProtectedView):
 class Home(View):
     def get(self, request):
         if not request.user.is_authenticated:
-            template = loader.get_template('home_unauthenticated.html')
+            template = loader.get_template('about.html')
             context = {
                 'login_form': LoginForm(),
             }

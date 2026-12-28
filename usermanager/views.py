@@ -19,9 +19,9 @@ class ProtectedView(LoginRequiredMixin, TemplateView):
     login_url = '/login/'
 
 
-class Home(View):
+class About(View):
     def get(self, request):
-        template = loader.get_template('home.html')
+        template = loader.get_template('about.html')
         context = {
             'login_form': forms.LoginForm(),
         }
@@ -32,7 +32,7 @@ class Logout(View):
     def get(self, request):
         if request.user.is_authenticated:
             logout(request)
-        return redirect('user:home')
+        return redirect('home')
 
 
 class Login(View):
