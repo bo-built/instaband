@@ -7,7 +7,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from instaband.models import InstabandMember
 from instaband.serializers import InstabandSerializer
-from instaband import services
+from instaband.services.instabands import create_instaband
 
 
 class InstabandApi(APIView):
@@ -45,7 +45,7 @@ class InstabandApi(APIView):
         serializer = InstabandSerializer(data=request.data, partial=True)
 
         if serializer.is_valid():
-            instaband, membership = services.create_instaband(
+            instaband, membership = create_instaband(
                 instaband_name=request.data['name'],
                 user=request.user,
             )

@@ -296,7 +296,6 @@ class SongPartSerializer(serializers.HyperlinkedModelSerializer):
 class SongSerializer(serializers.HyperlinkedModelSerializer):
     parts = serializers.SerializerMethodField()
     api_url = serializers.SerializerMethodField()
-    api_url = serializers.SerializerMethodField()
     parts_api_url = serializers.SerializerMethodField()
 
     class Meta:

@@ -11,10 +11,9 @@ from instaband.serializers import (
     SongRequestSerializer,
     SongPartSerializer
 )
-from instaband.services import (
-    create_instaband_show,
-    assign_requests_optimal,
-    clear_unlocked_assignments,
+from instaband.services.shows import create_instaband_show
+from instaband.services.assignments import assign_requests_optimal, clear_unlocked_assignments
+from instaband.services.shows import (
     toggle_initial_show_lock,
     toggle_final_show_lock,
 )

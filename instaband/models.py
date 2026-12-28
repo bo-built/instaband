@@ -2,7 +2,6 @@ import secrets
 from datetime import date
 from django.db import models
 from django.contrib.auth.models import User
-from django.urls import reverse
 from django.utils.text import slugify
 
 
@@ -27,8 +26,6 @@ class InstabandInvitationKey(models.Model):
         related_name='invitations'
     )
     user_email = models.EmailField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    expires_at = models.DateField(null=True)
 
     class Meta:
         unique_together = ('instaband', 'user_email')
@@ -140,18 +137,6 @@ class SongPart(models.Model):
     def __str__(self):
         return (
             f"SongPart {self.pk}: {self.name} for {self.song.title} "
-        )
-
-    @property
-    def api_url(self):
-        return reverse(
-            'song_part_detail_api',
-            kwargs={
-                'slug': self.song.show.instaband.slug,
-                'show_pk': self.song.show.pk,
-                'song_pk': self.song.pk,
-                'part_pk': self.pk
-            }
         )
 
     @classmethod

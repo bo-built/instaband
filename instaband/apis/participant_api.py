@@ -10,7 +10,7 @@ from instaband.serializers import (
     InstabandInvitationSerializer,
     InstabandSerializer,
 )
-from instaband.services import (
+from instaband.services.instabands import (
     create_instaband_invitation_key,
     accept_instaband_invitation_with_valid_token,
 )

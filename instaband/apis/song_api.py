@@ -10,9 +10,11 @@ from instaband.serializers import (
     SongRequestSerializer,
 )
 
-from instaband.services import (
+from instaband.services.shows import (
     add_song_to_show,
     add_part_to_song,
+)
+from instaband.services.part_requests import (
     add_member_request_to_song,
     remove_item_from_top_three,
     set_request_to_top_three,
