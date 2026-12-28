@@ -3,7 +3,7 @@
 
 *A collaborative platform for organizing community-driven musical performances.*
 
-*See it live: [Instaband on Heroku]([https://example.com](https://instaband-f2c5d1b79d09.herokuapp.com/))
+[See it Live](https://instaband-f2c5d1b79d09.herokuapp.com/)
 
 ## About
 
