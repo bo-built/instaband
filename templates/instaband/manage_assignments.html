@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title_tag %}Home{% endblock %}
+{% block title_tag %}Assignments: {{show.name}} | {{instaband.name}}{% endblock %}
 {% block extra_header %}
 <script src="{% static 'js/utils.js' %}"></script>
 <script src="{% static 'js/instaband/assignments.js' %}"></script>
@@ -171,16 +171,6 @@
             </tbody>
         </template>
     </table>
-    <hr />
-
-    <div class="row space-bottom" x-show="!dataLoading() && !show.initial_assigment_lock">
-        <div class="col-12">
-            <button class="btn btn-lg btn-danger btn-full" @click="clearDraft()">CLEAR Draft</button>
-        </div>
-        <div class="col-12">
-            <div class="alert alert-danger">This will wipe out ALL assigments!!</div>
-        </div>
-    </div>
 
     {% csrf_token %}
 </div>

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title_tag %}Home{% endblock %}
+{% block title_tag %}{{show.name}} | {{instaband.name}}{% endblock %}
 {% block extra_header %}
 <script src="{% static 'js/utils.js' %}"></script>
 <script src="{% static 'js/instaband/show_detail.js' %}"></script>
