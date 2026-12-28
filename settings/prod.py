@@ -75,3 +75,6 @@ LOGGING = {
         },
     },
 }
+
+APP_USER_SETTINGS['strict_password_enforcement'] = True
+APP_USER_SETTINGS['use_username'] = False
