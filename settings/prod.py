@@ -9,7 +9,7 @@ from settings import *
 
 DEBUG = False
 
-SECRET_KEY = os.environ['PRODUCTION_KEY']
+SECRET_KEY = os.environ['SECRET_KEY']
 
 ALLOWED_HOSTS = [
     '.herokuapp.com',
