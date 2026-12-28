@@ -2,7 +2,7 @@
 import os
 from settings import *
 
-
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', ]
 DEBUG = True
 APP_USER_SETTINGS['strict_password_enforcement'] = False
 APP_USER_SETTINGS['use_username'] = False

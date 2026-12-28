@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title_tag %}500{% endblock %}
+{% block extra_header %}
+<script src="{% static 'js/utils.js' %}"></script>
+{% endblock %}
+{% block page_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body h1">500: Internal Server Error</div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

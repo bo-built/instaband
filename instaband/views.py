@@ -11,8 +11,10 @@ from instaband import forms, models
 
 
 class InstabandProtectedView(ProtectedView):
-    def setup(self, request, *args, **kwargs):
-        super().setup(request, *args, **kwargs)
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+
         if kwargs.get('slug'):
             self.instaband = get_object_or_404(
                 models.Instaband,
@@ -35,6 +37,7 @@ class InstabandProtectedView(ProtectedView):
                         self.show.songs,
                         pk=kwargs['song_pk']
                     )
+        return super().dispatch(request, *args, **kwargs)
 
 
 class Home(View):
