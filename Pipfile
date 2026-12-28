@@ -14,4 +14,4 @@ networkx = "*"
 [dev-packages]
 
 [requires]
-python_version = "3.15"
+python_version = "3.14"
