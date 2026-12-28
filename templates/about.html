@@ -5,14 +5,10 @@
 <script src="{% static 'js/utils.js' %}"></script>
 {% endblock %}
 {% block page_content %}
-<div class="row">
+<div class="row space-bottom">
     <div class="col-12">
-        {% if user.is_authenticated %}
-        <h1 class="display-4">Welcome, {{ user.first_name }}!</h1>
-        <h2>Make music. Build community.</h2>
-        {% else %}
         <h1 class="display-4">Welcome to Instaband!</h1>
-        {% endif %}
+        <h2><em>Make music. Build community.</em></h2>
     </div>
 </div>
 
