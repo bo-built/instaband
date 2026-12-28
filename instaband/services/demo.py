@@ -8,12 +8,17 @@ from typing import TYPE_CHECKING
 
 from instaband.models import Show
 
+from usermanager.services import quick_upsert_user
+
 from instaband.services.instabands import (
     create_instaband,
     add_user_to_instaband,
-    create_instaband_show,
+)
+from instaband.services.shows import (
     add_song_to_show,
     add_part_to_song,
+)
+from instaband.services.part_requests import (
     add_member_request_to_song,
     get_top_three_for_participant,
     set_request_to_top_three,
@@ -24,7 +29,11 @@ if TYPE_CHECKING:
 
 
 @transaction.atomic
-def preload_demo_users_into_instaband(*, instaband: "Instaband") -> list[InstabandMember]:
+def preload_demo_users_into_instaband(
+    *,
+    instaband: "Instaband",
+    password: str
+) -> list[InstabandMember]:
     instaband_members = []
     with open(
         "data/Demo Account Data - Users.csv",
@@ -35,13 +44,12 @@ def preload_demo_users_into_instaband(*, instaband: "Instaband") -> list[Instaba
         reader = csv.DictReader(file)
         lines = list(reader)
         for line in lines:
-            user, created = User.objects.get_or_create(
-                username=line['email']
+            user = quick_upsert_user(
+                email=line['email'],
+                first_name=line['first_name'],
+                last_name=line['last_name'],
+                password=password
             )
-            user.email = line['email']
-            user.first_name = line['first_name']
-            user.last_name = line['last_name']
-            user.save()
 
             instaband_member = add_user_to_instaband(
                 user=user,
@@ -88,14 +96,15 @@ def preload_shows_into_instaband(*, instaband: "Instaband") -> list[Show]:
 
                     show.songs.all().delete()
                 else:
-                    show = create_instaband_show(
+                    show = Show(
                         instaband=instaband,
-                        show_name=current_show,
+                        name=current_show,
                         signup_deadline=signup_deadline,
                         show_date=show_date,
                         show_time=show_time,
                         description=line['Description'],
                     )
+                    show.save()
                 current_signup_diff += 20
                 current_show_diff += 20
 
@@ -154,12 +163,16 @@ def generate_demo_song_selections(*, show: Show) -> None:
 def preload_demo_data(
     *,
     user: User,
+    test_user_password: str,
     instaband: "Instaband" = None
 ) -> tuple[list[InstabandMember], list[Show]]:
     if not instaband:
         instaband, membership = create_instaband(user=user, instaband_name='Demo Band')
 
-    instaband_members = preload_demo_users_into_instaband(instaband=instaband)
+    instaband_members = preload_demo_users_into_instaband(
+        instaband=instaband,
+        password=test_user_password
+    )
     shows = preload_shows_into_instaband(instaband=instaband)
     for show in shows:
         show.published = True

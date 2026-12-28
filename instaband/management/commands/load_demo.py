@@ -1,8 +1,11 @@
 import getpass
+import secrets
+import string
 from django.utils.termcolors import make_style
 from django.core.management.base import BaseCommand
 
-from instaband.services import preload_demo_data, create_instaband
+from instaband.services.demo import preload_demo_data
+from instaband.services.instabands import create_instaband
 from usermanager.services import (
     find_user_by_email,
     quick_create_superuser,
@@ -10,6 +13,18 @@ from usermanager.services import (
 )
 
 INFO_STYLE = blue_style = make_style(fg="blue", opts=("bold",))
+
+
+def generate_password(length=20):
+    characters = (
+        string.ascii_letters +
+        string.digits +
+        string.punctuation
+    )
+
+    return ''.join(
+        secrets.choice(characters) for _ in range(length)
+    )
 
 
 class Command(BaseCommand):
@@ -79,6 +94,14 @@ class Command(BaseCommand):
             instaband = instaband_membership.instaband
             self.stdout.write(INFO_STYLE("Located Instaband."))
 
+        test_user_password = generate_password()
+
         self.stdout.write(INFO_STYLE("Creating Users and Shows."))
-        preload_demo_data(user=user, instaband=instaband)
+        preload_demo_data(user=user, instaband=instaband, test_user_password=test_user_password)
         self.stdout.write(self.style.SUCCESS("Done."))
+        self.stdout.write(
+            INFO_STYLE(
+                f"You can log in to any test user using email and password {test_user_password}"
+            )
+        )
+

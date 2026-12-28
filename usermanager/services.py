@@ -120,10 +120,12 @@ def quick_create_superuser(*, email, password) -> User:
 
 
 @transaction.atomic
-def quick_create_user(*, email, password) -> User:
+def quick_create_user(*, email, password, first_name=None, last_name=None) -> User:
     user = User.objects.create_user(
         email=email.strip(),
         username=email.strip(),
+        first_name=first_name,
+        last_name=last_name,
         password=password,
     )
 
@@ -132,5 +134,24 @@ def quick_create_user(*, email, password) -> User:
         indexed_email=user.email.lower(),
         indexed_username=user.email.lower(),
     )
+
+    return user
+
+
+@transaction.atomic
+def quick_upsert_user(*, email, password, first_name=None, last_name=None) -> User:
+    normalized_email = email.strip().lower()
+    user, created = User.objects.get_or_create(email=normalized_email)
+    user.username = normalized_email
+    user.first_name = first_name
+    user.last_name = last_name
+    user.set_password(password)
+    user.save()
+
+    appuser, created = AppUser.objects.get_or_create(user=user)
+
+    appuser.indexed_email = normalized_email
+    appuser.indexed_username = normalized_email
+    appuser.save()
 
     return user
