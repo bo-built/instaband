@@ -118,6 +118,7 @@ class InstabandAdmin(InstabandProtectedView):
             'instaband': self.instaband,
             'instaband_member': self.instaband_member,
             'invitation_form': forms.MemberInvitationForm(),
+            'edit_instaband_form': forms.InstabandForm(x_model='instaband'),
             'breadcrumbs': breadcrumbs,
         }
         return HttpResponse(template.render(context, request))

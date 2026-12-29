@@ -14,6 +14,41 @@ document.addEventListener('alpine:init', () => {
         current_participant_pk: null,
         removeParticipantTarget: null,
         removeParticipantModal: null,
+        edit_instaband: false,
+        draft_name: null,
+
+        toggleEditInstaband() {
+            this.draft_name = clone(this.instaband.name);
+            this.edit_instaband = true;
+        },
+
+        undoEditInstaband() {
+            this.instaband.name = clone(this.draft_name);
+            this.edit_instaband = false;
+        },
+
+        async saveInstaband() {
+            const csrftoken = getCookie('csrftoken');
+            const payload = {
+                name: this.instaband.name,
+            }
+            const response = await fetch(this.instaband.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                return;
+            } else {
+                Object.assign(this.instaband, data);
+                this.edit_instaband = false;
+            }
+        },
 
         async toggleAdminStatus(participant) {
             const csrftoken = getCookie('csrftoken');

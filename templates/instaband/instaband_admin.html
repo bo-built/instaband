@@ -12,11 +12,32 @@
     '{% url 'instaband_invitations_api' slug=instaband.slug %}',
     {{instaband_member.pk}},
 )">
-    <div class="row">
-        <div class="col-12">
-            <h1>Members</h1>
+    <div class="row" x-show="!edit_instaband">
+        <div class="col-9">
+            <h1 x-text="instaband.name"></h1>
+        </div>
+        <div class="col-3 text-end">
+            <button class="btn btn-info" @click="toggleEditInstaband()">
+                {% include 'includes/edit-icon.html' %}
+            </button>
         </div>
     </div>
+    <div class="row" x-show="edit_instaband">
+        <div class="col-9">
+            {{edit_instaband_form.name}}
+        </div>
+        <div class="col-1 text-end">
+            <button class="btn btn-warning" @click="undoEditInstaband()">
+                {% include 'includes/undo-icon.html' %}
+            </button>
+        </div>
+        <div class="col-2 text-end">
+            <button class="btn btn-success" @click="saveInstaband()">
+                {% include 'includes/save-icon.html' %}
+            </button>
+        </div>
+    </div>
+    <hr />
     <div class="row space-bottom">
         <div class="col-12 col-md-8">
             <h2>Active Members</h2>
@@ -58,7 +79,9 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Invitations</th>
+                        <th>
+                            <h3>Invitations</h3>
+                        </th>
                         <td></td>
                     </tr>
                 </thead>
