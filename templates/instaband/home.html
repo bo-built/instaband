@@ -69,7 +69,7 @@
                 <div class="card-body">
                     <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
                     <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
-                    <form @submit.prevent="createShuffleBand()">
+                    <form @submit.prevent="createInstaband()">
                         {{new_instaband_form.as_p}}
                         <button type="submit" class="btn btn-info btn-full">Submit</button>
                     </form>
