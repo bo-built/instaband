@@ -218,7 +218,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             } else {
                 song.parts.push(data);
-                this.new_part = {};
+                this.song.new_part = {};
             }
         },
 
