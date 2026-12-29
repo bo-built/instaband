@@ -52,7 +52,7 @@
                                 <h2 x-text="song.title">
                                 </h2>
                                 <h3 x-text="song.artist"></h3>
-                                <div>
+                                <div x-show="song.reference_link">
                                     <a :href="song.reference_link" target="_blank">Open link</a>
                                 </div>
                             </div>
@@ -91,7 +91,7 @@
                                     </span>
                                     <span x-text="part.name"></span>
                                     <span
-                                        x-show="show.published && !show.initial_assigment_lock"
+                                        x-show="show.published && !show.initial_assigment_lock && part.requests"
                                         x-text="`(${part.requests?.length})`"></span>
                                     <span
                                         x-show="show.published && show.initial_assigment_lock && part.participant"
