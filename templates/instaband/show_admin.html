@@ -47,15 +47,40 @@
             <div class="col-12 col-md-4 space-bottom">
                 <div class="card">
                     <div class="card-header">
-                        <h2 x-text="song.title">
-                        </h2>
-                        <h3 x-text="song.artist"></h3>
+                        <div class="row" x-show="!song.is_editing">
+                            <div class="col-10">
+                                <h2 x-text="song.title">
+                                </h2>
+                                <h3 x-text="song.artist"></h3>
+                                <div>
+                                    <a :href="song.reference_link" target="_blank">Open link</a>
+                                </div>
+                            </div>
+                            <div class="col-2">
+                                <button class="btn btn-info btn-sm" @click="toggleEditSong(song)">
+                                    {% include 'includes/edit-icon.html' %}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row" x-show="song.is_editing">
+                            <div class="col-10">
+                                {{edit_song_form}}
+                            </div>
+                            <div class="col-2">
+                                <button class="btn btn-success btn-sm" @click="updateSong(song)">
+                                    {% include 'includes/save-icon.html' %}
+                                </button>
+                                <button class="btn btn-warning btn-sm" @click="undoEditSong(song)">
+                                    {% include 'includes/undo-icon.html' %}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-body">
                         <h4>Parts</h4>
                         <template x-for="part in song.parts" :key="part.pk">
                             <div>
-                                <button class="btn btn-sm btn-danger"
+                                <button x-show="!show.published" class="btn btn-sm btn-danger"
                                     @click="deletePart(song, part)">X</button>
                                 <span x-text="part.name"></span>
                                 (<span x-text="part.requests.length"></span>)
@@ -69,7 +94,7 @@
                             </form>
                         </div>
                     </div>
-                    <div class="card-footer text-end">
+                    <div class="card-footer text-end" x-show="!show.published">
                         <button class="btn btn-danger" @click="openDeleteSongModal(song)">X</button>
                     </div>
                 </div>

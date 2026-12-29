@@ -196,6 +196,8 @@ class ShowAdminView(InstabandProtectedView):
             'instaband': self.instaband,
             'instaband_member': self.instaband_member,
             'show': self.show,
+            'edit_song_form': forms.SongForm(x_model="song"),
+            'edit_part_form': forms.SongPartForm(x_model="part"),
             'new_song_form': forms.SongForm(x_model="new_song"),
             'new_part_form': forms.SongPartForm(x_model="song.new_part"),
             'breadcrumbs': breadcrumbs,

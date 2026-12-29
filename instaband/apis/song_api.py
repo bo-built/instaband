@@ -59,7 +59,7 @@ class SongApi(InstabandAdminContextMixin, APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-    def patch(self, request, slug, song_pk):
+    def patch(self, request, slug, show_pk, song_pk):
         serializer = SongSerializer(
             self.song,
             data=request.data,

@@ -1,9 +1,5 @@
 <div class="card">
-    <div class="card-header">
-        <h2 x-text="song.title">
-        </h2>
-        <h3 x-text="song.artist"></h3>
-    </div>
+    {% include 'instaband/includes/assignable_song_header.html' %}
     <div class="card-body">
         <h4>Parts</h4>
         <template x-for="part in song.parts" :key="part.pk">

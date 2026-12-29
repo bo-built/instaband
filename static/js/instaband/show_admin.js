@@ -14,6 +14,44 @@ document.addEventListener('alpine:init', () => {
         deleteSongModal: null,
         deleteSongTarget: {},
 
+        toggleEditSong(song) {
+            song.draft = clone(song);
+            song.is_editing = true;
+        },
+
+        undoEditSong(song) {
+            song.title = song.draft.title;
+            song.artist = song.draft.artist;
+            song.reference_link = song.draft.reference_link;
+            song.draft = {};
+            song.is_editing = false;
+        },
+
+        async updateSong(song) {
+            const csrftoken = getCookie('csrftoken');
+            const payload = {
+                title: song.title,
+                artist: song.artist,
+                reference_link: song.reference_link,
+            }
+            const response = await fetch(song.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                return;
+            } else {
+                Object.assign(song, data);
+                song.is_editing = false;
+            }
+        },
+
         async toggleShowPublishStatus() {
             const csrftoken = getCookie('csrftoken');
             await fetch(this.show.api_url, {
