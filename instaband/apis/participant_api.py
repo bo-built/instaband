@@ -29,6 +29,18 @@ class ParticipantApi(InstabandAdminContextMixin, APIView):
             serializer = ParticipantSerializer(self.instaband.members.all(), many=True)
         return Response(serializer.data)
 
+    def patch(self, request, slug, participant_pk):
+        participant = get_object_or_404(
+            self.instaband.members,
+            pk=participant_pk
+        )
+        if 'is_admin' in request.data and participant_pk is not self.instaband_member.pk:
+            participant.is_admin = request.data['is_admin']
+            participant.save()
+
+        serializer = ParticipantSerializer(participant)
+        return Response(serializer.data)
+
     def delete(self, request, slug, participant_pk):
         if participant_pk is not self.instaband_member.pk:
             self.instaband.members.filter(pk=participant_pk).delete()

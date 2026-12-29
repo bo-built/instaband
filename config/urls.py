@@ -87,7 +87,7 @@ urlpatterns = [
     path(
         'api/instaband/<str:slug>/participants/<int:participant_pk>/',
         participant_api.ParticipantApi.as_view(
-            http_method_names=['delete', 'get', 'options']),
+            http_method_names=['delete', 'get', 'patch', 'options']),
         name='instaband_participant_api'
     ),
     path(

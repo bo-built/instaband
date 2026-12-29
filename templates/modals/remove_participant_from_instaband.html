@@ -1,0 +1,28 @@
+<div class="modal fade" x-ref="removeParticipantModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Remove Participant from Instaband</h5>
+                <button type="button" class="btn-close" aria-label="Close" @click="cancelRemoveParticipant()">
+                    <span aria-hidden="true"></span>
+                </button>
+            </div>
+            <form>
+                <div class="modal-body">
+                    <div>
+                        <strong>Are you sure you want to remove <span x-text="`${removeParticipantTarget?.first_name} ${removeParticipantTarget?.last_name}`"></span> this Instaband??</strong>
+                    </div>
+                    <div>You can invite them again later if you change your mind, but all of their historical data and current requests will be deleted.</div>
+                </div>
+                <div class="modal-footer">
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <button type="button" class="btn btn-danger btn-sm"
+                                @click="removeParticipantFromInstaband(removeParticipantTarget)">Continue</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

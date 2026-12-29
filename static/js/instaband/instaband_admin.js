@@ -11,6 +11,65 @@ document.addEventListener('alpine:init', () => {
         invitation_email: null,
         invitation_error: null,
         deleteInstabandModal: null,
+        current_participant_pk: null,
+        removeParticipantTarget: null,
+        removeParticipantModal: null,
+
+        async toggleAdminStatus(participant) {
+            const csrftoken = getCookie('csrftoken');
+            const payload = {
+                is_admin: participant.is_admin,
+            }
+            const response = await fetch(participant.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                return;
+            } else {
+                Object.assign(participant, data);
+            }
+        },
+
+        confirmRemoveParticipant(participant) {
+            this.removeParticipantTarget = participant;
+            this.removeParticipantModal.show();
+        },
+
+        cancelRemoveParticipant() {
+            this.removeParticipantTarget = null;
+            this.removeParticipantModal.hide();
+
+        },
+
+        async removeParticipantFromInstaband(participant) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(participant.api_url, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({})
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                return;
+            } else {
+                this.participants = this.participants.filter(
+                    (p) => p.pk !== participant.pk
+                );
+                this.removeParticipantTarget = null;
+                this.removeParticipantModal.hide();
+            }
+        },
 
         async createInvitation() {
             this.invitation_error = null;
@@ -121,10 +180,16 @@ document.addEventListener('alpine:init', () => {
             this.invitations = data;
         },
 
-        async initPage(instaband_api_url, participants_api_url, invitations_api_url) {
+        async initPage(
+            instaband_api_url,
+            participants_api_url,
+            invitations_api_url,
+            current_participant_pk,
+        ) {
             this.instaband_api_url = instaband_api_url;
             this.participants_api_url = participants_api_url;
             this.invitations_api_url = invitations_api_url;
+            this.current_participant_pk = current_participant_pk;
 
             this.fetchInstaband();
             this.fetchParticipants();
@@ -132,6 +197,13 @@ document.addEventListener('alpine:init', () => {
 
             this.deleteInstabandModal = new bootstrap.Modal(this.$refs.deleteInstabandModal);
             this.$refs.deleteInstabandModal.addEventListener('hide.bs.modal', () => {
+                if (document.activeElement instanceof HTMLElement) {
+                    document.activeElement.blur();
+                }
+            });
+
+            this.removeParticipantModal = new bootstrap.Modal(this.$refs.removeParticipantModal);
+            this.$refs.removeParticipantModal.addEventListener('hide.bs.modal', () => {
                 if (document.activeElement instanceof HTMLElement) {
                     document.activeElement.blur();
                 }

@@ -46,6 +46,9 @@ class InstabandMember(models.Model):
             f"{self.user.last_name}: instaband {self.instaband.pk}"
         )
 
+    class Meta:
+        ordering = ('-is_admin', 'user__last_name', 'user__first_name')
+
 
 class Show(models.Model):
     name = models.CharField(max_length=120)

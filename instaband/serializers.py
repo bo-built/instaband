@@ -72,6 +72,7 @@ class ParticipantSerializer(serializers.HyperlinkedModelSerializer):
     email = serializers.EmailField(source='user.email', read_only=True)
     first_name = serializers.CharField(source='user.first_name', read_only=True)
     last_name = serializers.CharField(source='user.last_name', read_only=True)
+    api_url = serializers.SerializerMethodField()
 
     class Meta:
         model = InstabandMember
@@ -81,7 +82,17 @@ class ParticipantSerializer(serializers.HyperlinkedModelSerializer):
             'first_name',
             'last_name',
             'is_admin',
+            'api_url',
         ]
+
+    def get_api_url(self, obj):
+        return reverse(
+            'instaband_participant_api',
+            kwargs={
+                'slug': obj.instaband.slug,
+                'participant_pk': obj.pk,
+            }
+        )
 
 
 class InstabandSerializer(serializers.HyperlinkedModelSerializer):

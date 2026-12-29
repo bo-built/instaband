@@ -10,6 +10,7 @@
     '{% url 'instaband_detail_api' slug=instaband.slug %}',
     '{% url 'instaband_participants_api' slug=instaband.slug %}',
     '{% url 'instaband_invitations_api' slug=instaband.slug %}',
+    {{instaband_member.pk}},
 )">
     <div class="row">
         <div class="col-12">
@@ -22,6 +23,7 @@
             <table class="table">
                 <thead>
                     <tr>
+                        <td></td>
                         <th>Email</th>
                         <th>First Name</th>
                         <th>Last Name</th>
@@ -31,10 +33,22 @@
                 <template x-for="participant in participants" :key="participant.pk">
                     <tbody>
                         <tr>
+                            <td><button class="btn btn-danger" @click="confirmRemoveParticipant(participant)">X</button></td>
                             <td x-text="participant.email"></td>
                             <td x-text="participant.first_name"></td>
                             <td x-text="participant.last_name"></td>
-                            <td x-text="participant.is_admin"></td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input"
+                                        type="checkbox"
+                                        role="switch"
+                                        id="`is_admin_${participant.pk}`"
+                                        :checked="participant.is_admin"
+                                        :disabled="participant.pk == current_participant_pk"
+                                        x-model="participant.is_admin"
+                                        @change="toggleAdminStatus(participant)">
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </template>
@@ -81,6 +95,7 @@
 
 
     {% include 'modals/delete_instaband.html' %}
+    {% include 'modals/remove_participant_from_instaband.html' %}
 </div>
 
 
