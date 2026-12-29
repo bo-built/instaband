@@ -31,7 +31,7 @@
 
     <div class="row">
         <div class="col">
-            <h1>Your Instabands</h1>
+            <h1>Your ShuffleBands</h1>
         </div>
     </div>
     <div class="row space-bottom">
@@ -45,7 +45,7 @@
                             </div>
                             <div class="col-3 text-end">
                                 <a class="btn btn-info" :href="instaband.homepage_url"
-                                    :aria-label="`Go to '${instaband.name}' Instaband home page`">{% include 'includes/right-arrow-icon.html' %}</a>
+                                    :aria-label="`Go to '${instaband.name}' ShuffleBand home page`">{% include 'includes/right-arrow-icon.html' %}</a>
                             </div>
                         </div>
                     </div>
@@ -65,11 +65,11 @@
     <div class="row">
         <div class="col">
             <div class="card text-white bg-dark">
-                <div class="card-header h2">Start a New Instaband</div>
+                <div class="card-header h2">Start a New ShuffleBand</div>
                 <div class="card-body">
                     <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
                     <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
-                    <form @submit.prevent="createInstaband()">
+                    <form @submit.prevent="createShuffleBand()">
                         {{new_instaband_form.as_p}}
                         <button type="submit" class="btn btn-info btn-full">Submit</button>
                     </form>

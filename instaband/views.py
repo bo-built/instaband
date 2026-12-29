@@ -73,7 +73,7 @@ class InstabandDetail(InstabandProtectedView):
         breadcrumbs = [
             {
                 'link': reverse('home'),
-                'name': 'Instabands'
+                'name': 'ShuffleBands'
             },
             {
                 'name': self.instaband.name,
@@ -99,7 +99,7 @@ class InstabandAdmin(InstabandProtectedView):
         breadcrumbs = [
             {
                 'link': reverse('home'),
-                'name': 'Instabands'
+                'name': 'ShuffleBands'
             },
             {
                 'name': self.instaband.name,
@@ -133,7 +133,7 @@ class Show(InstabandProtectedView):
         breadcrumbs = [
             {
                 'link': reverse('home'),
-                'name': 'Instabands'
+                'name': 'ShuffleBands'
             },
             {
                 'name': self.instaband.name,
@@ -168,7 +168,7 @@ class ShowAdminView(InstabandProtectedView):
         breadcrumbs = [
             {
                 'link': reverse('home'),
-                'name': 'Instabands'
+                'name': 'ShuffleBands'
             },
             {
                 'name': self.instaband.name,
@@ -216,7 +216,7 @@ class ShowAdminAssignmentsView(InstabandProtectedView):
         breadcrumbs = [
             {
                 'link': reverse('home'),
-                'name': 'Instabands'
+                'name': 'ShuffleBands'
             },
             {
                 'name': self.instaband.name,

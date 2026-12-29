@@ -15,7 +15,7 @@ class InstabandForm(XModelForm):
     name = forms.CharField(
         required=True,
         widget=forms.TextInput(attrs={
-            'placeholder': 'Enter a name for your Instaband!',
+            'placeholder': 'Enter a name for your ShuffleBand!',
         })
     )
 
@@ -80,7 +80,7 @@ class SongPartForm(XModelForm):
         required=True,
         label='Add Part',
         widget=forms.TextInput(attrs={
-            'placeholder': 'Enter a name for your Instaband!',
+            'placeholder': 'Enter a name for your ShuffleBand!',
         })
     )
 

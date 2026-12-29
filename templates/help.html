@@ -14,9 +14,9 @@
 <div class="row">
     <div class="col-md-3">
         <nav id="toc-nav" class="nav nav-pills flex-column sticky-top pt-3">
-            <a class="nav-link" href="#create-instaband">Create an Instaband</a>
+            <a class="nav-link" href="#create-shuffleband">Create a ShuffleBandBand</a>
             <nav class="nav nav-pills flex-column">
-                <a class="nav-link ms-3 my-1" href="#manage-instaband">Manage an Instaband</a>
+                <a class="nav-link ms-3 my-1" href="#manage-shuffleband">Manage a ShuffleBandBand</a>
             </nav>
             <a class="nav-link" href="#create-show">Create a Show</a>
             <nav class="nav nav-pills flex-column">
@@ -39,54 +39,54 @@
     <!-- Main Content Area -->
     <div class="col-md-9" data-bs-spy="scroll" data-bs-target="#toc-nav" data-bs-smooth-scroll="true" tabindex="0">
 
-        <div class="space-bottom" id="create-instaband">
-            <h2>Create an Instaband</h2>
-            <p>To create an Instaband, go to "My Instabands". This page lists the instabands you
+        <div class="space-bottom" id="create-shuffleband">
+            <h2>Create a ShuffleBandBand</h2>
+            <p>To create a ShuffleBandBand, go to "My ShuffleBands". This page lists the instabands you
                 are already a member of, as well as any pending invitations you have.
             </p>
-            <p>Create a new Instaband by providing a name to the "Start a New Instaband" form at the bottom.</p>
-            <p>By default, you will be the admin for this Instaband.</p>
+            <p>Create a new ShuffleBand by providing a name to the "Start a New ShuffleBand" form at the bottom.</p>
+            <p>By default, you will be the admin for this ShuffleBand.</p>
             <img class="space-bottom" src="{% static 'img/help/accept-invitation.gif' %}" />
-            <img src="{% static 'img/help/create-instaband.gif' %}" />
+            <img src="{% static 'img/help/create-shuffleband.gif' %}" />
         </div>
 
-        <div class="space-bottom" id="manage-instaband">
-            <h3>Manage an Instaband</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
-            <p>At present, the only management function for an instaband is to delete it or invite users to it.</p>
-            <p>To get to the manage page for an instaband, click the gear icon on its card from the My Instabands Page.</p>
-            <p>From here, you will be able to invite users or delete the instaband instance.</p>
+        <div class="space-bottom" id="manage-shuffleband">
+            <h3>Manage a ShuffleBandBand</h3>
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p>At present, the only management function for an shuffleband is to delete it or invite users to it.</p>
+            <p>To get to the manage page for an shuffleband, click the gear icon on its card from the My ShuffleBands Page.</p>
+            <p>From here, you will be able to invite users or delete the shuffleband instance.</p>
             <img src="{% static 'img/help/manage-and-invite-user.gif' %}" />
         </div>
         <div class="space-bottom" id="create-show">
             <h2>Create a Show</h2>
-            <p><strong>Only a creator or admin for an instaband can access this function.</strong></p>
-            <p>To Create a show, go to the landing page by clicking the "play" button for an instaband on the My Instabands page.</p>
+            <p><strong>Only a creator or admin for an shuffleband can access this function.</strong></p>
+            <p>To Create a show, go to the landing page by clicking the "play" button for an shuffleband on the My ShuffleBands page.</p>
             <p>In the "Create a Show" form at the bottom, provide a unique name for the show, a signup deadline, and a show date and time.
-                Optionally add a description. Any of these properties can be edited later, and your instaband members won't see
+                Optionally add a description. Any of these properties can be edited later, and your shuffleband members won't see
                 the show until you publish it.
             </p>
             <img src="{% static 'img/help/create-show.gif' %}" />
         </div>
         <div class="space-bottom" id="manage-songs">
             <h3>Add Songs and Parts to a Show</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
-            <p>Once you have created a show, it will appear under "Upcoming Shows" on the instaband landing page.
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p>Once you have created a show, it will appear under "Upcoming Shows" on the shuffleband landing page.
                 Click the gear icon for the show to manage songs and parts.</p>
             <p>Use the "Add a Song" form at the bottom to add a new song. Artist and Title are required, while reference link is optional.</p>
             <p>When a song ia created, it will be pre-populated with common parts. You can delete and add the parts
                 needed for your version of the song.
             </p>
             <p>Once you have added all the songs and parts you think you need, you can publish the show.
-                This will allow participants of your instaband to view the set list and request parts. You
+                This will allow participants of your shuffleband to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
             <img src="{% static 'img/help/edit-songs.gif' %}" />
         </div>
         <div class="space-bottom" id="request-parts">
             <h3>Sign Up for a Show</h3>
-            <p><strong>Any member of an instaband can do this.</strong></p>
-            <p>Once a show has been published, instaband members can begin requesting parts.</p>
+            <p><strong>Any member of an shuffleband can do this.</strong></p>
+            <p>Once a show has been published, shuffleband members can begin requesting parts.</p>
             <p>To request a part, just click the checkbox next to it. You can request parts through
                 the day of the signup deadline. You can only sign up for one part per song, but are not
                 limited to any maximum number of requests.
@@ -98,7 +98,7 @@
         </div>
         <div class="space-bottom" id="assign-parts">
             <h3>Assign Parts</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
             <p>There are a couple of ways to assign parts for your show. You can manually assign them or use
                 auto-generate function, or a combination of the two.
             </p>
@@ -106,7 +106,7 @@
         </div>
         <div class="space-bottom" id="assign-manually">
             <h3>Manual Assignments</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
             <p>To assign parts manually, all you need to do is click the requested part from the assignments grid.
             </p>
             <p>To help narrow down selections, you can select a role from the Songs header at the top of
@@ -126,7 +126,7 @@
         </div>
         <div class="space-bottom" id="assign-auto">
             <h3>Automatic Assignments</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
             <p>To automatically draft song assignments, you can click the "Auto-assign all roles" button.
             </p>
             <p>This will run a program which will attempt to evenly distribute roles to participants who
@@ -140,8 +140,8 @@
         </div>
         <div class="space-bottom" id="view-assignments">
             <h3>View Assignments</h3>
-            <p><strong>Any member of an instaband can do this.</strong></p>
-            <p>Once an instaband admin has published the initial assignments, you can see what
+            <p><strong>Any member of an shuffleband can do this.</strong></p>
+            <p>Once an shuffleband admin has published the initial assignments, you can see what
                 roles you ended up with at the landing page for the show.
             </p>
             <p>Songs you are assigned to will be outlined in green.</p>
@@ -153,7 +153,7 @@
         </div>
         <div class="space-bottom" id="finalize-roles">
             <h3>Fill Remaining Roles</h3>
-            <p><strong>Only a creator or admin for an instaband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
             <p>Once participants have had a chance to volunteer for remaining roles, you can go back
                 to the assignments grid and either assign the final roles manually or run a secondary
                 auto-assign program.
@@ -168,7 +168,7 @@
         <div class="space-bottom" id="planned-features">
             <hr />
             <h3>Planned Features</h3>
-            <p><strong>Instaband is a work in progress! The following features are planned or in development still:</strong></p>
+            <p><strong>ShuffleBand is a work in progress! The following features are planned or in development still:</strong></p>
             <ul>
                 <li><strong>Song & Show Management</strong>
                     <ul>
@@ -177,21 +177,21 @@
                             <p>Allow users to view a simplified, printable set list with assignments.</p>
                         </li>
                         <li>Sorting/hiding past shows
-                            <p>Update the instaband landing page so that shows are ordered by show date, and
+                            <p>Update the ShuffleBand landing page so that shows are ordered by show date, and
                                 shows that have already gone by are either moved to an archive view or hidden.</p>
                         </li>
                     </ul>
                 </li>
-                <li><strong>Instaband Management</strong>
+                <li><strong>ShuffleBand Management</strong>
                     <ul>
-                        <li>Add location and public/private status flag to Instaband for future discoverability</li>
+                        <li>Add location and public/private status flag to ShuffleBand for future discoverability</li>
                     </ul>
                 </li>
                 <li><strong>Community Features</strong>
                     <ul>
-                        <li>Find an Instaband
+                        <li>Find a ShuffleBand
                             <p>Once location and public/private flags are implemented, allow users to search
-                                for and request to join instabands in their area.
+                                for and request to join ShuffleBands in their area.
                             </p>
                         </li>
                     </ul>

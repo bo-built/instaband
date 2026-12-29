@@ -1,5 +1,5 @@
 
-# Instaband
+# ShuffleBand
 
 *A collaborative platform for organizing community-driven musical performances.*
 
@@ -7,24 +7,24 @@
 
 ## About
 
-Instaband is a Django application designed to facilitate the organization of collaborative live music events, bringing musicians together to perform in temporary band configurations.
+ShuffleBand is a Django application designed to facilitate the organization of collaborative live music events, bringing musicians together to perform in temporary band configurations.
 
-Organizing these events involves coordinating musicians, managing setlists, collecting performance preferences, and distributing roles among participants. Instaband centralizes these workflows, reducing the administrative burden on organizers while encouraging equitable participation among musicians.
+Organizing these events involves coordinating musicians, managing setlists, collecting performance preferences, and distributing roles among participants. ShuffleBand centralizes these workflows, reducing the administrative burden on organizers while encouraging equitable participation among musicians.
 
 ## Key Features
 
-### Instaband Management
+### ShuffleBand Management
 
-- Create and manage independent Instaband communities.
-- Invite users to join an Instaband.
-- Accept invitations and participate in multiple Instabands.
+- Create and manage independent ShuffleBand communities.
+- Invite users to join an ShuffleBand.
+- Accept invitations and participate in multiple ShuffleBands.
 - Manage member and administrator permissions.
 
 ### Show Management
 
 Administrators can:
 
-- Create, schedule, and publish Instaband shows.
+- Create, schedule, and publish ShuffleBand shows.
 - Establish signup deadlines for show participation.
 - Build setlists and define individual performance parts for each song.
 
@@ -40,7 +40,7 @@ Members can:
 
 ### Automated Role Assignment
 
-Instaband provides a preference-aware assignment system designed to promote equitable participation while accommodating individual musical interests.
+ShuffleBand provides a preference-aware assignment system designed to promote equitable participation while accommodating individual musical interests.
 
 Administrators can:
 
@@ -76,7 +76,7 @@ The automated assignment process serves as a decision-support tool rather than a
 
 ## Architecture & Engineering Principles
 
-Instaband is designed with an emphasis on simplicity, maintainability, and clear separation of concerns.
+ShuffleBand is designed with an emphasis on simplicity, maintainability, and clear separation of concerns.
 
 - **Simple data models:** Maintain a straightforward relational data model with minimal inter-model dependencies and unnecessary abstraction.
 - **Service-oriented business logic:** Encapsulate business rules and application workflows within discrete service functions, keeping logic decoupled from views and presentation layers.
