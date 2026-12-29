@@ -120,6 +120,16 @@ document.addEventListener('alpine:init', () => {
             ) ?? false;
         },
 
+        rowClass(part) {
+            if (part.participant && part.participant.pk == this.participant.pk) {
+                return 'text-success';
+            }
+            if (!part.participant) {
+                return 'text-danger';
+            }
+
+        },
+
         async initPage(show_api_url, song_api_url, participant_api_url) {
             this.show_api_url = show_api_url;
             this.song_api_url = song_api_url;

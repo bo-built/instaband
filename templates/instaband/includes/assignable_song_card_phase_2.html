@@ -6,7 +6,7 @@
         <h4>Parts</h4>
         <template x-for="part in song?.parts" :key="part.pk">
             <div>
-                <div class="row" x-show="!part?.participant">
+                <div class="row text-danger" x-show="!part?.participant">
 
                     <div class="col-6" x-text="part.name"></div>
                     <div class="col-6">
@@ -20,7 +20,8 @@
                         </button>
                     </div>
                 </div>
-                <div class="row" x-show="part?.participant">
+                <div class="row" :class="{ 'text-success': part?.participant.pk == participant.pk }"
+                    x-show="part?.participant">
                     <div class="col-6" x-text="part?.name"></div>
                     <div class="col-6" x-text="`${part?.participant?.first_name} ${part?.participant?.last_name}`"></div>
                 </div>
