@@ -118,7 +118,7 @@
                             </form>
                         </div>
                     </div>
-                    <div class="card-footer text-end" x-show="!show.published">
+                    <div class="card-footer text-end" x-show="!show.published || (show.published && show.initial_assigment_lock)">
                         <button class="btn btn-danger" @click="openDeleteSongModal(song)">X</button>
                     </div>
                 </div>
