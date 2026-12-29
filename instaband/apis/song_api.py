@@ -84,10 +84,17 @@ class SongApi(InstabandAdminContextMixin, APIView):
 
 class SongPartApi(InstabandAdminContextMixin, APIView):
     def get(self, request, slug, show_pk, song_pk, part_pk=None):
-        serializer = SongPartSerializer(
-            self.song.parts.all(),
-            many=True
-        )
+        if part_pk:
+            part = get_object_or_404(
+                self.song.parts,
+                pk=part_pk
+            )
+            serializer = SongPartSerializer(part)
+        else:
+            serializer = SongPartSerializer(
+                self.song.parts.all(),
+                many=True
+            )
         return Response(serializer.data)
 
     def post(self, request, slug, show_pk, song_pk, part_pk=None):
@@ -110,9 +117,12 @@ class SongPartApi(InstabandAdminContextMixin, APIView):
             )
 
     def patch(self, request, slug, show_pk, song_pk, part_pk):
+        editable_data = {
+            'name': request.data.get('name')
+        }
         serializer = SongPartSerializer(
             self.part,
-            data=request.data,
+            data=editable_data,
             partial=True,
         )
         if serializer.is_valid():

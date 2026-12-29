@@ -156,12 +156,12 @@ urlpatterns = [
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/parts/',
-        song_api.SongPartApi.as_view(),
+        song_api.SongPartApi.as_view(http_method_names=['get', 'post', 'options']),
         name='song_parts_api'
     ),
     path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/songs/<str:song_pk>/parts/<int:part_pk>/',
-        song_api.SongPartApi.as_view(),
+        song_api.SongPartApi.as_view(http_method_names=['get', 'delete', 'patch', 'options']),
         name='song_part_api'
     ),
     path(

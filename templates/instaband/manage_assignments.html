@@ -130,7 +130,8 @@
             <tbody>
                 <tr>
                     <th style="vertical-align: top;">
-                        <span x-text="participant.first_name"></span>(<span x-text="participantPartCount(participant)"></span>)
+                        <div x-text="`${participant.first_name} ${participant.last_name}`"></div>
+                        <div>parts: <span x-text="participantPartCount(participant)"></span></div>
                     </th>
                     <template x-for="song in songs" :key="song.pk">
                         <td x-data="{ get requested_part() { return getSongRequests(participant, song) } }"

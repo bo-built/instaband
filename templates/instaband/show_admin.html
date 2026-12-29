@@ -79,11 +79,35 @@
                     <div class="card-body">
                         <h4>Parts</h4>
                         <template x-for="part in song.parts" :key="part.pk">
-                            <div>
-                                <button x-show="!show.published" class="btn btn-sm btn-danger"
-                                    @click="deletePart(song, part)">X</button>
-                                <span x-text="part.name"></span>
-                                (<span x-text="part.requests.length"></span>)
+                            <div :id="`admin_part_${part.pk}`">
+                                <div x-show="!part.is_editing">
+                                    <button
+                                        x-show="!show.published || (show.initial_assigment_lock && !part.participant)" class="btn btn-sm btn-danger"
+                                        @click="deletePart(song, part)">X</button>
+                                    <span>
+                                        <button class="btn btn-info btn-sm" @click="toggleEditPartName(part)">
+                                            {% include 'includes/edit-icon.html' %}
+                                        </button>
+                                    </span>
+                                    <span x-text="part.name"></span>
+                                    <span
+                                        x-show="show.published && !show.initial_assigment_lock"
+                                        x-text="`(${part.requests?.length})`"></span>
+                                    <span
+                                        x-show="show.published && show.initial_assigment_lock && part.participant"
+                                        x-text="`(${part.participant?.first_name} ${part.participant?.last_name})`"></span>
+                                </div>
+                                <div x-show="part.is_editing">
+                                    {{edit_part_form.name}}
+                                    <span>
+                                        <button class="btn btn-warning btn-sm" @click="undoEditPartName(part)">
+                                            {% include 'includes/undo-icon.html' %}
+                                        </button>
+                                        <button class="btn btn-info btn-sm" @click="updatePartName(part)">
+                                            {% include 'includes/save-icon.html' %}
+                                        </button>
+                                    </span>
+                                </div>
                             </div>
                         </template>
                         <div>

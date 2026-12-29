@@ -14,6 +14,42 @@ document.addEventListener('alpine:init', () => {
         deleteSongModal: null,
         deleteSongTarget: {},
 
+        toggleEditPartName(part) {
+            part.draft_name = clone(part.name);
+            part.is_editing = true;
+        },
+
+        undoEditPartName(part) {
+            part.name = part.draft_name;
+            part.draft_name = {};
+            part.is_editing = false;
+        },
+
+        async updatePartName(part) {
+
+            const csrftoken = getCookie('csrftoken');
+            const payload = {
+                name: part.name,
+            }
+            const response = await fetch(part.api_url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                return;
+            } else {
+                Object.assign(part, data);
+                part.is_editing = false;
+                part.draft_name = {};
+            }
+        },
+
         toggleEditSong(song) {
             song.draft = clone(song);
             song.is_editing = true;
