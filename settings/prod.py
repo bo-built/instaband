@@ -11,10 +11,6 @@ DEBUG = False
 
 SECRET_KEY = os.environ['SECRET_KEY']
 
-ALLOWED_HOSTS = [
-    '.herokuapp.com',
-]
-
 # Database
 DATABASES = {
     'default': dj_database_url.config(
@@ -23,6 +19,10 @@ DATABASES = {
         ssl_require=True,
     )
 }
+
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 STATIC_URL = '/static/'
 
@@ -49,8 +49,18 @@ STORAGES = {
 # HTTPS
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+
+ALLOWED_HOSTS = [
+    '.herokuapp.com',
+    'shuffle.band',
+    'www.shuffle.band',
+    'instaband-f2c5d1b79d09.herokuapp.com',
+]
+
 CSRF_TRUSTED_ORIGINS = [
     'https://*.herokuapp.com',
+    'https://shuffle.band',
+    'https://www.shuffle.band',
 ]
 
 
