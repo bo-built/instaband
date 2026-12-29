@@ -18,9 +18,15 @@
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#manage-shuffleband">Manage a ShuffleBandBand</a>
             </nav>
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link ms-3 my-1" href="#join-shuffleband">Join a ShuffleBandBand</a>
+            </nav>
             <a class="nav-link" href="#create-show">Create a Show</a>
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#manage-songs">Add Songs and Parts to a Show</a>
+            </nav>
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link ms-3 my-1" href="#publish-show">Publish a Show</a>
             </nav>
             <a class="nav-link" href="#request-parts">Sign Up for a Show</a>
             <a class="nav-link" href="#assign-parts">Assign Parts</a>
@@ -41,72 +47,101 @@
 
         <div class="space-bottom" id="create-shuffleband">
             <h2>Create a ShuffleBandBand</h2>
-            <p>To create a ShuffleBandBand, go to "My ShuffleBands". This page lists the instabands you
+            <p>To create a ShuffleBandBand, go to "My ShuffleBands". This page lists the ShuffleBands that you
                 are already a member of, as well as any pending invitations you have.
             </p>
             <p>Create a new ShuffleBand by providing a name to the "Start a New ShuffleBand" form at the bottom.</p>
             <p>By default, you will be the admin for this ShuffleBand.</p>
-            <img class="space-bottom" src="{% static 'img/help/accept-invitation.gif' %}" />
-            <img src="{% static 'img/help/create-shuffleband.gif' %}" />
+            <img src="{% static 'img/help/create-band.gif' %}" />
         </div>
+        <hr />
 
         <div class="space-bottom" id="manage-shuffleband">
             <h3>Manage a ShuffleBandBand</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
-            <p>At present, the only management function for an shuffleband is to delete it or invite users to it.</p>
-            <p>To get to the manage page for an shuffleband, click the gear icon on its card from the My ShuffleBands Page.</p>
-            <p>From here, you will be able to invite users or delete the shuffleband instance.</p>
-            <img src="{% static 'img/help/manage-and-invite-user.gif' %}" />
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
+            <p>To get to the manage page for an ShuffleBand, click the gear icon on its card from the My ShuffleBands Page.</p>
+            <p>From here, you will be able to invite users, set users to admins, remove users or delete the ShuffleBand instance.</p>
+            <img src="{% static 'img/help/manage-users.gif' %}" />
         </div>
+        <hr />
+
+        <div class="space-bottom" id="join-shuffleband">
+            <h2>Join a ShuffleBandBand</h2>
+            <p>If you have been invited to join a ShuffleBand, the invitation will be listed at the
+                top of the My ShuffleBands page. From here, you can accept or decline the invitation.
+            </p>
+            <img src="{% static 'img/help/accept-invitation.gif' %}" />
+        </div>
+        <hr />
+
         <div class="space-bottom" id="create-show">
             <h2>Create a Show</h2>
-            <p><strong>Only a creator or admin for an shuffleband can access this function.</strong></p>
-            <p>To Create a show, go to the landing page by clicking the "play" button for an shuffleband on the My ShuffleBands page.</p>
+            <p><strong>Only a creator or admin for an ShuffleBand can access this function.</strong></p>
+            <p>To Create a show, go to the landing page by clicking the "play" button for an ShuffleBand on the My ShuffleBands page.</p>
             <p>In the "Create a Show" form at the bottom, provide a unique name for the show, a signup deadline, and a show date and time.
-                Optionally add a description. Any of these properties can be edited later, and your shuffleband members won't see
+                Optionally add a description. Any of these properties can be edited later, and your ShuffleBand members won't see
                 the show until you publish it.
             </p>
             <img src="{% static 'img/help/create-show.gif' %}" />
         </div>
+        <hr />
+
         <div class="space-bottom" id="manage-songs">
             <h3>Add Songs and Parts to a Show</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
-            <p>Once you have created a show, it will appear under "Upcoming Shows" on the shuffleband landing page.
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
+            <p>Once you have created a show, it will appear under "Upcoming Shows" on the ShuffleBand landing page.
                 Click the gear icon for the show to manage songs and parts.</p>
             <p>Use the "Add a Song" form at the bottom to add a new song. Artist and Title are required, while reference link is optional.</p>
-            <p>When a song ia created, it will be pre-populated with common parts. You can delete and add the parts
+            <p>When a song is created, it will be pre-populated with common parts. You can delete and add the parts
                 needed for your version of the song.
             </p>
             <p>Once you have added all the songs and parts you think you need, you can publish the show.
-                This will allow participants of your shuffleband to view the set list and request parts. You
+                This will allow participants of your ShuffleBand to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
-            <img src="{% static 'img/help/edit-songs.gif' %}" />
+            <img src="{% static 'img/help/create-and-edit-song.gif' %}" />
         </div>
+        <hr />
+
+        <div class="space-bottom" id="publish-show">
+            <h3>Publish a Show</h3>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
+            <p>Once you have added your songs and parts to a show, publish it by clicking the "publish"
+                button at the top of the show admin page. Participants will not be able to view or
+                sign up for the show until you do this.</p>
+            <img src="{% static 'img/help/publish-show.gif' %}" />
+        </div>
+        <hr />
+
         <div class="space-bottom" id="request-parts">
             <h3>Sign Up for a Show</h3>
-            <p><strong>Any member of an shuffleband can do this.</strong></p>
-            <p>Once a show has been published, shuffleband members can begin requesting parts.</p>
+            <p><strong>Any member of an ShuffleBand can do this.</strong></p>
+            <p>Once a show has been published, ShuffleBand members can begin requesting parts.</p>
             <p>To request a part, just click the checkbox next to it. You can request parts through
                 the day of the signup deadline. You can only sign up for one part per song, but are not
                 limited to any maximum number of requests.
             </p>
-            <p>You are allowed to set up to 3 parts as your top requests. These will be prioritized
+            <p>You are allowed to mark up to 3 parts as your top requests, by clicking the star next
+                to the part once you have selected it. These will be prioritized
                 if the admin uses the auto-assign function when assigning roles.
             </p>
             <img src="{% static 'img/help/select-songs.gif' %}" />
         </div>
+        <hr />
+
         <div class="space-bottom" id="assign-parts">
             <h3>Assign Parts</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
             <p>There are a couple of ways to assign parts for your show. You can manually assign them or use
                 auto-generate function, or a combination of the two.
             </p>
             <p>To start assigning, click the "Manage Assignments" button on the manage show page.</p>
         </div>
+        <hr />
+
         <div class="space-bottom" id="assign-manually">
             <h3>Manual Assignments</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
             <p>To assign parts manually, all you need to do is click the requested part from the assignments grid.
             </p>
             <p>To help narrow down selections, you can select a role from the Songs header at the top of
@@ -122,11 +157,12 @@
                 accidentally assigning it from some one else and excludes it from the autogenerate function. You
                 can unlock and lock any role by clicking on the padlock icon.
             </p>
-            <img src="{% static 'img/help/assign-manually.gif' %}" />
         </div>
+        <hr />
+
         <div class="space-bottom" id="assign-auto">
             <h3>Automatic Assignments</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
             <p>To automatically draft song assignments, you can click the "Auto-assign all roles" button.
             </p>
             <p>This will run a program which will attempt to evenly distribute roles to participants who
@@ -136,12 +172,14 @@
             <p>Once you are satisfied with the first draft of assignments, you can make them visible to
                 participants by clicking the "Publish initial draft" button.
             </p>
-            <img src="{% static 'img/help/auto-assign-and-publish.gif' %}" />
+            <img src="{% static 'img/help/assign-initial-roles.gif' %}" />
         </div>
+        <hr />
+
         <div class="space-bottom" id="view-assignments">
             <h3>View Assignments</h3>
-            <p><strong>Any member of an shuffleband can do this.</strong></p>
-            <p>Once an shuffleband admin has published the initial assignments, you can see what
+            <p><strong>Any member of an ShuffleBand can do this.</strong></p>
+            <p>Once an ShuffleBand admin has published the initial assignments, you can see what
                 roles you ended up with at the landing page for the show.
             </p>
             <p>Songs you are assigned to will be outlined in green.</p>
@@ -149,11 +187,13 @@
                 button next to them. Click the checkbox to volunteer to fill remaining
                 roles. You can only volunteer if you aren't already on that song.
             </p>
-            <img src="{% static 'img/help/volunteer-for-remaining.gif' %}" />
+            <img src="{% static 'img/help/view-assignments.gif' %}" />
         </div>
+        <hr />
+
         <div class="space-bottom" id="finalize-roles">
             <h3>Fill Remaining Roles</h3>
-            <p><strong>Only a creator or admin for an shuffleband can access these functions.</strong></p>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
             <p>Once participants have had a chance to volunteer for remaining roles, you can go back
                 to the assignments grid and either assign the final roles manually or run a secondary
                 auto-assign program.
@@ -163,8 +203,9 @@
                 drop the song alltogether if it absolutely needs that part. Either
                 way, the show must go on!
             </p>
-            <img src="{% static 'img/help/assign-remaining-roles.gif' %}" />
+            <img src="{% static 'img/help/assign-remaining-parts.gif' %}" />
         </div>
+
         <div class="space-bottom" id="planned-features">
             <hr />
             <h3>Planned Features</h3>
