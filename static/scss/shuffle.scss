@@ -184,7 +184,8 @@ ol.breadcrumb {
     }
 }
 
-.bg-light {
+.bg-light,
+.bg-success {
     a {
         color: $info;
     }

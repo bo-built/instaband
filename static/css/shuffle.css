@@ -12027,6 +12027,7 @@ ol.breadcrumb li.breadcrumb-item a {
   color: #219a21;
 }
 
-.bg-light a {
+.bg-light a,
+.bg-success a {
   color: #211759;
 }
