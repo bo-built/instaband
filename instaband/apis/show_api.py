@@ -41,6 +41,8 @@ class ShowApi(InstabandAdminContextMixin, APIView):
                 signup_deadline=serializer.validated_data.get('signup_deadline'),
                 show_date=serializer.validated_data.get('show_date'),
                 show_time=serializer.validated_data.get('show_time'),
+                venue_name=serializer.validated_data.get('venue_name'),
+                venue_address=serializer.validated_data.get('venue_address'),
             )
             serializer = ShowSerializer(show)
             return Response(serializer.data)

@@ -5,6 +5,8 @@ document.addEventListener('alpine:init', () => {
         new_song: {},
         show_api_url: null,
         song_api_url: null,
+        instaband_api_url: null,
+        instaband: {},
         song_error_message: null,
         show_error_message: null,
         show_success_message: null,
@@ -274,10 +276,10 @@ document.addEventListener('alpine:init', () => {
                     console.error('Validation errors:', data);
                     return;
                 } else {
-                    window.location.href = this.show.instaband.homepage_url;
+                    window.location.href = this.instaband.homepage_url;
                 }
             } catch (error) {
-                console.error('Failed to delete song:', error);
+                console.error('Failed to delete show:', error);
             }
 
         },
@@ -296,6 +298,17 @@ document.addEventListener('alpine:init', () => {
             });
         },
 
+        async getInstaband() {
+            const response = await fetch(this.instaband_api_url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+            const data = await response.json();
+            this.instaband = data;
+        },
+
         async getShow() {
             const response = await fetch(this.show_api_url, {
                 method: 'GET',
@@ -307,10 +320,12 @@ document.addEventListener('alpine:init', () => {
             this.show = data;
         },
 
-        async initPage(show_api_url, song_api_url) {
+        async initPage(instaband_api_url, show_api_url, song_api_url) {
             this.show_api_url = show_api_url;
             this.song_api_url = song_api_url;
+            this.instaband_api_url = instaband_api_url;
 
+            this.getInstaband();
             this.getShow();
             this.getSongs();
 

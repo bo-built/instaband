@@ -148,6 +148,8 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'signup_deadline',
             'show_date',
             'show_time',
+            'venue_name',
+            'venue_address',
             'initial_assigment_lock',
             'final_assigment_lock',
             'signup_is_open',

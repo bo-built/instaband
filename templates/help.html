@@ -21,10 +21,7 @@
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#join-shuffleband">Join a ShuffleBandBand</a>
             </nav>
-            <a class="nav-link" href="#create-show">Create a Show</a>
-            <nav class="nav nav-pills flex-column">
-                <a class="nav-link ms-3 my-1" href="#manage-songs">Add Songs and Parts to a Show</a>
-            </nav>
+            <a class="nav-link" href="#create-show">Create a Show and Add Songs</a>
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#publish-show">Publish a Show</a>
             </nav>
@@ -75,22 +72,15 @@
         <hr />
 
         <div class="space-bottom" id="create-show">
-            <h2>Create a Show</h2>
+            <h2>Create a Show and Add Songs</h2>
             <p><strong>Only a creator or admin for an ShuffleBand can access this function.</strong></p>
             <p>To Create a show, go to the landing page by clicking the "play" button for an ShuffleBand on the My ShuffleBands page.</p>
-            <p>In the "Create a Show" form at the bottom, provide a unique name for the show, a signup deadline, and a show date and time.
+            <p>In the "Create a Show" form at the bottom, provide a unique name for the show,
+                venue details, a signup deadline, and a show date and time.
                 Optionally add a description. Any of these properties can be edited later, and your ShuffleBand members won't see
                 the show until you publish it.
             </p>
-            <img src="{% static 'img/help/create-a-show.gif' %}" />
-        </div>
-        <hr />
-
-        <div class="space-bottom" id="manage-songs">
-            <h3>Add Songs and Parts to a Show</h3>
-            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
-            <p>Once you have created a show, it will appear under "Upcoming Shows" on the ShuffleBand landing page.
-                Click the gear icon for the show to manage songs and parts.</p>
+            <p>Once a show is created, you can add edit songs from the manage page for the show.</p>
             <p>Use the "Add a Song" form at the bottom to add a new song. Artist and Title are required, while reference link is optional.</p>
             <p>When a song is created, it will be pre-populated with common parts. You can delete and add the parts
                 needed for your version of the song.
@@ -99,7 +89,7 @@
                 This will allow participants of your ShuffleBand to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
-            <img src="{% static 'img/help/add-songs.gif' %}" />
+            <img src="{% static 'img/help/create-show-and-add-songs.gif' %}" />
         </div>
         <hr />
 

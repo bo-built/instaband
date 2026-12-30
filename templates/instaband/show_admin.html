@@ -7,6 +7,7 @@
 {% endblock %}
 {% block page_content %}
 <div x-data="pageApp" x-init="initPage(
+    '{% url 'instaband_detail_api' slug=instaband.slug %}',
     '{% url 'show_detail_api' slug=instaband.slug show_pk=show.pk %}',
     '{% url 'song_api' slug=instaband.slug show_pk=show.pk %}',
 )">
@@ -21,7 +22,7 @@
     </div>
     <div class="row space-bottom" x-show="!edit_details">
         <div class="col-12">
-            {% include 'instaband/includes/show_card.html' %}
+            {% include 'instaband/includes/upcoming_show_card.html' with link=False %}
         </div>
     </div>
     <div class="row space-bottom" x-show="edit_details">

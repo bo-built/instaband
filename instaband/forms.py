@@ -34,6 +34,18 @@ class ShowForm(XModelForm):
             'placeholder': '(Optional) Describe your show - theme / genre / etc..',
         })
     )
+    venue_name = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Name of the place...',
+        })
+    )
+    venue_address = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Address of the place...',
+        })
+    )
     signup_deadline = forms.DateField(
         widget=forms.DateInput(
             attrs={'type': 'date'}

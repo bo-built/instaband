@@ -25,6 +25,8 @@ def create_instaband_show(
         show_date: "datetime.date",
         show_time: "datetime.time | None" = None,
         description: str | None = None,
+        venue_name: str | None = None,
+        venue_address: str | None = None,
 ) -> Show:
     validate_show_time_after_signup_deadline(
         show_date=show_date,
@@ -40,6 +42,8 @@ def create_instaband_show(
         show_date=show_date,
         show_time=show_time,
         description=description,
+        venue_name=venue_name,
+        venue_address=venue_address,
     )
     return new_show
 
