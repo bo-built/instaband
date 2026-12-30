@@ -1,0 +1,191 @@
+$primary: #B9A3E3;
+$secondary: #252329;
+$success: #D5E779;
+$body-bg: #F4F1E9;
+$body-color: #252329;
+$info: #211759;
+$light: #fff;
+
+
+@import "bootstrap/scss/bootstrap";
+
+.navbar {
+    --bs-navbar-brand-font-size: 3rem;
+}
+
+nav.navbar-brand {
+    font-size: xx-large;
+}
+
+nav.bg-dark,
+.bg-dark div.brand {
+    svg {
+        stroke: $success;
+        width: 60px;
+        height: 60px;
+        margin-top: -10px;
+        stroke-width: 1.6;
+    }
+
+    .brand-text {
+        display: inline-block;
+
+        &_1 {
+            color: $body-bg;
+        }
+
+        &_2 {
+            color: $primary;
+        }
+    }
+}
+
+.bg-dark div.brand {
+    text-align: center;
+
+    svg {
+        width: 160px;
+        height: 160px;
+        margin-top: -67px;
+        margin-left: -11px;
+        stroke-width: 1.7px;
+    }
+
+    .brand-text {
+        display: inline-block;
+        font-size: clamp(2rem, 9vw, 6.65rem);
+
+        &_1 {
+            color: $body-bg;
+        }
+
+        &_2 {
+            color: $primary;
+        }
+    }
+
+    @include media-breakpoint-down(md) {
+        svg {
+            width: 90px;
+            height: 90px;
+            margin: 0;
+        }
+
+        .brand-text {
+            display: block;
+        }
+    }
+}
+
+.bg-dark {
+    color: $body-bg;
+}
+
+.nav-link {
+    font-size: x-large;
+    margin-top: 18px;
+}
+
+.body {
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+
+.about {
+    line-height: 1.75;
+    font-size: large;
+
+    &-box {
+        h2 {
+            font-size: larger;
+        }
+    }
+}
+
+.space {
+    &-bottom {
+        margin-bottom: 10px;
+
+        &_medium {
+            margin-bottom: 30px;
+        }
+
+        &_extra {
+            margin-bottom: 60px;
+        }
+    }
+}
+
+.bg-info {
+    color: $body-bg;
+
+    a {
+        color: $secondary;
+    }
+}
+
+.card,
+input.form-control,
+.btn {
+    border: 2px solid;
+}
+
+.card {
+    a {
+        font-weight: 600;
+    }
+}
+
+.btn {
+    &-full {
+        width: 100%;
+    }
+}
+
+h1,
+.h1 {
+    font-size: 2.2rem;
+}
+
+h2,
+.h2 {
+    font-size: 1.9rem;
+}
+
+h3,
+.h3 {
+    font-size: 1.6rem;
+}
+
+h4,
+.h4 {
+    font-size: 1.4rem;
+}
+
+ol.breadcrumb {
+    border: 1px solid;
+    border-radius: 5px;
+    padding: 5px;
+    padding-left: 10px;
+    font-weight: 600;
+
+    li.breadcrumb-item a {
+        color: $info;
+    }
+}
+
+.text {
+    &-bold {
+        font-weight: 600;
+    }
+
+    &-success-dark {
+        color: #219a21;
+    }
+}
+
+.bg-light {
+    a {
+        color: $info;
+    }
+}

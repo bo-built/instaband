@@ -1,0 +1,47 @@
+$primary-color: #2BD36C;
+$light-color: #E4E3D3;
+$secondary-color: #CB48B7;
+$tertiary-color: #FF7F16;
+$dark-color: #2E2D4D;
+
+.bg-primary {
+    background-color: $primary-color !important;
+    color: $dark-color;
+}
+
+.bg-dark {
+    background-color: $dark-color !important;
+    color: $light-color;
+}
+
+h1,
+.h1 {
+    font-size: 1.8rem;
+}
+
+h2,
+.h2 {
+    font-size: 1.7rem;
+}
+
+.h3,
+h3 {
+    font-size: 1.6rem;
+}
+
+.h4,
+h4 {
+    font-size: 1.5rem;
+}
+
+.h5,
+h5 {
+    font-size: 1.45rem;
+}
+
+.btn {
+    &-info {
+        background-color: $secondary-color;
+        color: $dark-color
+    }
+}

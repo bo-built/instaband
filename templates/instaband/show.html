@@ -11,14 +11,20 @@
     '{% url 'song_api' slug=instaband.slug show_pk=show.pk %}',
     '{% url 'instaband_participant_api' slug=instaband.slug participant_pk=instaband_member.pk %}',
 )">
-    <div class="row space-bottom">
+    <div class="row space-bottom text-end">
         <div class="col">
             {% if instaband_member.is_admin %}
-            <a class="btn btn-warning" :href="`${show.homepage_url}manage/`">{% include 'includes/gear-icon.html' %}</a>
+            <a class="btn btn-success" :href="`${show.homepage_url}manage/`">{% include 'includes/gear-icon.html' %}</a>
             {% endif %}
+        </div>
+    </div>
+
+    <div class="row space-bottom_medium">
+        <div class="col">
             {% include 'instaband/includes/show_card.html' %}
         </div>
     </div>
+
     <div class="row">
         <div class="col">
             <h2>Songs</h2>

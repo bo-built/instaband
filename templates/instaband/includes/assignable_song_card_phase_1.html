@@ -1,11 +1,11 @@
-<div class="card">
-    {% include 'instaband/includes/assignable_song_header.html' %}
+<div class="card bg-light">
     <div class="card-body">
+        {% include 'instaband/includes/assignable_song_header.html' %}
         <h4>Parts</h4>
         <template x-for="part in song.parts" :key="part.pk">
             <div>
                 <button class="btn btn btn-sm" @click="requestPart(song, part)"
-                    :class="part.is_requested ? 'btn-primary' : 'btn-outline-primary'"
+                    :class="part.is_requested ? 'btn-primary' : 'btn-outline-dark'"
                     :disabled="!show.signup_is_open">
                     {% include 'includes/check-icon.html' %}
                 </button>

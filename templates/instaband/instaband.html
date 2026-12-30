@@ -17,7 +17,7 @@
         </div>
         {% if instaband_member.is_admin %}
         <div class="col-12 col-md-3 text-end">
-            <a href="{% url 'instaband_admin' slug=instaband.slug %}" class="btn btn-warning">{% include 'includes/gear-icon.html' %}</a>
+            <a href="{% url 'instaband_admin' slug=instaband.slug %}" class="btn btn-success">{% include 'includes/gear-icon.html' %}</a>
         </div>
         {% endif %}
     </div>
@@ -28,8 +28,8 @@
     </div>
     <div class="row space-bottom">
         <template x-for="show in upcoming_shows" :key="show.pk">
-            <div class="col-12 col-md-4 space-bottom">
-                <div class="card">
+            <div class="col-12 col-md-6 space-bottom">
+                <div class="card bg-primary">
                     <div class="card-body">
                         <div class="row">
                             <div class="col-10">
@@ -44,9 +44,9 @@
                                     <span x-text="formatTime(show.show_time)"></span>
                                 </div>
                             </div>
-                            <div class="col-2 text-end">
+                            <div class="col-2 text-end align-self-center">
                                 <div>
-                                    <a class="btn btn-info" :href="show.homepage_url">{% include 'includes/right-arrow-icon.html' %}</a>
+                                    <a class="btn btn-success" :href="show.homepage_url">{% include 'includes/right-arrow-icon.html' %}</a>
                                 </div>
                             </div>
                         </div>

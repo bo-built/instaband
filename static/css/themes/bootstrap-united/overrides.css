@@ -1,0 +1,41 @@
+.bg-primary {
+  background-color: #2BD36C !important;
+  color: #2E2D4D;
+}
+
+.bg-dark {
+  background-color: #2E2D4D !important;
+  color: #E4E3D3;
+}
+
+h1,
+.h1 {
+  font-size: 1.8rem;
+}
+
+h2,
+.h2 {
+  font-size: 1.7rem;
+}
+
+.h3,
+h3 {
+  font-size: 1.6rem;
+}
+
+.h4,
+h4 {
+  font-size: 1.5rem;
+}
+
+.h5,
+h5 {
+  font-size: 1.45rem;
+}
+
+.btn-info {
+  background-color: #CB48B7;
+  color: #2E2D4D;
+}
+
+/*# sourceMappingURL=overrides.css.map */

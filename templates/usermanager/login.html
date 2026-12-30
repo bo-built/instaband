@@ -5,11 +5,9 @@
 <script src="{% static 'js/utils.js' %}"></script>
 {% endblock %}
 {% block page_content %}
-<div class="card border-info mb-3">
-    <div class="card-header card-header-blue">
-        Log In
-    </div>
+<div class="card bg-primary mb-3">
     <div class="card-body">
+        <h2>Log In</h2>
         {% if error %}
         <div class="alert alert-danger" role="alert">
             {{ error }}
@@ -18,7 +16,7 @@
         <form class="form" method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit" class="btn btn-primary">Log in</button>
+            <button type="submit" class="btn btn-success btn-full">Log in</button>
         </form>
     </div>
 </div>

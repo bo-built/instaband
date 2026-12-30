@@ -1,0 +1,29 @@
+{
+  "name": "instaband",
+  "version": "1.0.0",
+  "description": "*A collaborative platform for organizing community-driven musical performances.*",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "watch:css": "sass --load-path=node_modules --watch static/scss/shuffle.scss:static/css/shuffle.css --no-source-map --quiet-deps --silence-deprecation=import",
+    "build:css": "sass --load-path=node_modules static/scss/shuffle.scss static/css/shuffle.css --style=compressed --no-source-map --quiet-deps --silence-deprecation=import"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bo-built/instaband.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/bo-built/instaband/issues"
+  },
+  "homepage": "https://github.com/bo-built/instaband#readme",
+  "dependencies": {
+    "bootstrap": "^5.3.9"
+  },
+  "devDependencies": {
+    "sass": "1.77.8"
+  }
+}

@@ -1,8 +1,8 @@
-<nav class="navbar navbar-expand-lg bg-dark navbar-orange" data-bs-theme="dark">
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
     <div class="container container-fluid">
         <a class="navbar-brand" href="{% url 'home' %}">
-            {% include 'includes/shuffle-icon.html' with size=40%}
-            Shuffle.Band
+            {% include 'includes/shuffle-icon.html' %}
+            <div class="brand-text"><span class="brand-text_1">Shuffle</span>.<span class="brand-text_2">Band</span></div>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor02"
             aria-controls="navbarColor02" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,9 +21,7 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'help' %}">Help</a>
                     </li>
-                </ul>
-                {% if user.is_authenticated %}
-                <ul class="navbar-nav me-auto">
+                    {% if user.is_authenticated %}
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'user:profile' %}">Profile</a>
                     </li>
@@ -32,18 +30,24 @@
                             About
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user:logout' %}">
+                            Log Out
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user:login' %}">
+                            Log In
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user:register' %}">
+                            Register
+                        </a>
+                    </li>
+                    {% endif %}
                 </ul>
-                <a href="{% url 'user:logout' %}">
-                    <button class="btn btn-primary">Logout</button>
-                </a>
-                {% else %}
-                <a href="{% url 'user:login' %}">
-                    <button class="btn btn-primary right-margin">Login</button>
-                </a>
-                <a href="{% url 'user:register' %}">
-                    <button class="btn btn-primary">Register</button>
-                </a>
-                {% endif %}
             </div>
         </div>
     </div>

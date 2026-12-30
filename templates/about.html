@@ -1,59 +1,131 @@
-{% extends 'base.html' %}
 {% load static %}
-{% block title_tag %}Home{% endblock %}
-{% block extra_header %}
-<script src="{% static 'js/utils.js' %}"></script>
-{% endblock %}
-{% block page_content %}
-<div class="row space-bottom">
-    <div class="col-12">
-        <h1 class="display-4">Welcome to ShuffleBand!</h1>
-        <h2><em>Make music. Build community. Shuffle. Repeat.</em></h2>
-    </div>
-</div>
+<!doctype html>
+<html lang="en">
+{% include 'includes/head.html' %}
+<title>About Shuffle.Band</title>
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+    <div class="container container-fluid">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
 
-<div class="row">
-    <div class="col-md-8 order-2 order-md-1">
-        <h3>What is ShuffleBand?</h3>
-        <p>ShuffleBand is a platform for bringing musicians together to create collaborative live
-            music experiences. Whether you're organizing a themed tribute show, a community jam,
-            or a one-night-only performance, ShuffleBand makes it easier to get people of all
-            experience levels together and make music on stage.</p>
-        <p>Rather than forming a traditional band, participants come together for individual shows,
-            with different combinations of performers taking the stage for each song.</p>
-        <p><strong>More music, less logistics.</strong> ShuffleBand is built around the idea that
-            collaborative music should be accessible, inclusive, and fun.
-            By simplifying the logistics of organizing a show, we can spend less time managing
-            spreadsheets and more time making music together.</p>
-        <h3>How it works</h3>
-        <ol>
-            <li><strong>Build your community.</strong> Create an ShuffleBand and invite fellow
-                musicians to join.</li>
-            <li><strong>Put together a show.</strong> Choose a date, build a setlist, and identify
-                the roles needed for each song. Make it as bare bones or as full featured as suits your
-                membership group and available equipment.</li>
-            <li><strong>Find your parts.</strong> Explore the setlist, request the parts you'd like
-                to perform, and select your top three choices.</li>
-            <li><strong>Set the stage.</strong> ShuffleBand helps organizers distribute performance
-                opportunities equitably while taking individual musical preferences into account. You
-                have the final say, with the ability to specify and lock in each role assignment.</li>
-            <li><strong>Fill in the gaps.</strong> Explore the finalized lineup and volunteer for
-                any remaining open parts.</li>
-            <li><strong>Challenge yourself and make room for others.</strong> The spirit of ShuffleBand
-                is to make live music experiences accessible to those who might not have the time,
-                resources, or experience level for a traditional band but want to play live music with others.
-                It gives participants the
-                opportunity to learn parts and songs they might not otherwise have considered - either because
-                they are unfamiliar with them or think it is above their paygrade. Each song is a chance to learn
-                and grow in a supportive and low-pressure setting. The goal is done, not perfect.</li>
-        </ol>
-        <p><strong>To see more details about how it works,
-                <a href="{% url 'help' %}" class="btn btn-lg btn-info">check out the help page</a></strong></p>
+                {% if user.is_authenticated %}
+                <a class="nav-link" href="{% url 'user:logout' %}">
+                    Log Out
+                </a>
+                {% else %}
+                <a class="nav-link" href="{% url 'user:login' %}">
+                    Log In
+                </a>
+                {% endif %}
+            </li>
+        </ul>
     </div>
-    <div class="col-md-4 order-1 order-md-2 space-bottom">
-        {% include 'includes/login-register-box.html' %}
+</nav>
+
+<body class="bg-dark about">
+    <div class="container">
+        <div class="body">
+            <div class="row space-bottom_medium justify-content-center">
+                <div class="col-9">
+
+                    <div class="brand" href="{% url 'home' %}">
+                        {% include 'includes/shuffle-icon.html' %}
+                        <div class="brand-text"><span class="brand-text_1">Shuffle</span>.<span class="brand-text_2">Band</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row g-3 justify-content-center about-box space-bottom_extra">
+                <div class="col-12 col-md-4">
+                    <div class="bg-primary text-dark rounded-3 p-4 h-100">
+                        <h2 class="fw-bold mb-3">Make noise. Build community.</h2>
+                        <p class="fs-5 mb-0">
+                            More music.<br>
+                            Less logistics.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="bg-success text-dark rounded-3 p-4 h-100">
+                        <h2 class="fw-bold mb-3">Shuffle. Repeat.</h2>
+                        <p class="fs-5 mb-0">
+                            Find your people.<br>
+                            Find your part.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row justify-content-center space-bottom_medium">
+                <div class="col-12 col-md-8">
+                    <h3>What is ShuffleBand?</h3>
+                    <p>ShuffleBand is a platform for bringing musicians together to create collaborative live
+                        music experiences. Whether you're organizing a themed tribute show, a community jam,
+                        or a one-night-only performance, ShuffleBand makes it easier to get people of all
+                        experience levels together and make music on stage.</p>
+                    <p>Rather than forming a traditional band, participants come together for individual shows,
+                        with different combinations of performers taking the stage for each song.</p>
+
+                </div>
+            </div>
+            <div class="row justify-content-center space-bottom_medium">
+                <div class="col-12 col-md-8">
+                    <div class="bg-success text-dark rounded-3 p-4 h-100">
+                        <h2 class="fw-bold mb-3">More music, less logistics.</h2>
+                        <p class="fs-5 mb-0">ShuffleBand is built around the idea that
+                            collaborative music should be accessible, inclusive, and fun.
+                            By simplifying the logistics of organizing a show, we can spend less time managing
+                            spreadsheets and more time making music together.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-center space-bottom_medium">
+                <div class="col-12 col-md-8">
+                    <div class="bg-primary text-dark rounded-3 p-4 h-100">
+                        <h2 class="fw-bold mb-3">Challenge yourself. Prop up your neighbors.</h2>
+                        <p class="fs-5 mb-0">The spirit of ShuffleBand
+                            is to make live music experiences accessible to those who might not have the time,
+                            resources, or experience level for a traditional band, but want to play live music with others.
+                            It gives participants the
+                            opportunity to learn parts and songs they might not otherwise have considered - either because
+                            they are unfamiliar with them or think it is above their paygrade. Each song is a chance to learn
+                            and grow in a supportive and low-pressure setting. The goal is done, not perfect.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-center space-bottom_medium">
+                <div class="col-12 col-md-8">
+                    <h3>How it works</h3>
+                    <ol>
+                        <li><strong>Build your community.</strong> Create an ShuffleBand and invite fellow
+                            musicians to join.</li>
+                        <li><strong>Put together a show.</strong> Choose a date, build a setlist, and identify
+                            the roles needed for each song. Make it as bare bones or as full featured as suits your
+                            membership group and available equipment.</li>
+                        <li><strong>Find your parts.</strong> Explore the setlist, request the parts you'd like
+                            to perform, and select your top three choices.</li>
+                        <li><strong>Set the stage.</strong> ShuffleBand helps organizers distribute performance
+                            opportunities equitably while taking individual musical preferences into account. You
+                            have the final say, with the ability to specify and lock in each role assignment.</li>
+                        <li><strong>Fill in the gaps.</strong> Explore the finalized lineup and volunteer for
+                            any remaining open parts.</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="row justify-content-center space-bottom_medium">
+                <div class="col-12 col-md-8">
+                    <div class="bg-info text-dark rounded-3 p-4 h-100">
+                        <p class="fs-5 mb-0">To see more details about how it works,
+                            <strong><a href="{% url 'help' %}">check out the help page</a></strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 
+</body>
 
-{% endblock %}
+</html>
