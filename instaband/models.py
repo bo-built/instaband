@@ -64,8 +64,8 @@ class Show(models.Model):
     published = models.BooleanField(default=False)
     initial_assigment_lock = models.BooleanField(default=False)
     final_assigment_lock = models.BooleanField(default=False)
-    venue_name = models.CharField(max_length=150, default='TK')
-    venue_address = models.CharField(max_length=350, default='TK')
+    venue_name = models.CharField(max_length=150, default='TK', null=True)
+    venue_address = models.CharField(max_length=350, default='TK', null=True)
 
     class meta:
         unique_together = ('name', 'instaband')
