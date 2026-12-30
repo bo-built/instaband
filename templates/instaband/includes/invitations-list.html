@@ -1,0 +1,28 @@
+<div class="card card-subtle">
+    <div class="card-header bg-dark">
+        <h2>Invitations</h2>
+    </div>
+    <div class="card-body">
+        <template x-for="(invitation, index) in invitations" :key="invitation.user_email">
+            <div class="row">
+                <div class="col-10" x-text="invitation.user_email">
+                </div>
+                <div class="col-2 text-end"> <button class="btn btn-danger btn-sm" @click="deleteInvitation(invitation)">X</button></div>
+
+                <template x-if="index < invitations.length - 1">
+                    <div class="col-12">
+                        <hr>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+    <div class="card-footer">
+        <div class="alert alert-danger" x-text="invitation_error" x-show="invitation_error"></div>
+        <form @submit.prevent="createInvitation()">
+            {% csrf_token %}
+            {{ invitation_form.as_p }}
+            <button role="submit" class="btn btn-sm btn-success">Submit</button>
+        </form>
+    </div>
+</div>

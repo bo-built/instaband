@@ -1,0 +1,22 @@
+<div class="card bg-primary border-subtle">
+    <div class="card-body">
+        <div class="row space-bottom">
+            <div class="col-12">
+                <p><strong>3: Finalize Assignments</strong> </p>
+                <p>Manually assign volunteers to remaining roles, or aut-fill them.</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <button class="btn btn-lg btn-warning btn-full svg-button" @click="generateAutoDraft()"">
+                    {% include 'includes/shuffle-icon.html' %}
+                    Auto-assign remaining Roles</button>
+            </div>
+            <div class=" col-6">
+                    <button class="btn btn-lg btn-outline-dark btn-full svg-button" @click="toggleLock('initial')">
+                        {% include 'includes/undo-icon-2.html' %} Un-publish initial draft
+                    </button>
+            </div>
+        </div>
+    </div>
+</div>

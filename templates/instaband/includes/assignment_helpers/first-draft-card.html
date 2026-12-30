@@ -1,0 +1,28 @@
+<div class="card card-subtle">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-12">
+                <p><strong>1: Draft Assignments</strong> </p>
+                <p>To generate an equitable distribution of parts, prioritizing musicians'
+                    top three preferences, click the "Auto-assign roles" button.</p>
+                <p>Review, adjust and lock individual assignments in the grid below.</p>
+                </p>
+                <p><em>Running the auto generate function multiple times will wipe out
+                        existing assignments and re-set them.</em></p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <button class="btn btn-lg btn-success btn-full svg-button" @click="generateAutoDraft()"
+                    :disabled="show.initial_assigment_lock">
+                    {% include 'includes/shuffle-icon.html' %}
+                    Auto-assign ALL Roles</button>
+            </div>
+            <div class="col-6">
+                <button class="btn btn-lg btn-outline-danger btn-full svg-button" @click="clearDraft()"
+                    :disabled="show.initial_assigment_lock">
+                    {% include 'includes/undo-icon-2.html' %}Clear all un-locked assignments</button>
+            </div>
+        </div>
+    </div>
+</div>

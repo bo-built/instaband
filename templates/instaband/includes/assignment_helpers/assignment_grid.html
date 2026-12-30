@@ -1,0 +1,49 @@
+<div class="assignmentsgrid-container">
+    <table class="table table-bordered assignmentsgrid" x-show="!dataLoading()">
+        <thead>
+            <tr class="assignmentsgrid_header"> <!-- SONG NAMES -->
+                <th style="vertical-align: top;">Songs</th>
+                <template x-for="song in songs" :key="song.pk">
+                    <th style="vertical-align: top;">
+                        <strong>
+                            <div x-text="song.title"></div>
+                        </strong>
+                    </th>
+                </template>
+            </tr> <!-- END SONG NAMES -->
+            <tr> <!-- PART NAMES (directly under song name) -->
+                <td style="vertical-align: top;">Parts</td>
+                <template x-for="song in songs" :key="song.pk">
+                    <td style="vertical-align: top;">
+                        <template x-for="part in song.parts" :key="part.pk">
+                            <div>
+                                {% include 'instaband/includes/assignment_helpers/part-badge.html' %}
+                            </div>
+                        </template>
+                    </td>
+                </template>
+            </tr> <!-- END PART NAMES -->
+        </thead>
+        <template x-for="participant in participants" :key="participant.pk">
+            <tbody>
+                <tr>
+                    <th style="vertical-align: top;"> <!-- PARTICIPANT NAME AND PARTS COUNT -->
+                        {% include 'instaband/includes/assignment_helpers/participant.html' %}
+                    </th> <!-- END PARTICIPANT NAME AND PARTS COUNT -->
+                    <template x-for="song in songs" :key="song.pk"> <!-- PARTICIPANT REQUESTS -->
+                        <td x-data="{ get requested_part() { return getSongRequests(participant, song) } }"
+                            class="request-cell selectable-part"
+                            :data-participant="participant.pk"
+                            :data-song="song.pk"
+                            :data-part="requested_part?.part?.pk || 0"
+                            :data-assigned="requested_part?.part.participant?.pk === participant?.pk"
+                            :data-requested="(requested_part?.part?.pk || 0) !== 0"
+                            style="vertical-align: top;">
+                            {% include 'instaband/includes/assignment_helpers/request-cell.html' %}
+                        </td>
+                    </template> <!-- END PARTICIPANT REQUESTS -->
+                </tr>
+            </tbody>
+        </template>
+    </table>
+</div>

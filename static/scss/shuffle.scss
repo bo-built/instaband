@@ -1,10 +1,12 @@
 $primary: #B9A3E3;
 $secondary: #252329;
 $success: #D5E779;
+$success-subtle: #f7fae4;
 $body-bg: #F4F1E9;
 $body-color: #252329;
 $info: #211759;
-$light: #fff;
+$light: #fffcf5;
+$subtle: #b8b5aa;
 
 
 @import "bootstrap/scss/bootstrap";
@@ -154,32 +156,80 @@ input.form-control,
     a {
         font-weight: 600;
     }
+
+    &-subtle {
+        background-color: $light;
+        border: 1px solid $subtle;
+    }
 }
 
 .btn {
+    border: 2px solid $body-color;
+
     &-full {
         width: 100%;
+    }
+
+    &-black {
+        background-color: $body-color;
+        color: $body-bg;
+        border-color: $body-color;
+
+        &:hover {
+            background-color: $subtle;
+            border-color: $subtle;
+            color: $body-color;
+        }
+
+        svg {
+            color: $body-bg;
+        }
+    }
+
+    &-subtle {
+        color: $subtle;
+        border-color: $subtle;
+    }
+
+    &-flat {
+        border: 0;
+        background-color: inherit;
+    }
+}
+
+.border-subtle {
+    border-width: 1px;
+}
+
+.svg-button {
+    svg {
+        margin-right: 10px;
+        margin-top: -5px;
     }
 }
 
 h1,
 .h1 {
-    font-size: 2.2rem;
+    font-size: 2.1rem;
+    font-weight: 200;
 }
 
 h2,
 .h2 {
-    font-size: 1.9rem;
+    font-size: 1.8rem;
+    font-weight: 200;
 }
 
 h3,
 .h3 {
     font-size: 1.6rem;
+    font-weight: 100;
 }
 
 h4,
 .h4 {
     font-size: 1.4rem;
+    font-weight: 100;
 }
 
 ol.breadcrumb {
@@ -188,6 +238,7 @@ ol.breadcrumb {
     padding: 5px;
     padding-left: 10px;
     font-weight: 600;
+    background-color: $light;
 
     li.breadcrumb-item a {
         color: $info;
@@ -199,8 +250,16 @@ ol.breadcrumb {
         font-weight: 600;
     }
 
+    &-medium {
+        font-weight: 300;
+    }
+
     &-success-dark {
         color: #219a21;
+    }
+
+    &-subtle {
+        font-weight: 200;
     }
 }
 
@@ -208,5 +267,98 @@ ol.breadcrumb {
 .bg-success {
     a {
         color: $info;
+    }
+}
+
+.song-card {
+    margin-bottom: 10px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+
+    .card-body {
+        padding-top: 0px;
+        padding-bottom: 0px;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+        margin-bottom: 0;
+    }
+
+    h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0;
+    }
+
+    h4 {
+        font-size: 1.2rem;
+    }
+
+    &_part {
+        margin-right: 10px;
+        margin-bottom: 5px;
+    }
+
+    .alert {
+        margin-top: 20px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    &_assigned-part {
+        background-color: $success;
+        color: $body-color;
+        border-radius: 3px;
+    }
+}
+
+.assignmentsgrid-container {
+    max-width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.assignmentsgrid {
+    .assignmentsgrid_header th {
+        --bs-table-bg: #{$dark};
+        --bs-table-color: #{$body-bg};
+    }
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    tr> :first-child {
+        position: sticky;
+        left: 0;
+        background-color: $body-bg;
+        z-index: 1;
+    }
+
+    thead th:first-child {
+        background-color: $dark;
+        z-index: 3;
+    }
+
+    tr,
+    td,
+    th {
+        font-weight: 200;
+    }
+
+    .badge {
+        width: 100%;
+    }
+}
+
+#toc-nav {
+    a {
+        color: $body-color;
+    }
+
+    .active {
+        background-color: $success;
     }
 }

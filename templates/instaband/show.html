@@ -30,16 +30,16 @@
             <h2>Songs</h2>
         </div>
     </div>
-    <div class="row space-bottom" x-show="!show.initial_assigment_lock">
+    <div class="row space-bottom justify-content-center" x-show="!show.initial_assigment_lock">
         <template x-for="song in songs" :key="song.pk">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6 col-lg-4 space-bottom">
                 {% include 'instaband/includes/assignable_song_card_phase_1.html' %}
             </div>
         </template>
     </div>
-    <div class="row space-bottom" x-show="show.initial_assigment_lock">
+    <div class="row space-bottom justify-content-center" x-show="show.initial_assigment_lock">
         <template x-for="song in songs" :key="song.pk">
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-6 col-lg-4 space-bottom">
                 {% include 'instaband/includes/assignable_song_card_phase_2.html' %}
             </div>
         </template>

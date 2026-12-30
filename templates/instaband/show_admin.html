@@ -12,7 +12,7 @@
 )">
     <div class="row space-bottom" x-show="!edit_details">
         <div class="col-6">
-            <button class="btn btn-info" @click="edit_details=!edit_details; show_error_message=null;">{% include 'includes/edit-icon.html' %}</button>
+            <button class="btn btn-success text-dark" @click="edit_details=!edit_details; show_error_message=null;">{% include 'includes/edit-icon.html' %}</button>
         </div>
         <div class="col-6 text-end">
             <span x-show="show.published"><strong>Show is Published</strong> <button class="btn btn-warning" @click="toggleShowPublishStatus()">Unpublish</button></span>
@@ -31,7 +31,7 @@
     </div>
     <div class="row space-bottom">
         <div class="col-12">
-            <a class="btn btn-info btn-lg btn-full" href="assignments/">MANAGE ASSIGNMENTS</a>
+            <a class="btn btn-success btn-lg btn-full" href="assignments/">MANAGE ASSIGNMENTS</a>
         </div>
     </div>
 
@@ -44,9 +44,9 @@
     </div>
     <div class="row space-bottom">
         <template x-for="song in songs" :key="song.pk">
-            <div class="col-12 col-md-4 space-bottom">
-                <div class="card">
-                    <div class="card-header">
+            <div class="col-12 col-md-6 col-lg-4 space-bottom">
+                <div class="card card-subtle h-100">
+                    <div class="card-header bg-black text-light">
                         <div class="row" x-show="!song.is_editing">
                             <div class="col-10">
                                 <h2 x-text="song.title">
@@ -57,7 +57,7 @@
                                 </div>
                             </div>
                             <div class="col-2">
-                                <button class="btn btn-info btn-sm" @click="toggleEditSong(song)">
+                                <button class="btn btn-success btn-sm" @click="toggleEditSong(song)">
                                     {% include 'includes/edit-icon.html' %}
                                 </button>
                             </div>
@@ -82,17 +82,18 @@
                             <div :id="`admin_part_${part.pk}`">
                                 <div x-show="!part.is_editing">
                                     <button
-                                        x-show="!show.published || (show.initial_assigment_lock && !part.participant)" class="btn btn-sm btn-danger"
+                                        x-show="!show.published || (show.initial_assigment_lock && !part.participant)"
+                                        class="btn btn-sm btn-danger"
                                         @click="deletePart(song, part)">X</button>
                                     <span>
-                                        <button class="btn btn-info btn-sm" @click="toggleEditPartName(part)">
+                                        <button
+                                            x-show="!show.initial_assigment_lock"
+                                            class="btn btn-info btn-sm"
+                                            @click="toggleEditPartName(part)">
                                             {% include 'includes/edit-icon.html' %}
                                         </button>
                                     </span>
                                     <span x-text="part.name"></span>
-                                    <span
-                                        x-show="show.published && !show.initial_assigment_lock && part.requests"
-                                        x-text="`(${part.requests?.length})`"></span>
                                     <span
                                         x-show="show.published && show.initial_assigment_lock && part.participant"
                                         x-text="`(${part.participant?.first_name} ${part.participant?.last_name})`"></span>
@@ -119,13 +120,13 @@
                         </div>
                     </div>
                     <div class="card-footer text-end" x-show="!show.published || (show.published && show.initial_assigment_lock)">
-                        <button class="btn btn-danger" @click="openDeleteSongModal(song)">X</button>
+                        <button class="btn btn-danger" @click="openDeleteSongModal(song)">Delete Song</button>
                     </div>
                 </div>
             </div>
         </template>
     </div>
-    <div class="row space-bottom">
+    <div class="row space-bottom_extra">
         <div class="col">
             <div class="card text-white bg-dark">
                 <div class="card-header h2">Add a Song</div>
@@ -134,7 +135,7 @@
                     <form @submit.prevent="createSong()">
                         {% csrf_token %}
                         {{new_song_form.as_p}}
-                        <button role="submit" class="btn btn-info btn-full">Submit</button>
+                        <button role="submit" class="btn btn-success btn-full">Submit</button>
                     </form>
                 </div>
             </div>
@@ -142,7 +143,7 @@
     </div>
     <div class="row">
         <div class="col-12">
-            <div class="card text-white bg-warning">
+            <div class="card card-outline-danger">
                 <div class="card-header h3">Delete Show</div>
                 <div class="card-body">
                     <button class="btn btn-danger btn-full" @click="openDeleteShowModal()">Delete</button>

@@ -52,7 +52,7 @@
             </p>
             <p>Create a new ShuffleBand by providing a name to the "Start a New ShuffleBand" form at the bottom.</p>
             <p>By default, you will be the admin for this ShuffleBand.</p>
-            <img src="{% static 'img/help/create-band.gif' %}" />
+            <img src="{% static 'img/help/create-shuffleband.gif' %}" />
         </div>
         <hr />
 
@@ -82,7 +82,7 @@
                 Optionally add a description. Any of these properties can be edited later, and your ShuffleBand members won't see
                 the show until you publish it.
             </p>
-            <img src="{% static 'img/help/create-show.gif' %}" />
+            <img src="{% static 'img/help/create-a-show.gif' %}" />
         </div>
         <hr />
 
@@ -99,17 +99,17 @@
                 This will allow participants of your ShuffleBand to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
-            <img src="{% static 'img/help/create-and-edit-song.gif' %}" />
+            <img src="{% static 'img/help/add-songs.gif' %}" />
         </div>
         <hr />
 
         <div class="space-bottom" id="publish-show">
             <h3>Publish a Show</h3>
             <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
-            <p>Once you have added your songs and parts to a show, publish it by clicking the "publish"
+            <p>Once you have added your songs and parts to a show and finalized details, publish it by clicking the "publish"
                 button at the top of the show admin page. Participants will not be able to view or
                 sign up for the show until you do this.</p>
-            <img src="{% static 'img/help/publish-show.gif' %}" />
+            <img src="{% static 'img/help/edit-and-publish-show.gif' %}" />
         </div>
         <hr />
 
@@ -122,7 +122,7 @@
                 limited to any maximum number of requests.
             </p>
             <p>You are allowed to mark up to 3 parts as your top requests, by clicking the star next
-                to the part once you have selected it. These will be prioritized
+                to the parts once you have selected a role. These will be prioritized
                 if the admin uses the auto-assign function when assigning roles.
             </p>
             <img src="{% static 'img/help/select-songs.gif' %}" />
@@ -163,7 +163,7 @@
         <div class="space-bottom" id="assign-auto">
             <h3>Automatic Assignments</h3>
             <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
-            <p>To automatically draft song assignments, you can click the "Auto-assign all roles" button.
+            <p>To automatically draft song assignments, you can click the "Auto-assign" button.
             </p>
             <p>This will run a program which will attempt to evenly distribute roles to participants who
                 requested them, prioritizing roles that people marked as a top-three role.
@@ -182,10 +182,9 @@
             <p>Once an ShuffleBand admin has published the initial assignments, you can see what
                 roles you ended up with at the landing page for the show.
             </p>
-            <p>Songs you are assigned to will be outlined in green.</p>
-            <p>If there are roles that still need volunteers, they will have a checkbox
-                button next to them. Click the checkbox to volunteer to fill remaining
-                roles. You can only volunteer if you aren't already on that song.
+            <p>Parts you are assigned to will be highlighted.</p>
+            <p>If there are roles that still need volunteers, they will be available
+                to volunteer for. You can only volunteer if you aren't already on that song.
             </p>
             <img src="{% static 'img/help/view-assignments.gif' %}" />
         </div>
@@ -198,12 +197,12 @@
                 to the assignments grid and either assign the final roles manually or run a secondary
                 auto-assign program.
             </p>
-            <p>Open requests and unfilled roles will be in red text.</p>
-            <p>If no one volunteers for a role, you can either drop that role from the song or
-                drop the song alltogether if it absolutely needs that part. Either
-                way, the show must go on!
+            <img src="{% static 'img/help/fill-volunteer-roles.gif' %}" />
+            <p>Back on the manage songs page, you can finalize songs by remove-ing any unfilled roles.
+                If a song has too few participants to include it in the show, you can delete the song.
             </p>
-            <img src="{% static 'img/help/assign-remaining-parts.gif' %}" />
+            <p>And that's it! Now it's show time!</p>
+            <img src="{% static 'img/help/finalize-songs.gif' %}" />
         </div>
 
         <div class="space-bottom" id="planned-features">

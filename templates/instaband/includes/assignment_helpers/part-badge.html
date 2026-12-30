@@ -1,0 +1,8 @@
+<div class="selectable-part badge rounded-pill"
+    :class="partClass(part)"
+    x-text="part.name"
+    @click="
+        selected_role = (selected_role?.pk === part.pk ? null : part);
+        selected_song = (selected_song?.pk === song.pk ? null : song);
+    ">
+</div>

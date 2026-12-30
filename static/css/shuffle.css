@@ -35,7 +35,7 @@
   --bs-info: #211759;
   --bs-warning: #ffc107;
   --bs-danger: #dc3545;
-  --bs-light: #fff;
+  --bs-light: #fffcf5;
   --bs-dark: #212529;
   --bs-primary-rgb: 185, 163, 227;
   --bs-secondary-rgb: 37, 35, 41;
@@ -43,7 +43,7 @@
   --bs-info-rgb: 33, 23, 89;
   --bs-warning-rgb: 255, 193, 7;
   --bs-danger-rgb: 220, 53, 69;
-  --bs-light-rgb: 255, 255, 255;
+  --bs-light-rgb: 255, 252, 245;
   --bs-dark-rgb: 33, 37, 41;
   --bs-primary-text-emphasis: #4a415b;
   --bs-secondary-text-emphasis: #0f0e10;
@@ -2018,13 +2018,13 @@ progress {
 
 .table-light {
   --bs-table-color: #000;
-  --bs-table-bg: #fff;
-  --bs-table-border-color: #cccccc;
-  --bs-table-striped-bg: #f2f2f2;
+  --bs-table-bg: #fffcf5;
+  --bs-table-border-color: #cccac4;
+  --bs-table-striped-bg: #f2efe9;
   --bs-table-striped-color: #000;
-  --bs-table-active-bg: #e6e6e6;
+  --bs-table-active-bg: #e6e3dd;
   --bs-table-active-color: #000;
-  --bs-table-hover-bg: #ececec;
+  --bs-table-hover-bg: #ece9e3;
   --bs-table-hover-color: #000;
   color: var(--bs-table-color);
   border-color: var(--bs-table-border-color);
@@ -3072,19 +3072,19 @@ textarea.form-control-lg {
 
 .btn-light {
   --bs-btn-color: #000;
-  --bs-btn-bg: #fff;
-  --bs-btn-border-color: #fff;
+  --bs-btn-bg: #fffcf5;
+  --bs-btn-border-color: #fffcf5;
   --bs-btn-hover-color: #000;
-  --bs-btn-hover-bg: #d9d9d9;
-  --bs-btn-hover-border-color: #cccccc;
-  --bs-btn-focus-shadow-rgb: 217, 217, 217;
+  --bs-btn-hover-bg: #d9d6d0;
+  --bs-btn-hover-border-color: #cccac4;
+  --bs-btn-focus-shadow-rgb: 217, 214, 208;
   --bs-btn-active-color: #000;
-  --bs-btn-active-bg: #cccccc;
-  --bs-btn-active-border-color: #bfbfbf;
+  --bs-btn-active-bg: #cccac4;
+  --bs-btn-active-border-color: #bfbdb8;
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
   --bs-btn-disabled-color: #000;
-  --bs-btn-disabled-bg: #fff;
-  --bs-btn-disabled-border-color: #fff;
+  --bs-btn-disabled-bg: #fffcf5;
+  --bs-btn-disabled-border-color: #fffcf5;
 }
 
 .btn-dark {
@@ -3207,19 +3207,19 @@ textarea.form-control-lg {
 }
 
 .btn-outline-light {
-  --bs-btn-color: #fff;
-  --bs-btn-border-color: #fff;
+  --bs-btn-color: #fffcf5;
+  --bs-btn-border-color: #fffcf5;
   --bs-btn-hover-color: #000;
-  --bs-btn-hover-bg: #fff;
-  --bs-btn-hover-border-color: #fff;
-  --bs-btn-focus-shadow-rgb: 255, 255, 255;
+  --bs-btn-hover-bg: #fffcf5;
+  --bs-btn-hover-border-color: #fffcf5;
+  --bs-btn-focus-shadow-rgb: 255, 252, 245;
   --bs-btn-active-color: #000;
-  --bs-btn-active-bg: #fff;
-  --bs-btn-active-border-color: #fff;
+  --bs-btn-active-bg: #fffcf5;
+  --bs-btn-active-border-color: #fffcf5;
   --bs-btn-active-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.125);
-  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-color: #fffcf5;
   --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-border-color: #fff;
+  --bs-btn-disabled-border-color: #fffcf5;
   --bs-gradient: none;
 }
 
@@ -6873,8 +6873,8 @@ textarea.form-control-lg {
   text-decoration-color: RGBA(var(--bs-light-rgb), var(--bs-link-underline-opacity, 1)) !important;
 }
 .link-light:hover, .link-light:focus {
-  color: RGBA(255, 255, 255, var(--bs-link-opacity, 1)) !important;
-  text-decoration-color: RGBA(255, 255, 255, var(--bs-link-underline-opacity, 1)) !important;
+  color: RGBA(255, 253, 247, var(--bs-link-opacity, 1)) !important;
+  text-decoration-color: RGBA(255, 253, 247, var(--bs-link-underline-opacity, 1)) !important;
 }
 
 .link-dark {
@@ -12001,29 +12001,70 @@ input.form-control,
 .card a {
   font-weight: 600;
 }
+.card-subtle {
+  background-color: #fffcf5;
+  border: 1px solid #b8b5aa;
+}
 
+.btn {
+  border: 2px solid #252329;
+}
 .btn-full {
   width: 100%;
+}
+.btn-black {
+  background-color: #252329;
+  color: #F4F1E9;
+  border-color: #252329;
+}
+.btn-black:hover {
+  background-color: #b8b5aa;
+  border-color: #b8b5aa;
+  color: #252329;
+}
+.btn-black svg {
+  color: #F4F1E9;
+}
+.btn-subtle {
+  color: #b8b5aa;
+  border-color: #b8b5aa;
+}
+.btn-flat {
+  border: 0;
+  background-color: inherit;
+}
+
+.border-subtle {
+  border-width: 1px;
+}
+
+.svg-button svg {
+  margin-right: 10px;
+  margin-top: -5px;
 }
 
 h1,
 .h1 {
-  font-size: 2.2rem;
+  font-size: 2.1rem;
+  font-weight: 200;
 }
 
 h2,
 .h2 {
-  font-size: 1.9rem;
+  font-size: 1.8rem;
+  font-weight: 200;
 }
 
 h3,
 .h3 {
   font-size: 1.6rem;
+  font-weight: 100;
 }
 
 h4,
 .h4 {
   font-size: 1.4rem;
+  font-weight: 100;
 }
 
 ol.breadcrumb {
@@ -12032,6 +12073,7 @@ ol.breadcrumb {
   padding: 5px;
   padding-left: 10px;
   font-weight: 600;
+  background-color: #fffcf5;
 }
 ol.breadcrumb li.breadcrumb-item a {
   color: #211759;
@@ -12040,11 +12082,93 @@ ol.breadcrumb li.breadcrumb-item a {
 .text-bold {
   font-weight: 600;
 }
+.text-medium {
+  font-weight: 300;
+}
 .text-success-dark {
   color: #219a21;
+}
+.text-subtle {
+  font-weight: 200;
 }
 
 .bg-light a,
 .bg-success a {
   color: #211759;
+}
+
+.song-card {
+  margin-bottom: 10px;
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+.song-card .card-body {
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+.song-card h2, .song-card .h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0;
+}
+.song-card h3, .song-card .h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0;
+}
+.song-card h4, .song-card .h4 {
+  font-size: 1.2rem;
+}
+.song-card_part {
+  margin-right: 10px;
+  margin-bottom: 5px;
+}
+.song-card .alert {
+  margin-top: 20px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.song-card_assigned-part {
+  background-color: #D5E779;
+  color: #252329;
+  border-radius: 3px;
+}
+
+.assignmentsgrid-container {
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.assignmentsgrid .assignmentsgrid_header th {
+  --bs-table-bg: #212529;
+  --bs-table-color: #F4F1E9;
+}
+.assignmentsgrid thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.assignmentsgrid tr > :first-child {
+  position: sticky;
+  left: 0;
+  background-color: #F4F1E9;
+  z-index: 1;
+}
+.assignmentsgrid thead th:first-child {
+  background-color: #212529;
+  z-index: 3;
+}
+.assignmentsgrid tr,
+.assignmentsgrid td,
+.assignmentsgrid th {
+  font-weight: 200;
+}
+.assignmentsgrid .badge {
+  width: 100%;
+}
+
+#toc-nav a {
+  color: #252329;
+}
+#toc-nav .active {
+  background-color: #D5E779;
 }

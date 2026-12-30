@@ -1,0 +1,31 @@
+<div
+    @click="requested_part?.part && assignRole(song, requested_part?.part, participant)"
+    :class="requestCellClass(
+        participant,
+        song,
+        requested_part,
+        requested_part?.part?.participant?.pk === participant?.pk,
+    )">
+    <div><span x-text=" requested_part?.part.name"></span>
+        <span x-show="requested_part?.is_top_three">*</span>
+    </div>
+</div>
+<div x-show="requested_part?.part && requested_part?.part.participant?.pk === participant?.pk" class="role-lock">
+
+    <div x-show="requested_part?.part.is_locked">
+        <button class="btn-flat"
+            @click="toggleLockedPart(requested_part?.part)">
+            {% include 'includes/locked-lock.html' %}
+        </button>
+    </div>
+    <div x-show="!requested_part?.part.is_locked">
+        <button class="btn-flat"
+            @click="toggleLockedPart(requested_part?.part)">
+            {% include 'includes/unlocked-lock.html' %}
+        </button>
+    </div>
+</div>
+
+<!--
+<di>
+</div>-->

@@ -80,7 +80,7 @@ class SongPartForm(XModelForm):
         required=True,
         label='Add Part',
         widget=forms.TextInput(attrs={
-            'placeholder': 'Enter a name for your ShuffleBand!',
+            'placeholder': 'Enter part name ... ',
         })
     )
 

@@ -266,61 +266,58 @@ document.addEventListener('alpine:init', () => {
 
         partClass(part) {
             if (this.selected_role && part.pk === this.selected_role.pk) {
-                return '';
+                return 'bg-dark';
             }
             if (this.selected_role && part.pk !== this.selected_role.pk) {
-                return 'text-body-tertiary';
+                return 'bg-light text-dark';
             }
             if (part.participant) {
-                return 'text-success';
+                return 'bg-success text-dark';
             }
             if (this.show.initial_assigment_lock && !part.participant) {
-                return 'text-danger';
+                return 'bg-danger';
             }
-            return '';
+            return 'bg-warning text-dark';
         },
 
-        requestCellClass(participant, song, requested_part, is_assigned) {
+        requestCellClass(participant, song, requested_part) {
+            const SUCCESS = 'alert alert-success';
+            const INFO = 'alert alert-info';
+            const WARNING = 'alert alert-warning';
+            const DANGER = 'alert alert-danger';
+            const DISABLED = 'alert text-body-tertiary';
 
-            const cellPart = requested_part?.part;
+            const part = requested_part?.part;
+            const role = this.selected_role;
+            const assignedPk = part?.participant?.pk;
+            const assignedToThem = !!part && assignedPk === participant.pk;
+            const assignedToOther = assignedPk != null && assignedPk !== participant.pk;
 
-            const partIsLocked = this.show.initial_assigment_lock &&
-                cellPart?.participant?.pk !== participant?.pk;
-
-            const partNeedsSecondPhaseAssignment = this.show.initial_assigment_lock &&
-                !cellPart?.participant;
-
-            if (partNeedsSecondPhaseAssignment) {
-                return 'text-danger';
+            // 1) No role selected
+            if (!role) {
+                if (!part) return '';
+                if (assignedToThem) return SUCCESS;       // 1a
+                if (assignedToOther) return DISABLED;     // 1b
+                return this.show.initial_assigment_lock
+                    ? DANGER                              // locked and unassigned
+                    : INFO;                               // 1c
             }
 
-            if (partIsLocked) {
-                return 'text-body-tertiary';
+            // 2) Role selected
+            if (!part) return DISABLED;                   // 2e
+
+            if (song.pk === this.selected_song?.pk) {
+                if (part.pk !== role.pk) return DISABLED; // 2c
+                return assignedToThem ? SUCCESS : INFO;   // 2a, 2b
             }
 
-            if (!this.selected_role) {
-                if (is_assigned) {
-                    return 'text-success';
-                }
-
-                return cellPart?.participant ? 'text-body-tertiary' : '';
-            }
-
-            const isSelectedRole = cellPart?.pk === this.selected_role.pk;
-            const isOtherSong = song?.pk !== this.selected_song?.pk;
-            const requestedSelectedRole = this.selected_role.requests?.some(
-                req => req.participant?.pk === participant?.pk
+            const requestedRole = role.requests?.some(
+                request => request.participant?.pk === participant.pk
             );
 
-            if (isSelectedRole) {
-                return is_assigned ? 'text-success fw-bold' : 'text-info fw-bold';
-            }
-
-            if (isOtherSong && requestedSelectedRole && cellPart?.participant && is_assigned) {
-                return 'text-warning fw-bold';
-            }
-
-            return 'text-body-tertiary';
+            return assignedToThem && requestedRole
+                ? WARNING                                 // 2d
+                : DISABLED;                               // 2e
         },
 
         async initPage(show_api_url, song_api_url, show_participants_url) {

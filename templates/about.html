@@ -27,18 +27,24 @@
 <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
     <div class="container container-fluid">
         <ul class="navbar-nav ms-auto">
+            {% if user.is_authenticated %}
             <li class="nav-item">
-
-                {% if user.is_authenticated %}
                 <a class="nav-link" href="{% url 'home' %}">
                     Home
                 </a>
-                {% else %}
+            </li>
+            {% else %}
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'user:register' %}">
+                    Register
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="{% url 'user:login' %}">
                     Log In
                 </a>
-                {% endif %}
             </li>
+            {% endif %}
         </ul>
     </div>
 </nav>
@@ -135,12 +141,23 @@
                     </ol>
                 </div>
             </div>
-            <div class="row  fade-in justify-content-center space-bottom_medium">
-                <div class="col-12 col-md-8">
+
+            <div class="row  fade-in g-3 justify-content-center about-box space-bottom_extra text-center">
+                <div class="col-12 col-md-4">
                     <div class="bg-success text-dark rounded-3 p-4 h-100">
-                        <p class="fs-5 mb-0">To see more details about how it works,
-                            <strong><a href="{% url 'help' %}">check out the help page</a></strong>
+                        <h2 class="fw-bold mb-3">Start a ShuffleBand</h2>
+                        <p class="fs-5 mb-0">
+                            <a class="btn btn-outline-info btn-full" href="{% url 'user:register' %}">Register</a>
                         </p>
+                    </div>
+                </div>
+
+                <div class="col-12  fade-in col-md-4">
+                    <div class="bg-primary text-dark rounded-3 p-4 h-100">
+                        <h2 class="fw-bold mb-3">See more about how it works</h2>
+                        <div class="fs-5 mb-0">
+                            <a class="btn btn-outline-info btn-full" href="{% url 'help' %}">Help page</a>
+                        </div>
                     </div>
                 </div>
             </div>

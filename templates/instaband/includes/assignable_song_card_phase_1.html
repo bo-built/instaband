@@ -1,25 +1,31 @@
-<div class="card bg-light">
+<div class="card bg-light song-card space-bottom" x-data="{ get song_status() { return this.participantSong(song) } }">
     <div class="card-body">
         {% include 'instaband/includes/assignable_song_header.html' %}
-        <h4>Parts</h4>
+        <h4 class="visually-hidden">Parts</h4>
         <template x-for="part in song.parts" :key="part.pk">
-            <div>
-                <button class="btn btn btn-sm" @click="requestPart(song, part)"
-                    :class="part.is_requested ? 'btn-primary' : 'btn-outline-dark'"
-                    :disabled="!show.signup_is_open">
-                    {% include 'includes/check-icon.html' %}
-                </button>
+            <!-- DEBUG div -->
+            <!-- DEBUG
+                <div x-text="`song_status.participant_is_assigned: ${song_status.participant_is_assigned}`"></div>
+                <div x-text="`song_status.song_is_requested: ${song_status.song_is_requested}`"></div>
+                <div x-text="`song_status.song_is_top_three: ${song_status.song_is_top_three}`"></div>
+                 -->
+            <button class="btn btn btn-sm song-card_part"
+                @click="requestPart(song, part)"
+                :class="partBtnRequestClass(song_status, part)"
+                :disabled="!show.signup_is_open">
                 <span x-text=" part.name"></span>
-                <button
-                    type="button"
-                    x-show="part.is_requested"
-                    class="btn btn-sm"
-                    :class="part.is_top_three ? 'btn-success' : countTopThree() >= 3 ? 'btn-outline-secondary' : 'btn-outline-dark'"
-                    :disabled="!show.signup_is_open || (countTopThree() >= 3 && !part.is_top_three)"
-                    @click.stop="toggleInTopThree(part)">
-                    {% include 'includes/star-icon.html' %}
-                </button>
-            </div>
+            </button>
+            <!-- DEBUG /div -->
         </template>
+        <button
+            x-data="{ get song_status() { return this.participantSong(song) } }"
+            x-show="song_status.song_is_requested"
+            type="button"
+            class="btn btn-sm"
+            :class="song_status.song_is_top_three ? 'btn-success' : countTopThree() >= 3 ? 'btn-outline-secondary' : 'btn-outline-dark'"
+            :disabled="!show.signup_is_open || (countTopThree() >= 3 && !song_status.song_is_top_three)"
+            @click.stop="toggleInTopThree(song)">
+            {% include 'includes/star-icon.html' %}
+        </button>
     </div>
 </div>

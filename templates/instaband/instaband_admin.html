@@ -12,7 +12,7 @@
     '{% url 'instaband_invitations_api' slug=instaband.slug %}',
     {{instaband_member.pk}},
 )">
-    <div class="row" x-show="!edit_instaband">
+    <div class="row bg-primary text-dark rounded-3 p-4 h-100" x-show="!edit_instaband">
         <div class="col-9">
             <h1 x-text="instaband.name"></h1>
         </div>
@@ -22,7 +22,7 @@
             </button>
         </div>
     </div>
-    <div class="row" x-show="edit_instaband">
+    <div class="row bg-primary text-dark rounded-3 p-4 h-100" x-show="edit_instaband">
         <div class="col-9">
             {{edit_instaband_form.name}}
         </div>
@@ -40,77 +40,18 @@
     <hr />
     <div class="row space-bottom">
         <div class="col-12 col-md-8">
-            <h2>Active Members</h2>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <td></td>
-                        <th>Email</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Is Admin</th>
-                    </tr>
-                </thead>
-                <template x-for="participant in participants" :key="participant.pk">
-                    <tbody>
-                        <tr>
-                            <td><button class="btn btn-danger" @click="confirmRemoveParticipant(participant)">X</button></td>
-                            <td x-text="participant.email"></td>
-                            <td x-text="participant.first_name"></td>
-                            <td x-text="participant.last_name"></td>
-                            <td>
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input"
-                                        type="checkbox"
-                                        role="switch"
-                                        id="`is_admin_${participant.pk}`"
-                                        :checked="participant.is_admin"
-                                        :disabled="participant.pk == current_participant_pk"
-                                        x-model="participant.is_admin"
-                                        @change="toggleAdminStatus(participant)">
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </template>
-            </table>
+            {% include 'instaband/includes/members-list.html' %}
         </div>
         <div class="col-12 col-md-4">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>
-                            <h3>Invitations</h3>
-                        </th>
-                        <td></td>
-                    </tr>
-                </thead>
-                <template x-for="invitation in invitations" :key="invitation.token">
-                    <tbody>
-                        <tr x-data="{ copied: false }">
-                            <td>
-                                <div x-text="invitation.user_email"></div>
-                            </td>
-                            <td> <button class="btn btn-danger" @click="deleteInvitation(invitation)">X</button></td>
-                        </tr>
-                    </tbody>
-                </template>
-            </table>
-            <hr />
-            <div class="alert alert-danger" x-text="invitation_error" x-show="invitation_error"></div>
-            <form @submit.prevent="createInvitation()">
-                {% csrf_token %}
-                {{ invitation_form.as_p }}
-                <button role="submit" class="btn btn-sm btn-success">Submit</button>
-            </form>
+            {% include 'instaband/includes/invitations-list.html' %}
         </div>
     </div>
     <div class="row">
         <div class="col-12">
-            <div class="card text-white bg-warning">
+            <div class="card card-outline-danger">
                 <div class="card-header h3">Delete Instaband</div>
                 <div class="card-body">
-                    <button class="btn btn-danger btn-full" @click="openDeleteInstabandModal()">Delete</button>
+                    <button class="btn btn-danger btn-full border-subtle" @click="openDeleteInstabandModal()">Delete</button>
                 </div>
             </div>
         </div>

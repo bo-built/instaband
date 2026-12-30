@@ -1,0 +1,22 @@
+<div class="card bg-primary border-subtle">
+    <div class="card-body">
+        <div class="row space-bottom">
+            <div class="col-12">
+                <p><strong>2: Publish Assignments</strong> </p>
+                <p>Share the draft lineup with participants and open volunteering
+                    for remaining parts. Automatic assignment will no longer be available
+                    after publishing.</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <button class="btn btn-lg btn-black btn-full border-subtle svg-button" @click="toggleLock('initial')"
+                    :disabled="show.initial_assigment_lock">
+
+                    {% include 'includes/check-icon.html' %} Publish initial draft
+                </button>
+
+            </div>
+        </div>
+    </div>
+</div>

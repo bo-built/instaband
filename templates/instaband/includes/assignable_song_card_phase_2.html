@@ -1,32 +1,32 @@
-<div class="card bg-light space-bottom"
-    x-data="{ participant_in_song: participantInSong(song) }"
-    :class="{ 'border-success': participant_in_song }">
-    <div class="card-body">
+<div class="card bg-light song-card space-bottom"
+    x-data="{ participant_in_song: participantInSong(song) }">
+    <div class="card-body"
+        :class="{ 'song-card_assigned': participant_in_song }">
         {% include 'instaband/includes/assignable_song_header.html' %}
-        <h4>Parts</h4>
-        <template x-for="part in song?.parts" :key="part.pk">
-            <div>
-                <div class="row text-danger text-bold" x-show="!part?.participant">
-
-                    <div class="col-6" x-text="part.name"></div>
-                    <div class="col-6">
-                        <button class="btn btn btn-sm" @click="requestPart(song, part)"
-                            :class="part.is_requested ? 'btn-primary' : 'btn-outline-dark'"
-                            :disabled="participant_in_song">
-                            <span x-show="!participant_in_song">
-                                {% include 'includes/check-icon.html' %}
-                            </span>
-                            <div x-show="participant_in_song" style="height: 24px; width: 24px;"></div>
-                        </button>
-                    </div>
-                </div>
-                <div class="row" :class="{ 'text-success-dark text-bold': part?.participant.pk == participant.pk }"
-                    x-show="part?.participant">
-                    <div class="col-6" x-text="part?.name"></div>
-                    <div class="col-6" x-text="`${part?.participant?.first_name} ${part?.participant?.last_name}`"></div>
-                </div>
-                <hr />
+        <h4 class="visually-hidden">Assigned Parts</h4>
+        <template x-for="part in (song?.parts ?? []).filter(p => p.participant)" :key="part.pk">
+            <div class="row" :class="{ 'song-card_assigned-part': part?.participant?.pk == participant.pk }">
+                <div class="col-6 text-subtle" x-text="part?.name"></div>
+                <div class="col-6" x-text="`${part?.participant?.first_name} ${part?.participant?.last_name}`"></div>
             </div>
         </template>
+        <div class="row" x-show="song?.parts?.some(p => !p.participant)">
+            <div class="col-12">
+                <div class=" alert alert-success">
+                    <h4 class="text-medium">Open Parts</h4>
+                    <div class="row">
+                        <template x-for="part in (song?.parts ?? []).filter(p => !p.participant)" :key="part.pk">
+                            <div class="col-12 col-md-6 h-100 space-bottom">
+                                <button class="btn btn btn-sm" @click="requestPart(song, part)"
+                                    :class="part.is_requested ? 'btn-primary' : 'btn-outline-dark'"
+                                    :disabled="participant_in_song" x-text="`+ ${part?.name}`"
+                                    style="height: 100%">
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>

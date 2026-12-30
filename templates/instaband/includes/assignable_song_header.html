@@ -1,9 +1,17 @@
-<div>
-    <h2 x-text="song.title">
-    </h2>
-    <h3 x-text="song.artist"></h3>
-    <div>
-        <a :href="song.reference_link" target="_blank">Open link</a>
+<div class="row">
+    <div class="col-10">
+
+        <h2 x-text="song.title"></h2>
+        <h3 class="h4" x-text="song.artist"></h3>
     </div>
-    <hr />
+    <div class="col-2 text-end">
+        <a :href="song.reference_link" target="_blank" class="btn btn-sm btn-black">
+            {% include 'includes/external-link.html' %}
+        </a>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <hr />
+    </div>
 </div>
