@@ -14,7 +14,7 @@
                     type="button"
                     x-show="part.is_requested"
                     class="btn btn-sm"
-                    :class="part.is_top_three ? 'btn-success' : countTopThree() >= 3 ? 'btn-outline-secondary' : 'btn-outline-success'"
+                    :class="part.is_top_three ? 'btn-success' : countTopThree() >= 3 ? 'btn-outline-secondary' : 'btn-outline-dark'"
                     :disabled="!show.signup_is_open || (countTopThree() >= 3 && !part.is_top_three)"
                     @click.stop="toggleInTopThree(part)">
                     {% include 'includes/star-icon.html' %}
