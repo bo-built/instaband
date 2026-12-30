@@ -37,41 +37,16 @@
     <div class="row space-bottom">
         <template x-for="instaband in instabands" :key="instaband.pk">
             <div class="col-12 col-md-4 space-bottom">
-                <div class="card bg-primary mb-3">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-9">
-                                <h2 x-text="instaband.name"></h2>
-                            </div>
-                            <div class="col-3 text-end">
-                                <a class="btn btn-success" :href="instaband.homepage_url"
-                                    :aria-label="`Go to '${instaband.name}' ShuffleBand home page`">{% include 'includes/right-arrow-icon.html' %}</a>
-                            </div>
-                            <div class="col-12">
-                                <hr />
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-12">
-                                <h3>Upcoming Shows</h3>
-                                <template x-for="show in instaband.upcoming_shows" :key="show.pk">
-                                    <div>
-                                        <a :href="show.homepage_url" class="h4" x-text="show.name"></a>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                {% include 'instaband/includes/instaband_card.html' %}
             </div>
         </template>
-    </div>
-    <div class="row">
-        <div class="col">
-            <div class="card text-white bg-dark">
+        <div class="col-12 col-md-4 space-bottom">
+            <div class="card h-100">
                 <div class="card-header h2">Start a New ShuffleBand</div>
                 <div class="card-body">
+                    <div class="space-bottom_medium">
+                        <em>Bring your own music community together</em>
+                    </div>
                     <div class="alert alert-danger" x-show="error_message" x-text="error_message"></div>
                     <div class="alert alert-success" x-show="success_message" x-text="success_message"></div>
                     <form @submit.prevent="createInstaband()">

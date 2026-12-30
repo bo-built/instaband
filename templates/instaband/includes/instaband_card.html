@@ -1,0 +1,37 @@
+<div class="card bg-primary mb-3 h-100">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-9">
+                <h2 x-text="instaband.name"></h2>
+            </div>
+            <div class="col-3 text-end">
+                <a class="btn btn-success" :href="instaband.homepage_url"
+                    :aria-label="`Go to '${instaband.name}' ShuffleBand home page`">{% include 'includes/right-arrow-icon.html' %}</a>
+            </div>
+            <div class="col-12">
+                <hr />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <h3>Upcoming Shows</h3>
+                <template x-show="instaband?.upcoming_shows?.length > 0" x-for="show in instaband?.upcoming_shows" :key="show.pk">
+                    <div class="bg-light rounded p-2 mb-2 shuffleband-card">
+                        <a :href="show.homepage_url" class="h3" x-text="show.name"></a>
+                        <p>Show time:
+                            <span x-text="formatDate(show.show_date)"></span> @
+                            <span x-text="formatTime(show.show_time)"></span>
+                        </p>
+                        <p>Signup deadline: <span x-text="formatDate(show.signup_deadline)"></span></p>
+                    </div>
+                </template>
+                <div x-show="instaband && !instaband.upcoming_shows?.length">
+                    <div class="bg-light rounded p-2 mb-2 shuffleband-card">
+                        <h3 class="h3">Nothing yet!</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

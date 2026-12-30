@@ -12172,3 +12172,19 @@ ol.breadcrumb li.breadcrumb-item a {
 #toc-nav .active {
   background-color: #D5E779;
 }
+
+.shuffleband-card .h3 {
+  font-size: 1.4rem;
+  font-weight: 200;
+}
+.shuffleband-card a {
+  text-decoration: none;
+}
+.shuffleband-card a:hover {
+  text-decoration: underline;
+}
+.shuffleband-card p {
+  padding: 0;
+  margin: 0;
+  font-weight: 200;
+}

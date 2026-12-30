@@ -362,3 +362,24 @@ ol.breadcrumb {
         background-color: $success;
     }
 }
+
+.shuffleband-card {
+    .h3 {
+        font-size: 1.4rem;
+        font-weight: 200;
+    }
+
+    a {
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    p {
+        padding: 0;
+        margin: 0;
+        font-weight: 200;
+    }
+}

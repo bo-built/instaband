@@ -21,7 +21,7 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (response.ok) {
-                this.getUpcomingShows(data.instaband);
+                await this.getUpcomingShows(data.instaband);
                 this.instabands.push(data.instaband);
                 this.invitations = this.invitations.filter(i => i.pk !== invitation.pk);
             } else {
