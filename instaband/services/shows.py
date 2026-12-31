@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from typing import TYPE_CHECKING
 
@@ -75,7 +76,7 @@ def add_song_to_show(
         title=title,
         reference_link=reference_link
     )
-    if generate_ai_parts:
+    if generate_ai_parts and hasattr(settings, "ANTHROPIC_API_KEY"):
         try:
             parts = predict_instruments(artist, title)
             for part in parts.parts:

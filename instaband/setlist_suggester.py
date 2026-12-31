@@ -1,7 +1,13 @@
-# setlists.py
+from django.conf import settings
 from pydantic import BaseModel
 from pydantic_ai import Agent
 from typing import Literal
+
+
+def get_agent():
+    if hasattr(settings, "ANTHROPIC_API_KEY"):
+        return "anthropic:claude-haiku-5-5"
+    return "test"
 
 
 class SongSuggestion(BaseModel):
@@ -15,7 +21,7 @@ class SetList(BaseModel):
 
 
 song_agent = Agent(
-    "anthropic:claude-haiku-5-5",
+    get_agent(),
     output_type=SetList,
     instructions=(
         "Suggest well-known songs that fit the user's theme. "
@@ -75,7 +81,7 @@ class Instrumentation(BaseModel):
 
 
 part_agent = Agent(
-    "anthropic:claude-haiku-5-5",
+    get_agent(),
     output_type=Instrumentation,
     instructions=(
         "List the parts a band needs to perform the given artist's version "
