@@ -21,7 +21,10 @@
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#join-shuffleband">Join a ShuffleBandBand</a>
             </nav>
-            <a class="nav-link" href="#create-show">Create a Show and Add Songs</a>
+            <a class="nav-link" href="#create-show">Create a Show</a>
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link ms-3 my-1" href="#add-songs">Add Songs</a>
+            </nav>
             <nav class="nav nav-pills flex-column">
                 <a class="nav-link ms-3 my-1" href="#publish-show">Publish a Show</a>
             </nav>
@@ -72,7 +75,7 @@
         <hr />
 
         <div class="space-bottom" id="create-show">
-            <h2>Create a Show and Add Songs</h2>
+            <h2>Create a Show</h2>
             <p><strong>Only a creator or admin for an ShuffleBand can access this function.</strong></p>
             <p>To Create a show, go to the landing page by clicking the "play" button for an ShuffleBand on the My ShuffleBands page.</p>
             <p>In the "Create a Show" form at the bottom, provide a unique name for the show,
@@ -80,16 +83,34 @@
                 Optionally add a description. Any of these properties can be edited later, and your ShuffleBand members won't see
                 the show until you publish it.
             </p>
+            <img src="{% static 'img/help/create-a-show.gif' %}" />
+        </div>
+        <hr />
+
+
+        <div class="space-bottom" id="add-songs">
+            <h2>Add Songs to a Show</h2>
+            <p><strong>Only a creator or admin for an ShuffleBand can access this function.</strong></p>
+
             <p>Once a show is created, you can add edit songs from the manage page for the show.</p>
-            <p>Use the "Add a Song" form at the bottom to add a new song. Artist and Title are required, while reference link is optional.</p>
-            <p>When a song is created, it will be pre-populated with common parts. You can delete and add the parts
-                needed for your version of the song.
+            <p>
+                ShuffleBand features an AI setlist suggestion feature. If you are drawing a blank
+                or need to come up with more songs for you setlist, you can submit a theme
+                to the suggestion form. Once suggestions are found, you can add them directly to
+                your show.
+            </p>
+            <p>
+                You can always continue to add songs manually with the "Add a Song" form.
+            </p>
+            <p>When any song is added by the suggestion feature or manually, ShuffleBand will
+                attempt to suggest the musical parts needed for the song. You can add,
+                delete, or edit parts to suite your show.
             </p>
             <p>Once you have added all the songs and parts you think you need, you can publish the show.
                 This will allow participants of your ShuffleBand to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
-            <img src="{% static 'img/help/create-show-and-add-songs.gif' %}" />
+            <img src="{% static 'img/help/add-songs-workflow.gif' %}" />
         </div>
         <hr />
 
