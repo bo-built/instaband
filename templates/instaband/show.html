@@ -12,10 +12,7 @@
     '{% url 'instaband_participant_api' slug=instaband.slug participant_pk=instaband_member.pk %}',
 )">
     <div class="row space-bottom">
-        <div class="col-6  align-self-end">
-            {% include 'instaband/includes/status-badge.html' %}
-        </div>
-        <div class="col-6 text-end">
+        <div class="col-12 text-end">
             {% if instaband_member.is_admin %}
             <a class="btn btn-success" :href="`${show.homepage_url}manage/`">{% include 'includes/gear-icon.html' %}</a>
             {% endif %}
@@ -28,11 +25,82 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col">
-            <h2>Songs</h2>
+    <!-- PREVIEW STATE -->
+    <div x-show="songs?.length > 0 && show?.state === 2">
+        <div class="row space-bottom_medium">
+            <div class="col-12">
+                <div class="card bg-success text-dark">
+                    <div class="card-body text-center text-bold">
+                        <p>Sign ups for this show are not open yet - this is a preview of the setlist.</p>
+                        <p>Feel free to start practicing!</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <!-- SIGN UP STATE -->
+    <div x-show="songs?.length > 0 && show?.state === 3">
+        <div class="row space-bottom_medium">
+            <div class="col-12">
+                <div class="card bg-success text-dark">
+                    <div class="card-body text-center text-bold">
+                        <p>Show is open for sign ups! Select the parts you want from the set list
+                            below. Don't forget to indicate what your top three parts are - these
+                            will be prioritized when drafting assignments.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSIGNING STATE -->
+    <div x-show="songs?.length > 0 && show?.state === 4">
+        <div class="row space-bottom_medium">
+            <div class="col-12">
+                <div class="card bg-success text-dark">
+                    <div class="card-body text-center text-bold">
+                        <p>Sign ups are closed and initial assignments are being drafted. Check back
+                            later to see which parts you got and volunteer for remaining open roles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINALIZING STATE -->
+    <div x-show="songs?.length > 0 && show?.state === 5">
+        <div class="row space-bottom_medium">
+            <div class="col-12">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body text-center text-bold">
+                        <p>Initial song assingments have been set! Check out your assignments and
+                            volunteer for remaining roles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOCKED IN STATE -->
+    <div x-show="songs?.length > 0 && show?.state >= 6">
+        <div class="row space-bottom_medium">
+            <div class="col-12">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body text-center text-bold">
+                        <p>Final setlist and assignments are locked in! Get ready to rock!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- NO SONGS YET -->
     <div x-show="songs?.length == 0">
         <div class="row">
             <div class="col-12">
@@ -43,24 +111,31 @@
                 </div>
             </div>
         </div>
-        <div class="row space-bottom justify-content-center"
-            x-show="show.state == 'open'">
-            <template x-for="song in songs" :key="song.pk">
-                <div class="col-12 col-md-6 col-lg-4 space-bottom">
-                    {% include 'instaband/includes/assignable_song_card_phase_1.html' %}
-                </div>
-            </template>
-        </div>
-        <div class="row space-bottom justify-content-center"
-            x-show="show.state == 'finalizing'">
-            <template x-for=" song in songs" :key="song.pk">
-                <div class="col-12 col-md-6 col-lg-4 space-bottom">
-                    {% include 'instaband/includes/assignable_song_card_phase_2.html' %}
-                </div>
-            </template>
-        </div>
-        {% csrf_token %}
+    </div>
+
+    <!-- PREVIEW AND INITIAL SIGNUP STATE -->
+    <div class="row space-bottom justify-content-center"
+        x-show="show?.state >= 2 && show?.state <= 4">
+        <template x-for="song in songs" :key="song.pk">
+            <div class="col-12 col-md-6 col-lg-4 space-bottom">
+                {% include 'instaband/includes/assignable_song_card_phase_1.html' %}
+            </div>
+        </template>
+    </div>
+
+    <!-- FINALIZE AND VOLUNTEER STATE -->
+    <div class="row space-bottom justify-content-center"
+        x-show="show.state >= 5">
+        <template x-for=" song in songs" :key="song.pk">
+            <div class="col-12 col-md-6 col-lg-4 space-bottom">
+                {% include 'instaband/includes/assignable_song_card_phase_2.html' %}
+            </div>
+        </template>
     </div>
 
 
-    {% endblock %}
+    {% csrf_token %}
+</div>
+
+
+{% endblock %}

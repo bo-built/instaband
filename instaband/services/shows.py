@@ -76,6 +76,7 @@ def add_song_to_show(
         title=title,
         reference_link=reference_link
     )
+    parts = []
     if generate_ai_parts and hasattr(settings, "ANTHROPIC_API_KEY"):
         try:
             parts = predict_instruments(artist, title)
@@ -85,17 +86,14 @@ def add_song_to_show(
                     part_name=part
                 )
         except Exception:
+            pass
+    if generate_generic_parts:
+        if not parts:
             for part in DEFAULT_PARTS:
                 add_part_to_song(
                     song=song,
                     part_name=part
                 )
-    elif generate_generic_parts:
-        for part in DEFAULT_PARTS:
-            add_part_to_song(
-                song=song,
-                part_name=part
-            )
     return song
 
 

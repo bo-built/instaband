@@ -23,25 +23,30 @@ document.addEventListener('alpine:init', () => {
             this.assignments_loading = true;
         },
 
-        async toggleLock(phase) {
-            const csrftoken = getCookie('csrftoken');
+        advanceShow() {
+            this.changeShowState(this.show.advance_api_url);
+        },
 
-            const response = await fetch(this.show.show_lock_api, {
-                method: 'PATCH',
+        reverseShow() {
+            this.changeShowState(this.show.reverse_api_url);
+        },
+
+        async changeShowState(direction_url) {
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(direction_url, {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify({ 'lock': phase })
+                body: JSON.stringify({})
             });
             const data = await response.json();
 
             if (!response.ok) {
-                this.draft_error_message = formatResponseError(data.message);
                 return;
             } else {
-
-                this.show = data;
+                Object.assign(this.show, data);
             }
         },
 

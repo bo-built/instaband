@@ -14,13 +14,13 @@
         <div class="row">
             <div class="col-6">
                 <button class="btn btn-lg btn-success btn-full svg-button" @click="generateAutoDraft()"
-                    :disabled="show.initial_assigment_lock">
+                    :disabled="show.state!==4">
                     {% include 'includes/shuffle-icon.html' %}
                     Auto-assign ALL Roles</button>
             </div>
             <div class="col-6">
                 <button class="btn btn-lg btn-outline-danger btn-full svg-button" @click="clearDraft()"
-                    :disabled="show.initial_assigment_lock">
+                    :disabled="show.state!==4">
                     {% include 'includes/undo-icon-2.html' %}Clear all un-locked assignments</button>
             </div>
         </div>

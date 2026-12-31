@@ -87,8 +87,8 @@ class ShowStateApi(InstabandAdminContextMixin, APIView):
     def post(self, request, slug, show_pk, direction):
         if direction == 'forward':
             self.show.advance_state()
-        elif direction == 'backward':
-            self.show.retreat_state()
+        elif direction == 'reverse':
+            self.show.reverse_state()
         self.show.refresh_from_db()
         serializer = ShowSerializer(self.show)
         return Response(serializer.data)

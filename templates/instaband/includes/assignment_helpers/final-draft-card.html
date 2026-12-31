@@ -3,19 +3,39 @@
         <div class="row space-bottom">
             <div class="col-12">
                 <p><strong>3: Finalize Assignments</strong> </p>
-                <p>Manually assign volunteers to remaining roles, or aut-fill them.</p>
+                <p>Manually assign volunteers to remaining roles, or auto-fill them.</p>
             </div>
         </div>
-        <div class="row">
+        <div class="row space-bottom_medium">
             <div class="col-6">
-                <button class="btn btn-lg btn-warning btn-full svg-button" @click="generateAutoDraft()"">
+                <button class="btn btn-lg btn-success btn-full svg-button"
+                    :disabled="show.state > 5"
+                    @click="generateAutoDraft()">
                     {% include 'includes/shuffle-icon.html' %}
                     Auto-assign remaining Roles</button>
             </div>
             <div class=" col-6">
-                    <button class="btn btn-lg btn-outline-dark btn-full svg-button" @click="toggleLock('initial')">
-                        {% include 'includes/undo-icon-2.html' %} Un-publish initial draft
-                    </button>
+                <button class="btn btn-lg btn-outline-dark btn-full svg-button"
+                    :disabled="show.state > 5"
+                    @click="reverseShow()">
+                    {% include 'includes/undo-icon-2.html' %} Un-publish initial draft
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <button class="btn btn-lg btn-warning btn-full svg-button"
+                    @click="advanceShow()"
+                    x-show="show.state <= 5">
+                    {% include 'includes/unlocked-lock.html' %}
+                    Lock in Final Assignments</button>
+
+                <button class="btn btn-lg btn-danger btn-full svg-button"
+                    @click="reverseShow()"
+                    x-show="show.state == 6">
+                    {% include 'includes/locked-lock.html' %}
+                    Unlock Final Assignments</button>
             </div>
         </div>
     </div>

@@ -152,18 +152,32 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        async toggleShowPublishStatus() {
+        advanceShow() {
+            this.changeShowState(this.show.advance_api_url);
+        },
+
+        reverseShow() {
+            this.changeShowState(this.show.reverse_api_url);
+        },
+
+        async changeShowState(direction_url) {
             const csrftoken = getCookie('csrftoken');
-            await fetch(this.show.api_url, {
-                method: 'PATCH',
+            const response = await fetch(direction_url, {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRFToken': csrftoken
                 },
-                body: JSON.stringify({ 'published': !this.show.published })
+                body: JSON.stringify({})
             });
+            const data = await response.json();
 
-            this.show.published = !this.show.published;
+            if (!response.ok) {
+                return;
+            } else {
+                Object.assign(this.show, data);
+            }
+
         },
 
         async updateShowMetaData() {

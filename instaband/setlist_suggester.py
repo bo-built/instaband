@@ -38,7 +38,7 @@ def song_key(title, artist):
     return f"{title} - {artist}".casefold().strip()
 
 
-def generate_set_list(theme, count=12, exclude=()):
+def generate_set_list(theme, count=6, exclude=()):
     prompt = f"Theme: {theme}\nNumber of songs: {count}"
     if exclude:
         prompt += "\nDo not suggest any of these:\n" + "\n".join(exclude)

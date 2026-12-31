@@ -125,7 +125,7 @@ class Show(models.Model):
             self.state += 1
             self.save()
 
-    def retreat_state(self):
+    def reverse_state(self):
         if self.state != self.State.DRAFTING:
             self.state -= 1
             self.save()

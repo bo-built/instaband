@@ -10,7 +10,7 @@
                 <div class="col-6" x-text="`${part?.participant?.first_name} ${part?.participant?.last_name}`"></div>
             </div>
         </template>
-        <div class="row" x-show="song?.parts?.some(p => !p.participant)">
+        <div class="row" x-show="show.state === 5 && song?.parts?.some(p => !p.participant)">
             <div class="col-12">
                 <div class=" alert alert-success">
                     <h4 class="text-medium">Open Parts</h4>

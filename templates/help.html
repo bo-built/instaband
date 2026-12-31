@@ -26,8 +26,15 @@
                 <a class="nav-link ms-3 my-1" href="#add-songs">Add Songs</a>
             </nav>
             <nav class="nav nav-pills flex-column">
-                <a class="nav-link ms-3 my-1" href="#publish-show">Publish a Show</a>
+                <a class="nav-link ms-3 my-1" href="#suggest-songs">Get Song Suggesttions</a>
             </nav>
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link ms-3 my-1" href="#publish-show">Publish Setlist Draft</a>
+            </nav>
+            <nav class="nav nav-pills flex-column">
+                <a class="nav-link ms-3 my-1" href="#open-signups">Open sign ups</a>
+            </nav>
+            <a class="nav-link" href="#preview-setlist">Preview Setlist</a>
             <a class="nav-link" href="#request-parts">Sign Up for a Show</a>
             <a class="nav-link" href="#assign-parts">Assign Parts</a>
             <nav class="nav nav-pills flex-column">
@@ -47,21 +54,24 @@
 
         <div class="space-bottom" id="create-shuffleband">
             <h2>Create a ShuffleBandBand</h2>
+            <p><strong>Any ShuffleBand user can do this.</strong></p>
             <p>To create a ShuffleBandBand, go to "My ShuffleBands". This page lists the ShuffleBands that you
                 are already a member of, as well as any pending invitations you have.
             </p>
             <p>Create a new ShuffleBand by providing a name to the "Start a New ShuffleBand" form at the bottom.</p>
             <p>By default, you will be the admin for this ShuffleBand.</p>
-            <img src="{% static 'img/help/create-shuffleband.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/create-a-shuffleband.gif' %}" />
         </div>
         <hr />
 
         <div class="space-bottom" id="manage-shuffleband">
             <h3>Manage a ShuffleBandBand</h3>
             <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
-            <p>To get to the manage page for an ShuffleBand, click the gear icon on its card from the My ShuffleBands Page.</p>
-            <p>From here, you will be able to invite users, set users to admins, remove users or delete the ShuffleBand instance.</p>
-            <img src="{% static 'img/help/manage-users.gif' %}" />
+            <p>To get to the manage page for an ShuffleBand, click the gear icon on its card from
+                the My ShuffleBands Page.</p>
+            <p>From here, you will be able to invite users, set other users to admins, remove users or
+                delete the ShuffleBand instance.</p>
+            <img class="img-fluid" src="{% static 'img/help/manage-users.gif' %}" />
         </div>
         <hr />
 
@@ -70,7 +80,7 @@
             <p>If you have been invited to join a ShuffleBand, the invitation will be listed at the
                 top of the My ShuffleBands page. From here, you can accept or decline the invitation.
             </p>
-            <img src="{% static 'img/help/accept-invitation.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/accept-invitation.gif' %}" />
         </div>
         <hr />
 
@@ -80,10 +90,10 @@
             <p>To Create a show, go to the landing page by clicking the "play" button for an ShuffleBand on the My ShuffleBands page.</p>
             <p>In the "Create a Show" form at the bottom, provide a unique name for the show,
                 venue details, a signup deadline, and a show date and time.
-                Optionally add a description. Any of these properties can be edited later, and your ShuffleBand members won't see
-                the show until you publish it.
+                Optionally add a description. Any of these properties can be edited later, and your
+                ShuffleBand members won't see the show until you publish it.
             </p>
-            <img src="{% static 'img/help/create-a-show.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/create-and-edit-shows.gif' %}" />
         </div>
         <hr />
 
@@ -93,41 +103,69 @@
             <p><strong>Only a creator or admin for an ShuffleBand can access this function.</strong></p>
 
             <p>Once a show is created, you can add edit songs from the manage page for the show.</p>
+
+            <p>To add songs manually, use the "Add a Song" form at the bottom of the Manage Show page.</p>
+            <p>ShuffleBand will attempt to identify the parts needed for each added song, but you should
+                always double check and change the arrangement to suite your membership and available equipment.
+                The show should sound however your ShuffleBand wants it to!
+            </p>
+            <img class="img-fluid" src="{% static 'img/help/add-song-manual.gif' %}" />
+
+        </div>
+        <div class="space-bottom" id="suggest-songs">
+            <h2>Get Suggested Songs</h2>
             <p>
                 ShuffleBand features an AI setlist suggestion feature. If you are drawing a blank
                 or need to come up with more songs for you setlist, you can submit a theme
                 to the suggestion form. Once suggestions are found, you can add them directly to
                 your show.
             </p>
-            <p>
-                You can always continue to add songs manually with the "Add a Song" form.
-            </p>
-            <p>When any song is added by the suggestion feature or manually, ShuffleBand will
-                attempt to suggest the musical parts needed for the song. You can add,
-                delete, or edit parts to suite your show.
-            </p>
             <p>Once you have added all the songs and parts you think you need, you can publish the show.
                 This will allow participants of your ShuffleBand to view the set list and request parts. You
                 can continue to edit the parts until assignments are set.
             </p>
-            <img src="{% static 'img/help/add-songs-workflow.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/add-songs-ai.gif' %}" />
         </div>
         <hr />
 
         <div class="space-bottom" id="publish-show">
-            <h3>Publish a Show</h3>
+            <h3>Publish Setlist Draft</h3>
             <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
-            <p>Once you have added your songs and parts to a show and finalized details, publish it by clicking the "publish"
-                button at the top of the show admin page. Participants will not be able to view or
-                sign up for the show until you do this.</p>
-            <img src="{% static 'img/help/edit-and-publish-show.gif' %}" />
+            <p>Once you have added enough your songs and parts to a show and finalized details, you can
+                allow users to start browsing songs and parts by moving it from draft state to published.
+            </p>
+            <p>You can still add, edit and remove parts and songs while you are drafting the final setlist.</p>
+            <img class="img-fluid" src="{% static 'img/help/move-draft-to-preview.gif' %}" />
+        </div>
+        <hr />
+
+        <div class="space-bottom" id="open-signups">
+            <h3>Open sign ups</h3>
+            <p><strong>Only a creator or admin for an ShuffleBand can access these functions.</strong></p>
+            <p>Once you are ready to let users being signing up for parts,
+            </p>
+            <p>You can't still remove or edit parts during this phase,
+                but you can add more.
+            </p>
+            <img class="img-fluid" src="{% static 'img/help/finalize-details-open-signups.gif' %}" />
+        </div>
+        <hr />
+
+        <div class="space-bottom" id="preview-setlist">
+            <h3>Preview Setlist</h3>
+            <p><strong>Any member of an ShuffleBand can do this.</strong></p>
+            <p>Once a show has been published for preview, any member of a ShuffleBand can look at
+                the songs and parts, but can't sign up yet. Admins might still be editing songs during
+                this phase.
+            </p>
+            <img class="img-fluid" src="{% static 'img/help/preview-setlist.gif' %}" />
         </div>
         <hr />
 
         <div class="space-bottom" id="request-parts">
             <h3>Sign Up for a Show</h3>
             <p><strong>Any member of an ShuffleBand can do this.</strong></p>
-            <p>Once a show has been published, ShuffleBand members can begin requesting parts.</p>
+            <p>Once a show is open for sign ups, ShuffleBand members can begin requesting parts.</p>
             <p>To request a part, just click the checkbox next to it. You can request parts through
                 the day of the signup deadline. You can only sign up for one part per song, but are not
                 limited to any maximum number of requests.
@@ -136,7 +174,7 @@
                 to the parts once you have selected a role. These will be prioritized
                 if the admin uses the auto-assign function when assigning roles.
             </p>
-            <img src="{% static 'img/help/select-songs.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/sign-up-for-songs.gif' %}" />
         </div>
         <hr />
 
@@ -183,7 +221,7 @@
             <p>Once you are satisfied with the first draft of assignments, you can make them visible to
                 participants by clicking the "Publish initial draft" button.
             </p>
-            <img src="{% static 'img/help/assign-initial-roles.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/initial-assignments-draft.gif' %}" />
         </div>
         <hr />
 
@@ -197,7 +235,7 @@
             <p>If there are roles that still need volunteers, they will be available
                 to volunteer for. You can only volunteer if you aren't already on that song.
             </p>
-            <img src="{% static 'img/help/view-assignments.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/volunteer-open-roles.gif' %}" />
         </div>
         <hr />
 
@@ -208,12 +246,11 @@
                 to the assignments grid and either assign the final roles manually or run a secondary
                 auto-assign program.
             </p>
-            <img src="{% static 'img/help/fill-volunteer-roles.gif' %}" />
             <p>Back on the manage songs page, you can finalize songs by remove-ing any unfilled roles.
                 If a song has too few participants to include it in the show, you can delete the song.
             </p>
             <p>And that's it! Now it's show time!</p>
-            <img src="{% static 'img/help/finalize-songs.gif' %}" />
+            <img class="img-fluid" src="{% static 'img/help/finalize-setlist.gif' %}" />
         </div>
 
         <div class="space-bottom" id="planned-features">

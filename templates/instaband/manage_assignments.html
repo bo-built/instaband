@@ -11,13 +11,19 @@
     '{% url 'song_api' slug=instaband.slug show_pk=show.pk %}',
     '{% url 'show_participant_api' slug=instaband.slug show_pk=show.pk %}',
 )">
+
+    <div class="row space-bottom">
+        <div class="col-4">
+            <a :href="`${show.homepage_url}manage/`" class="btn btn-warning">Return to manage show</a>
+        </div>
+    </div>
     <div class="row space-bottom">
         <div class="col-12">
             <h1>{{show.name}} Assignments</h1>
         </div>
     </div>
 
-    <div class="row space-bottom" x-show="!show.initial_assigment_lock">
+    <div class="row space-bottom" x-show="show.state===4">
         <div class=" col-12">
             {% include 'instaband/includes/assignment_helpers/first-draft-card.html' %}
         </div>
@@ -25,12 +31,12 @@
         </div>
     </div>
 
-    <div class="row space-bottom_medium" x-show="!show.initial_assigment_lock">
+    <div class="row space-bottom_medium" x-show="show.state===4">
         <div class="col-12">{% include 'instaband/includes/assignment_helpers/publish-first-draft-card.html' %}</div>
     </div>
 
 
-    <div class=" row space-bottom_medium" x-show="show.initial_assigment_lock">
+    <div class=" row space-bottom_medium" x-show="show.state>=5">
         <div class="col-12">{% include 'instaband/includes/assignment_helpers/final-draft-card.html' %}</div>
     </div>
 

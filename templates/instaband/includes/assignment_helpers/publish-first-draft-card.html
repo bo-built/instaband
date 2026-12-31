@@ -10,12 +10,11 @@
         </div>
         <div class="row">
             <div class="col-6">
-                <button class="btn btn-lg btn-black btn-full border-subtle svg-button" @click="toggleLock('initial')"
-                    :disabled="show.initial_assigment_lock">
-
+                <button class="btn btn-lg btn-black btn-full border-subtle svg-button"
+                    @click="advanceShow()"
+                    :disabled="show.state!==4">
                     {% include 'includes/check-icon.html' %} Publish initial draft
                 </button>
-
             </div>
         </div>
     </div>

@@ -35,13 +35,18 @@
             <template x-for="part in song.parts" :key="part.pk">
                 <div :id="`admin_part_${part.pk}`">
                     <div x-show="!part.is_editing">
+                        <!-- can delete if in phase 1, 2, 5 -->
                         <button
-                            x-show="!show.published || (show.initial_assigment_lock && !part.participant)"
+                            x-show="[1, 2].includes(show?.state)"
+                            class="btn btn-sm btn-danger"
+                            @click="deletePart(song, part)">X</button>
+                        <button
+                            x-show="show.state==6 && !part?.participant"
                             class="btn btn-sm btn-danger"
                             @click="deletePart(song, part)">X</button>
                         <span>
                             <button
-                                x-show="!show.initial_assigment_lock"
+                                x-show="[1, 2].includes(show?.state)"
                                 class="btn btn-info btn-sm"
                                 @click="toggleEditPartName(part)">
                                 {% include 'includes/edit-icon.html' %}
@@ -49,7 +54,7 @@
                         </span>
                         <span x-text="part.name"></span>
                         <span
-                            x-show="show.published && show.initial_assigment_lock && part.participant"
+                            x-show="show.state >= 4 && part.participant"
                             x-text="`(${part.participant?.first_name} ${part.participant?.last_name})`"></span>
                     </div>
                     <div x-show="part.is_editing">
@@ -65,7 +70,7 @@
                     </div>
                 </div>
             </template>
-            <div>
+            <div x-show="[1, 2, 5].includes(show?.state)">
                 <form @submit.prevent="addPartToSong(song)">
                     {% csrf_token %}
                     {{new_part_form.as_p}}
@@ -74,7 +79,7 @@
                 </form>
             </div>
         </div>
-        <div class="card-footer text-end" x-show="!show.published || (show.published && show.initial_assigment_lock)">
+        <div class="card-footer text-end" x-show="[1, 2, 5, 6].includes(show?.state)">
             <button class="btn btn-danger" @click="openDeleteSongModal(song)">Delete Song</button>
         </div>
     </div>
