@@ -69,7 +69,8 @@
                 <form @submit.prevent="addPartToSong(song)">
                     {% csrf_token %}
                     {{new_part_form.as_p}}
-                    <button role="submit" class="btn btn-info btn-full">Submit</button>
+                    <button role="submit" class="btn btn-info btn-full">Submit
+                    </button>
                 </form>
             </div>
         </div>

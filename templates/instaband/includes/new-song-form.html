@@ -6,7 +6,10 @@
                 <div class="alert alert-danger" x-show="song_error_message" x-text="song_error_message"></div>
                 <form @submit.prevent="createSong()">
                     {{new_song_form.as_p}}
-                    <button role="submit" class="btn btn-success btn-full">Submit</button>
+                    <button role="submit" class="btn btn-success btn-full" :disabled="submitting_song">
+                        <span x-show="!submitting_song">Submit</span>
+                        <span x-show="submitting_song" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    </button>
                 </form>
             </div>
         </div>

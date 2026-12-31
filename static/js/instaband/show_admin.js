@@ -19,6 +19,7 @@ document.addEventListener('alpine:init', () => {
         suggestions_theme: null,
         suggestions_error: null,
         suggested_songs: [],
+        submitting_song: false,
 
         async fetchSuggestions(clear_current_suggestions) {
             this.suggestions_loading = true;
@@ -188,6 +189,7 @@ document.addEventListener('alpine:init', () => {
 
         async createSong() {
             this.song_error_message = null;
+            this.submitting_song = true;
             const csrftoken = getCookie('csrftoken');
             const response = await fetch(this.song_api_url, {
                 method: 'POST',
@@ -201,11 +203,13 @@ document.addEventListener('alpine:init', () => {
 
             if (!response.ok) {
                 this.song_error_message = formatResponseError(data.message);
+                this.submitting_song = false;
                 return;
             } else {
                 data.new_part = { name: null };
                 this.songs.push(data);
                 this.new_song = {};
+                this.submitting_song = false;
             }
         },
 
