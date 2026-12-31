@@ -47,6 +47,7 @@ class SongApi(InstabandAdminContextMixin, APIView):
                 artist=serializer.validated_data['artist'],
                 title=serializer.validated_data['title'],
                 reference_link=serializer.validated_data.get('reference_link'),
+                generate_ai_parts=True,
             )
             serializer = SongSerializer(song)
             return Response(serializer.data)

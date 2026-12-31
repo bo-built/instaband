@@ -15,6 +15,67 @@ document.addEventListener('alpine:init', () => {
         deleteShowModal: null,
         deleteSongModal: null,
         deleteSongTarget: {},
+        suggestions_loading: false,
+        suggestions_theme: null,
+        suggestions_error: null,
+        suggested_songs: [],
+
+        async fetchSuggestions(clear_current_suggestions) {
+            this.suggestions_loading = true;
+            this.suggestions_error = null;
+            if (clear_current_suggestions) {
+                this.suggested_songs = [];
+            }
+            let excludes = this.songs.map(({ title, artist }) => ({ title, artist }));
+            let formatted_suggestions = this.suggested_songs.map(({ title, artist }) => ({ title, artist }));
+            excludes = [...formatted_suggestions, ...excludes]
+            const csrftoken = getCookie('csrftoken');
+            const payload = {
+                theme: this.suggestions_theme,
+                exclude: excludes,
+            }
+            const response = await fetch('/api/setlists/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.suggestions_error = data.error;
+                this.suggestions_loading = false;
+            } else {
+                this.suggested_songs = [...this.suggested_songs, ...data.songs];
+                this.suggestions_loading = false;
+            }
+        },
+
+        async addSongFronSuggestion(suggestion) {
+            this.suggestions_error = null;
+            suggestion.loading = true;
+            const csrftoken = getCookie('csrftoken');
+            const response = await fetch(this.song_api_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify(suggestion)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                this.suggestions_error = formatResponseError(data.message);
+                return;
+            } else {
+                data.new_part = { name: null };
+                this.songs.push(data);
+                this.suggested_songs = this.suggested_songs.filter(s => s !== suggestion);
+            }
+        },
 
         toggleEditPartName(part) {
             part.draft_name = clone(part.name);
@@ -139,16 +200,7 @@ document.addEventListener('alpine:init', () => {
             const data = await response.json();
 
             if (!response.ok) {
-                //console.error('Server error:', data.message);
-
-                if (data.message && typeof data.message === 'object') {
-                    this.song_error_message = Object.values(data.message).flat();
-                } else if (typeof data.message === 'string') {
-                    this.song_error_message = data.message;
-                } else {
-                    console.error('Server error:', data);
-                    this.song_error_message = 'So sorry - an unknown error occurred! Try again?';
-                }
+                this.song_error_message = formatResponseError(data.message);
                 return;
             } else {
                 data.new_part = { name: null };
@@ -164,7 +216,7 @@ document.addEventListener('alpine:init', () => {
 
         closeDeleteSongModal() {
             this.deleteSongModal.hide();
-            this.deleteSongTarget = null;
+            this.deleteSongTarget = {};
         },
 
         async deleteSong(song) {
@@ -318,6 +370,7 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.show = data;
+            this.suggestions_theme = this.show.name;
         },
 
         async initPage(instaband_api_url, show_api_url, song_api_url) {

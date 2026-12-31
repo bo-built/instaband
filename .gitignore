@@ -4,3 +4,4 @@
 *.DS_store
 staticfiles
 node_modules/
+.env

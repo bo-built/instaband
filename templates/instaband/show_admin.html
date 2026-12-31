@@ -45,103 +45,16 @@
     </div>
     <div class="row space-bottom">
         <template x-for="song in songs" :key="song.pk">
-            <div class="col-12 col-md-6 col-lg-4 space-bottom">
-                <div class="card card-subtle h-100">
-                    <div class="card-header bg-black text-light">
-                        <div class="row" x-show="!song.is_editing">
-                            <div class="col-10">
-                                <h2 x-text="song.title">
-                                </h2>
-                                <h3 x-text="song.artist"></h3>
-                                <div x-show="song.reference_link">
-                                    <a :href="song.reference_link" target="_blank">Open link</a>
-                                </div>
-                            </div>
-                            <div class="col-2">
-                                <button class="btn btn-success btn-sm" @click="toggleEditSong(song)">
-                                    {% include 'includes/edit-icon.html' %}
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row" x-show="song.is_editing">
-                            <div class="col-10">
-                                {{edit_song_form}}
-                            </div>
-                            <div class="col-2">
-                                <button class="btn btn-success btn-sm" @click="updateSong(song)">
-                                    {% include 'includes/save-icon.html' %}
-                                </button>
-                                <button class="btn btn-warning btn-sm" @click="undoEditSong(song)">
-                                    {% include 'includes/undo-icon.html' %}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <h4>Parts</h4>
-                        <template x-for="part in song.parts" :key="part.pk">
-                            <div :id="`admin_part_${part.pk}`">
-                                <div x-show="!part.is_editing">
-                                    <button
-                                        x-show="!show.published || (show.initial_assigment_lock && !part.participant)"
-                                        class="btn btn-sm btn-danger"
-                                        @click="deletePart(song, part)">X</button>
-                                    <span>
-                                        <button
-                                            x-show="!show.initial_assigment_lock"
-                                            class="btn btn-info btn-sm"
-                                            @click="toggleEditPartName(part)">
-                                            {% include 'includes/edit-icon.html' %}
-                                        </button>
-                                    </span>
-                                    <span x-text="part.name"></span>
-                                    <span
-                                        x-show="show.published && show.initial_assigment_lock && part.participant"
-                                        x-text="`(${part.participant?.first_name} ${part.participant?.last_name})`"></span>
-                                </div>
-                                <div x-show="part.is_editing">
-                                    {{edit_part_form.name}}
-                                    <span>
-                                        <button class="btn btn-warning btn-sm" @click="undoEditPartName(part)">
-                                            {% include 'includes/undo-icon.html' %}
-                                        </button>
-                                        <button class="btn btn-info btn-sm" @click="updatePartName(part)">
-                                            {% include 'includes/save-icon.html' %}
-                                        </button>
-                                    </span>
-                                </div>
-                            </div>
-                        </template>
-                        <div>
-                            <form @submit.prevent="addPartToSong(song)">
-                                {% csrf_token %}
-                                {{new_part_form.as_p}}
-                                <button role="submit" class="btn btn-info btn-full">Submit</button>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="card-footer text-end" x-show="!show.published || (show.published && show.initial_assigment_lock)">
-                        <button class="btn btn-danger" @click="openDeleteSongModal(song)">Delete Song</button>
-                    </div>
-                </div>
-            </div>
+            {% include 'instaband/includes/admin-song-card.html' %}
         </template>
     </div>
-    <div class="row space-bottom_extra">
-        <div class="col">
-            <div class="card text-white bg-dark">
-                <div class="card-header h2">Add a Song</div>
-                <div class="card-body">
-                    <div class="alert alert-danger" x-show="song_error_message" x-text="song_error_message"></div>
-                    <form @submit.prevent="createSong()">
-                        {% csrf_token %}
-                        {{new_song_form.as_p}}
-                        <button role="submit" class="btn btn-success btn-full">Submit</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+
+    {% include 'instaband/includes/ai-songs.html' %}
+
+    {% include 'instaband/includes/new-song-form.html' %}
+
+
+
     <div class="row">
         <div class="col-12">
             <div class="card card-outline-danger">
@@ -152,6 +65,7 @@
             </div>
         </div>
     </div>
+    {% csrf_token %}
     {% include 'modals/delete_show.html' %}
     {% include 'modals/delete_song.html' %}
 </div>

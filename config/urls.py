@@ -5,6 +5,7 @@ from instaband.apis import (
     show_api,
     song_api,
     participant_api,
+    setlist_suggester_api,
 )
 
 from instaband import views
@@ -68,6 +69,16 @@ urlpatterns = [
         'api/invitations/<int:pk>/decline/',
         participant_api.MembershipInvitationApi.as_view(http_method_names=['delete', 'options']),
         name='instaband_decline_invitation_api'
+    ),
+    path(
+        'api/setlists/',
+        setlist_suggester_api.SetlistSuggesterApi.as_view(http_method_names=['post', 'options']),
+        name='setlist_suggester_api'
+    ),
+    path(
+        'api/setlists/songparts/',
+        setlist_suggester_api.InstrumentSuggesterApi.as_view(http_method_names=['post', 'options']),
+        name='parts_suggester_api'
     ),
     path(
         'api/instaband/',

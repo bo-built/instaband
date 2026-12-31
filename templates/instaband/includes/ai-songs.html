@@ -1,0 +1,63 @@
+<div class="row space-bottom_medium">
+    <div class="col-12">
+        <div class="card card-subtle">
+            <div class="card-body">
+                <label for="theme" class="form-label h3">
+                    Need setlist inspiration? Get song suggestions:
+                </label>
+                <div class="input-group">
+                    <input type="search" id="theme" class="form-control"
+                        x-model="suggestions_theme">
+                    <button type="submit" class="btn btn-dark" :disabled="suggestions_loading"
+                        @click="fetchSuggestions(true)">
+                        <svg x-show="!suggestions_loading"
+                            xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                            viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"
+                            stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="M15.5 15.5 L21 21"></path>
+                        </svg>
+                        <span x-show="!suggestions_loading">Find Suggestions</span>
+                        <span x-show="suggestions_loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                        <span x-show="suggestions_loading" class="visually-hidden">Searching</span>
+                    </button>
+                </div>
+                <div class="help-text space-bottom">Suggested instrumentation should be reviewed and adjusted
+                    for the intended live arrangement</div>
+                <div x-show="suggestions_error"
+                    x-show="suggestions_error"
+                    x-text="suggestions_error"
+                    class="text-danger space-bottom"></div>
+
+                <div class="row">
+                    <template x-show="suggested_songs.length > 0" x-for="(song, index) in suggested_songs" :key="index">
+                        <div class="col-12 col-md-6 col-lg-4 space-bottom">
+                            <div class="bg-success text-dark rounded-3 p-4 space-bottom h-100">
+                                <div class="row align-items-center">
+                                    <div class="col-9">
+                                        <div class="text-bold" x-text="song.title"></div>
+                                        <div x-text="song.artist"></div>
+                                    </div>
+                                    <div class="col-3 text-end">
+                                        <span x-show="song.loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                                        <button x-show="!song.loading" class="btn btn-black"
+                                            @click="addSongFronSuggestion(song)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <span x-show="suggestions_loading" class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            <button type="submit" class="btn btn-dark"
+                                :disabled="suggestions_loading"
+                                x-show="!suggestions_loading && suggested_songs.length > 0"
+                                @click="fetchSuggestions(false)">+ Load More</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

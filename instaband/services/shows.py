@@ -12,6 +12,8 @@ from instaband.utils import (
     validate_future_date,
 )
 
+from instaband.setlist_suggester import predict_instruments
+
 if TYPE_CHECKING:
     from instaband.models import Instaband
     import datetime
@@ -55,7 +57,8 @@ def add_song_to_show(
     artist: str,
     title: str,
     generate_generic_parts: bool = True,
-    reference_link: str = None
+    reference_link: str = None,
+    generate_ai_parts: bool = False
 ) -> Song:
     DEFAULT_PARTS = [
         'Vocals - lead',
@@ -72,8 +75,21 @@ def add_song_to_show(
         title=title,
         reference_link=reference_link
     )
-
-    if generate_generic_parts:
+    if generate_ai_parts:
+        try:
+            parts = predict_instruments(artist, title)
+            for part in parts.parts:
+                add_part_to_song(
+                    song=song,
+                    part_name=part
+                )
+        except Exception:
+            for part in DEFAULT_PARTS:
+                add_part_to_song(
+                    song=song,
+                    part_name=part
+                )
+    elif generate_generic_parts:
         for part in DEFAULT_PARTS:
             add_part_to_song(
                 song=song,
