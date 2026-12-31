@@ -126,7 +126,10 @@ class InstabandAdmin(InstabandProtectedView):
 
 class Show(InstabandProtectedView):
     def get(self, request, slug, show_pk):
-        if not self.show.published and not self.instaband_member.is_admin:
+        if (
+            self.show.state < self.show.State.PUBLISHED and not
+            self.instaband_member.is_admin
+        ):
             raise PermissionDenied("This show isn't available yet")
 
         template = loader.get_template('instaband/show.html')

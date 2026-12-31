@@ -2,6 +2,8 @@ import uuid
 from datetime import date
 from django.core.exceptions import ValidationError
 
+from instaband.models import Show
+
 
 def is_valid_uuid(value: str) -> bool:
     if not isinstance(value, str):
@@ -24,13 +26,14 @@ def validate_show_time_after_signup_deadline(show_date: date, signup_deadline: d
 
 
 def fetch_upcoming_shows_for_user(instaband, user):
-    today = date.today()
     member = instaband.members.filter(user=user).first()
     if member.is_admin:
-        shows = instaband.shows.filter(signup_deadline__gte=today).all()
+        shows = instaband.shows.filter(
+            state__lt=Show.State.OVER,
+        ).all()
     else:
         shows = instaband.shows.filter(
-            signup_deadline__gte=today,
-            published=True
+            state__gte=Show.State.PUBLISHED,
+            state__lt=Show.State.OVER,
         ).all()
     return shows

@@ -131,6 +131,11 @@ urlpatterns = [
         name='show_detail_api'
     ),
     path(
+        'api/instaband/<str:slug>/shows/<str:show_pk>/state/<str:direction>/',
+        show_api.ShowStateApi.as_view(http_method_names=['post', 'options']),
+        name='show_state_api'
+    ),
+    path(
         'api/instaband/<str:slug>/shows/<str:show_pk>/participants/',
         show_api.ShowParticipantApi.as_view(),
         name='show_participant_api'

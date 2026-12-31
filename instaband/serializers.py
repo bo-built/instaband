@@ -135,8 +135,11 @@ class InstabandSerializer(serializers.HyperlinkedModelSerializer):
 class ShowSerializer(serializers.HyperlinkedModelSerializer):
     homepage_url = serializers.SerializerMethodField()
     api_url = serializers.SerializerMethodField()
+    advance_api_url = serializers.SerializerMethodField()
+    retreat_api_url = serializers.SerializerMethodField()
     show_draft_api = serializers.SerializerMethodField()
     show_lock_api = serializers.SerializerMethodField()
+    state_display = serializers.CharField(source='get_state_display', read_only=True)
 
     class Meta:
         model = Show
@@ -144,17 +147,18 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
             'pk',
             'name',
             'description',
-            'published',
+            'state',
+            'state_display',
             'signup_deadline',
             'show_date',
             'show_time',
             'venue_name',
             'venue_address',
-            'initial_assigment_lock',
-            'final_assigment_lock',
             'signup_is_open',
             'homepage_url',
             'api_url',
+            'advance_api_url',
+            'retreat_api_url',
             'show_draft_api',
             'show_lock_api',
         ]
@@ -163,6 +167,18 @@ class ShowSerializer(serializers.HyperlinkedModelSerializer):
         return reverse(
             'instaband_show',
             kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk}
+        )
+
+    def get_advance_api_url(self, obj):
+        return reverse(
+            'show_state_api',
+            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk, 'direction': 'forward'}
+        )
+
+    def get_retreat_api_url(self, obj):
+        return reverse(
+            'show_state_api',
+            kwargs={'slug': obj.instaband.slug, 'show_pk': obj.pk, 'direction': 'backward'}
         )
 
     def get_api_url(self, obj):

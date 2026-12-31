@@ -1,0 +1,33 @@
+<div class="row">
+    <div class="col-12">
+        <div class="bg-primary text-dark rounded-3 p-4 h-100">
+            <div x-show="show?.state == 1">
+                <div class="space-bottom">Show is in Draft state. Participants cannot see it yet.</div>
+                <button class="btn btn-success btn-full">Publish the show to allow participants to see it</button>
+            </div>
+            <div x-show="show?.state == 2">
+                Show is in Preview state. It is visible to participants but they cannot
+                signup for parts yet.
+            </div>
+            <div x-show="show?.state == 3">
+                Show is in Signup state. It is visible to participants and they can sign
+                up for parts.
+            </div>
+            <div x-show="show?.state == 4">
+                Show is in Assignment draft state. It is visible to participants, but
+                they can't see their assignments yet or sign up for additional roles.
+            </div>
+            <div x-show="show?.state == 5">
+                Show is in Finalizing state. Participants can see their assignents and they
+                can volunteer for parts that are still open.
+            </div>
+            <div x-show="show?.state == 6">
+                Show is in Finalized state. It is visible to participants to see final
+                assignments, and they cannot sign up for any more roles.
+            </div>
+            <div x-show="show?.state == 7">
+                Show is over!
+            </div>
+        </div>
+    </div>
+</div>

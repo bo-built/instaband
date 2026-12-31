@@ -1,4 +1,3 @@
-from datetime import date
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -11,6 +10,7 @@ from instaband.serializers import (
     SongRequestSerializer,
     SongPartSerializer
 )
+from instaband.models import Show
 from instaband.services.shows import create_instaband_show
 from instaband.services.assignments import assign_requests_optimal, clear_unlocked_assignments
 from instaband.services.shows import (
@@ -25,9 +25,14 @@ class ShowApi(InstabandAdminContextMixin, APIView):
             serializer = ShowSerializer(self.show)
         else:
             if self.instaband_member.is_admin:
-                shows = self.instaband.shows.all()
+                shows = self.instaband.shows.all(
+                    state__lt=Show.State.OVER,
+                )
             else:
-                shows = self.instaband.shows.filter(published=True).all()
+                shows = self.instaband.shows.filter(
+                    state__gte=Show.State.PUBLISHED,
+                    state__lt=Show.State.OVER,
+                ).all()
             serializer = ShowSerializer(shows, many=True)
         return Response(serializer.data)
 
@@ -78,16 +83,27 @@ class ShowApi(InstabandAdminContextMixin, APIView):
         return Response({'status': 'ok', 'message': 'show deleted'})
 
 
+class ShowStateApi(InstabandAdminContextMixin, APIView):
+    def post(self, request, slug, show_pk, direction):
+        if direction == 'forward':
+            self.show.advance_state()
+        elif direction == 'backward':
+            self.show.retreat_state()
+        self.show.refresh_from_db()
+        serializer = ShowSerializer(self.show)
+        return Response(serializer.data)
+
+
 class UpcomingShowsApi(InstabandAdminContextMixin, APIView):
     def get(self, request, slug):
         if self.instaband_member.is_admin:
             shows = self.instaband.shows.filter(
-                show_date__gte=date.today()
+                state__lt=Show.State.OVER,
             ).all()
         else:
             shows = self.instaband.shows.filter(
-                show_date__gte=date.today(),
-                published=True
+                state__gte=Show.State.PUBLISHED,
+                state__lt=Show.State.OVER,
             ).all()
         serializer = ShowSerializer(shows, many=True)
         return Response(serializer.data)

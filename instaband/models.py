@@ -1,5 +1,4 @@
 import secrets
-from datetime import date
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.text import slugify
@@ -51,21 +50,35 @@ class InstabandMember(models.Model):
 
 
 class Show(models.Model):
+    class State(models.IntegerChoices):
+        # Admin has created the show but not opened it
+        DRAFTING = 1, 'Drafting'
+        # Open to suggestions
+        PUBLISHED = 2, 'Published'
+        # Open to signups
+        SIGNUPS_OPEN = 3, 'Open'
+        # Admin is drafting assignments and/or signups are closed
+        INITIAL_ASSIGNMENTS = 4, 'Assigning'
+        # Initial assignments published, volunteers can fill open roles
+        BACKFILL = 5, 'Finalizing'
+        # Setlist and parts are locked
+        FINALIZED = 6, 'Finalized'
+        # Show has been played already
+        OVER = 7, 'Over'
+
     name = models.CharField(max_length=120)
     instaband = models.ForeignKey(
         Instaband,
         on_delete=models.CASCADE,
         related_name='shows',
     )
-    description = models.CharField(max_length=250, blank=True, null=True)
-    signup_deadline = models.DateField(blank=True, null=True)
-    show_date = models.DateField(blank=True, null=True)
-    show_time = models.TimeField(blank=True, null=True)
-    published = models.BooleanField(default=False)
-    initial_assigment_lock = models.BooleanField(default=False)
-    final_assigment_lock = models.BooleanField(default=False)
+    description = models.CharField(max_length=250, null=True)
+    signup_deadline = models.DateField(null=True)
+    show_date = models.DateField(null=True)
+    show_time = models.TimeField(null=True)
     venue_name = models.CharField(max_length=150, default='TK', null=True)
     venue_address = models.CharField(max_length=350, default='TK', null=True)
+    state = models.IntegerField(choices=State.choices, default=State.DRAFTING)
 
     class meta:
         unique_together = ('name', 'instaband')
@@ -77,7 +90,7 @@ class Show(models.Model):
 
     @property
     def signup_is_open(self):
-        return self.published and date.today() <= self.signup_deadline
+        return self.state == self.State.SIGNUPS_OPEN or self.state == self.State.BACKFILL
 
     @property
     def participating_members(self):
@@ -106,6 +119,16 @@ class Show(models.Model):
             participant.user.first_name,
         ))
         return participants
+
+    def advance_state(self):
+        if self.state != self.State.OVER:
+            self.state += 1
+            self.save()
+
+    def retreat_state(self):
+        if self.state != self.State.DRAFTING:
+            self.state -= 1
+            self.save()
 
 
 class Song(models.Model):

@@ -18,12 +18,20 @@
                 <h3>Upcoming Shows</h3>
                 <template x-show="instaband?.upcoming_shows?.length > 0" x-for="show in instaband?.upcoming_shows" :key="show.pk">
                     <div class="bg-light rounded p-2 mb-2 shuffleband-card">
-                        <a :href="show.homepage_url" class="h3" x-text="show.name"></a>
-                        <p>Show time:
-                            <span x-text="formatDate(show.show_date)"></span> @
-                            <span x-text="formatTime(show.show_time)"></span>
-                        </p>
-                        <p>Signup deadline: <span x-text="formatDate(show.signup_deadline)"></span></p>
+                        <div class="row">
+                            <div class="col-12 text-end">
+                                {% include 'instaband/includes/status-badge.html' %}
+                            </div>
+                            <div class="col-12"><a :href="show.homepage_url" class="h3" x-text="show.name"></a></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                Show time:
+                                <span x-text="formatDate(show.show_date)"></span> @
+                                <span x-text="formatTime(show.show_time)"></span>
+                            </div>
+                            <div class="col-12">Signup deadline: <span x-text="formatDate(show.signup_deadline)"></span></div>
+                        </div>
                     </div>
                 </template>
                 <div x-show="instaband && !instaband.upcoming_shows?.length">

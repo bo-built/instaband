@@ -5,9 +5,7 @@ from typing import Literal
 
 
 def get_agent():
-    if hasattr(settings, "ANTHROPIC_API_KEY"):
-        return "anthropic:claude-haiku-5-5"
-    return "test"
+    return settings.LLM_MODEL
 
 
 class SongSuggestion(BaseModel):
