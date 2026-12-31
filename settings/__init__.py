@@ -9,7 +9,10 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
+<<<<<<< HEAD
 
+=======
+>>>>>>> f73eb8ded20bfa9c596faf069104619fb689154d
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -21,6 +24,8 @@ load_dotenv(BASE_DIR / ".env")  # skip if you already load .env another way
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 LLM_MODEL = "anthropic:claude-haiku-5-5"
 
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+LLM_MODEL = "anthropic:claude-haiku-5-5"
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
