@@ -8,6 +8,8 @@ document.addEventListener('alpine:init', () => {
         participant: {},
         song_error_message: null,
         song_success_message: null,
+        show_loading: true,
+        songs_loading: true,
 
         countTopThree() {
             count = 0;
@@ -74,9 +76,7 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.songs = data;
-            this.songs.forEach(song => {
-                // song.new_part = { name: null };
-            });
+            this.songs_loading = false;
         },
 
         async getShow() {
@@ -88,6 +88,7 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.show = data;
+            this.show_loading = false;
         },
 
         async getParticipant() {

@@ -21,12 +21,23 @@
         </div>
         {% endif %}
     </div>
-    <div class="row">
+
+
+    <div class="row" x-show="upcoming_shows_loading"> <!-- loading -->
+        <div class="col-12 text-center" id="projects_loader">
+            <div class="spinner-border text-info" role="status">
+                <span class="visually-hidden"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" x-show="!upcoming_shows_loading">
         <div class="col">
             <h2>Upcoming Shows</h2>
         </div>
     </div>
-    <div class="row space-bottom">
+
+    <div class="row space-bottom" x-show="!upcoming_shows_loading">
         <template x-for="show in upcoming_shows" :key="show.pk">
             <div class="col-12 space-bottom_medium">
                 {% include 'instaband/includes/upcoming_show_card.html' with link=True %}
@@ -34,7 +45,9 @@
         </template>
     </div>
     {% if instaband_member.is_admin %}
-    {% include 'forms/show_form.html' with header='Create a Show' submit_function='createShow()' %}
+    <div x-show="!instaband_loading">
+        {% include 'forms/show_form.html' with header='Create a Show' submit_function='createShow()' %}
+    </div>
     {% endif %}
 </div>
 

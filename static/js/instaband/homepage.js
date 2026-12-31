@@ -7,6 +7,7 @@ document.addEventListener('alpine:init', () => {
         success_message: null,
         invitation_list_api: null,
         invitations: [],
+        bands_loading: true,
 
         async acceptInvitation(invitation) {
             const csrftoken = getCookie('csrftoken');
@@ -92,18 +93,20 @@ document.addEventListener('alpine:init', () => {
         },
 
         async getInstabands() {
-            const response = await fetch(this.instaband_api_url, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-            const data = await response.json();
-            this.instabands = data;
+            try {
+                const response = await fetch(this.instaband_api_url);
+                if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+                this.instabands = await response.json();
 
-            this.instabands.forEach(instaband => {
-                this.getUpcomingShows(instaband);
-            });
+                await Promise.all(
+                    this.instabands.map(instaband => this.getUpcomingShows(instaband))
+                );
+            } catch (error) {
+                console.error(error);
+                this.error_message = 'Could not load your ShuffleBands.';
+            } finally {
+                this.bands_loading = false;
+            }
         },
 
         async getInvitations() {

@@ -7,6 +7,8 @@ document.addEventListener('alpine:init', () => {
         post_show_api_url: null,
         show_error_message: null,
         show_success_message: null,
+        instaband_loading: true,
+        upcoming_shows_loading: true,
 
         async createShow() {
             this.show_error_message = null;
@@ -42,6 +44,7 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.instaband = data;
+            this.instaband_loading = false;
         },
 
         async fetchUpComingShows(upcoming_shows_api_url) {
@@ -53,6 +56,7 @@ document.addEventListener('alpine:init', () => {
             });
             const data = await response.json();
             this.upcoming_shows = data;
+            this.upcoming_shows_loading = false;
         },
 
         async initPage(instaband_api_url, upcoming_shows_api_url, post_show_api_url) {

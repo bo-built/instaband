@@ -2,49 +2,77 @@
     <div class="col-12">
         <div class="card bg-warning text-dark">
             <div class="card-body">
-                <div x-show="show?.state == 1">
-                    <div class="space-bottom">Show is in Draft state. Participants cannot see it yet.</div>
-                    <button class="btn btn-success btn-full" @click="advanceShow()">Publish the show to allow participants to see it</button>
+                <div class="row" x-show="show?.state == 1">
+                    <div class="col-6">
+                        Show is in Draft state. Participants cannot see it yet.
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-success btn-full" @click="advanceShow()">Publish the show to allow participants to see it</button>
+                    </div>
                 </div>
-                <div x-show="show?.state == 2">
-                    Show is in Preview state. It is visible to participants but they cannot
-                    signup for parts yet.
-                    <button class="btn btn-success btn-full" @click="advanceShow()">Open show for sign ups</button>
-                    <div>OR</div>
-                    <button class="btn btn-info btn-full" @click="reverseShow()">Set show back to draft state</button>
-                </div>
-                <div x-show="show?.state == 3">
-                    <p>Show is in Signup state. It is visible to participants and they can sign
-                        up for parts.</p>
-                    <p>You can't remove, or edit parts while participants are signing up, but you can
-                        add more parts and songs.</p>
-                    <button class="btn btn-success btn-full" @click="advanceShow()">Close sign ups for initial drafts</button>
-                    <div>OR</div>
-                    <button class="btn btn-info btn-full" @click="reverseShow()">Set show back to preview state</button>
-                </div>
-                <div x-show="show?.state == 4">
-                    <p>Show is in Assignment draft state. It is visible to participants, but
-                        they can't see their assignments yet or sign up for additional roles.</p>
-                    <p>Draft and finalize the initial assignments here:</p>
-                    <a class="btn btn-success btn-full" href="assignments/">MANAGE ASSIGNMENTS</a>
-                    <div>OR</div>
-                    <button class="btn btn-info btn-full" @click="reverseShow()">Open the show back to sign ups</button>
-                </div>
-                <div x-show="show?.state == 5">
-                    Show is in Finalizing state. Participants can see their assignents and they
-                    can volunteer for parts that are still open.
-                    <a class="btn btn-success btn-full" href="assignments/">MANAGE ASSIGNMENTS</a>
-                    <div>OR</div>
-                    <button class="btn btn-info btn-full" @click="reverseShow()">Set show back to Assignment draft state</button>
 
+                <div class="row" x-show="show?.state == 2">
+                    <div class="col-12 space-bottom_medium">
+                        Show is in Preview state. It is visible to participants but they cannot
+                        signup for parts yet.
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-info btn-full svg-button" @click="reverseShow()">{% include 'includes/undo-icon-2.html' %} Set show back to draft state
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-success btn-full" @click="advanceShow()">Open show for sign ups</button>
+                    </div>
                 </div>
-                <div x-show="show?.state == 6">
-                    <p>Show is in Finalized state. It is visible to participants to see final
-                        assignments, and they cannot sign up for any more roles.</p>
-                    <p>To finalize the show, you can add new volunteers to open roles here:</p>
-                    <a class="btn btn-success btn-full" href="assignments/">MANAGE ASSIGNMENTS</a>
-                    <p>If there are no volunteers for a particular role, or not enough volunteers for
-                        a song, you can delete roles and songs from the song manager below. </p>
+                <div class="row" x-show="show?.state == 3">
+                    <div class="col-12 space-bottom_medium">
+                        Show is in Signup state. It is visible to participants and they can sign
+                        up for parts.<br />
+                        You can't edit songs or parts while people are signing up.
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-info btn-full svg-button" @click="reverseShow()">{% include 'includes/undo-icon-2.html' %} Set show back to preview state</button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-success btn-full" @click="advanceShow()">Close sign ups for initial drafts</button>
+                    </div>
+                </div>
+                <div class="row" x-show="show?.state == 4">
+                    <div class="col-12 space-bottom_medium">
+                        Show is in Assignment draft state. It is visible to participants, but
+                        they can't see their assignments yet or sign up for additional roles.<br />
+                        Draft and finalize the initial assignments here:
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-info btn-full svg-button" @click="reverseShow()">
+                            {% include 'includes/undo-icon-2.html' %} Open the show back to sign up</button>
+                    </div>
+                    <div class="col-6">
+                        <a class="btn btn-success btn-full" href="assignments/">Manage Assignments</a>
+                    </div>
+                </div>
+                <div class="row" x-show="show?.state == 5">
+                    <div class="col-12 space-bottom_medium">
+                        Show is in Finalizing state. Participants can see their assignents and they
+                        can volunteer for parts that are still open.
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-info btn-full svg-button" @click="reverseShow()">
+                            {% include 'includes/undo-icon-2.html' %} Set show back to Assignment draft state</button>
+                    </div>
+                    <div class="col-6">
+                        <a class="btn btn-success btn-full" href="assignments/">Finalize Assignments</a>
+                    </div>
+                </div>
+                <div class="row" x-show="show?.state == 6">
+                    <div class="col-6 space-bottom_medium">
+                        Show assignments are finalized. It is visible to participants to see their
+                        final roles, and they cannot sign up for any more roles. You can still manage assignments,
+                        delete unfilled roles, or remove songs that don't have enough participants.
+                    </div>
+                    <div class="col-6">
+                        <a class="btn btn-success btn-full" href="assignments/">Manage Assignments</a>
+                    </div>
                 </div>
                 <div x-show="show?.state == 7">
                     Show is over!
@@ -52,4 +80,5 @@
             </div>
         </div>
     </div>
+</div>
 </div>

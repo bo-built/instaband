@@ -20,6 +20,7 @@ document.addEventListener('alpine:init', () => {
         suggestions_error: null,
         suggested_songs: [],
         submitting_song: false,
+        data_loaded: false,
 
         async fetchSuggestions(clear_current_suggestions) {
             this.suggestions_loading = true;
@@ -396,9 +397,12 @@ document.addEventListener('alpine:init', () => {
             this.song_api_url = song_api_url;
             this.instaband_api_url = instaband_api_url;
 
-            this.getInstaband();
-            this.getShow();
-            this.getSongs();
+            await Promise.all([
+                this.getInstaband(),
+                this.getShow(),
+                this.getSongs(),
+            ]);
+            this.data_loaded = true;
 
             this.deleteShowModal = new bootstrap.Modal(this.$refs.deleteShowModal);
             this.$refs.deleteShowModal.addEventListener('hide.bs.modal', () => {
